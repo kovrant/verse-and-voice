@@ -1,7 +1,15 @@
 "use client"
 
-import { Download, Pencil, Plus, X } from "lucide-react"
-import { type FormEvent, useEffect, useState } from "react"
+import { Download, Pencil, RotateCcw, Save, X } from "lucide-react"
+import {
+  type ClipboardEvent,
+  memo,
+  type RefObject,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 
 import { PageLoading } from "@/components/page-loading"
 import { computeProgress, getActiveRound, type QuranRound } from "@/components/quran-progress"
@@ -34,22 +42,34 @@ import {
 } from "@/lib/monthly-report"
 import { paraLabel } from "@/lib/qaida"
 import { supabase } from "@/lib/supabase"
-import { safeFormatDate, type Student } from "@/lib/utils"
+import { cn, safeFormatDate, type Student } from "@/lib/utils"
 
 // Monthly parent report: the "Monthly Report" tab on the student page — data
 // loading + the printable A4 sheet. See okf/domain/monthly-parent-report.md.
 
-/** Student page tab: pick a month, view the report, download it as a PDF. */
+/**
+ * Student page tab: pick a month, view the report, download it as a PDF.
+ * "Edit report" makes the whole sheet editable in place; Save stores the edited
+ * sheet for that student and month (monthly_report_extras.edited_html), which
+ * then replaces the automatic one until "Reset to automatic".
+ */
 export function StudentMonthlyReport({ studentId }: { studentId: string }) {
   const [monthKey, setMonthKey] = useState(() => formatReportMonth(defaultReportMonth()))
   const [data, setData] = useState<ReportData | null>(null)
   const [editing, setEditing] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState("")
+  // Bumped to remount the sheet: throws away unsaved DOM edits React doesn't know about.
+  const [sheetKey, setSheetKey] = useState(0)
+  const sheetRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const month = parseReportMonth(monthKey)
     if (!month) return
     let active = true
     setData(null)
+    setEditing(false)
+    setError("")
     void loadReport(studentId, month).then((d) => {
       if (active) setData(d)
     })
@@ -58,48 +78,167 @@ export function StudentMonthlyReport({ studentId }: { studentId: string }) {
     }
   }, [studentId, monthKey])
 
-  const month = parseReportMonth(monthKey)!
+  // Stable object, so the memoised sheet doesn't re-render (and lose in-place edits) when the tab re-renders.
+  const month = useMemo(() => parseReportMonth(monthKey)!, [monthKey])
+
+  async function saveEdit(html: string | null) {
+    if (!data) return
+    setSaving(true)
+    setError("")
+    const editedAt = new Date().toISOString()
+    const { error } = await supabase.from("monthly_report_extras").upsert(
+      {
+        student_id: studentId,
+        year: month.year,
+        month: month.month,
+        edited_html: html,
+        edited_at: html ? editedAt : null,
+        updated_at: editedAt,
+      },
+      { onConflict: "student_id,year,month" },
+    )
+    setSaving(false)
+    if (error) {
+      setError("Couldn't save the report. Please try again.")
+      return
+    }
+    setData({ ...data, edit: html ? { html, editedAt } : null })
+    setEditing(false)
+    setSheetKey((k) => k + 1)
+  }
+
+  function cancelEdit() {
+    setEditing(false)
+    setError("")
+    setSheetKey((k) => k + 1)
+  }
+
+  function resetEdit() {
+    if (
+      window.confirm(
+        "Go back to the automatic report for this month? Your edits to this month's report will be removed.",
+      )
+    )
+      void saveEdit(null)
+  }
+
   return (
     <div className="space-y-4 animate-fade-in-up print:space-y-0">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <p className="text-sm text-muted-foreground">
           Progress for one month. Download it and send it to the parents.
         </p>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Input
             type="month"
             aria-label="Report month"
             value={monthKey}
             max={pktDateKey(new Date()).slice(0, 7)}
             onChange={(e) => parseReportMonth(e.target.value) && setMonthKey(e.target.value)}
+            disabled={editing}
             className="h-9 w-[150px]"
           />
-          <Button
-            size="sm"
-            variant={editing ? "secondary" : "outline"}
-            onClick={() => setEditing((e) => !e)}
-            disabled={!data}
-          >
-            <Pencil className="mr-1.5 h-3.5 w-3.5" />
-            {editing ? "Done" : "Edit report"}
-          </Button>
-          <Button size="sm" onClick={() => window.print()} disabled={!data}>
-            <Download className="mr-1.5 h-3.5 w-3.5" />
-            Download PDF
-          </Button>
+          {editing ? (
+            <>
+              <Button size="sm" variant="outline" onClick={cancelEdit} disabled={saving}>
+                <X className="mr-1.5 h-3.5 w-3.5" />
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                onClick={() =>
+                  sheetRef.current && void saveEdit(cleanHtml(sheetRef.current.innerHTML))
+                }
+                disabled={saving}
+              >
+                <Save className="mr-1.5 h-3.5 w-3.5" />
+                {saving ? "Saving…" : "Save changes"}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button size="sm" variant="outline" onClick={() => setEditing(true)} disabled={!data}>
+                <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                Edit report
+              </Button>
+              <Button size="sm" onClick={() => window.print()} disabled={!data}>
+                <Download className="mr-1.5 h-3.5 w-3.5" />
+                Download PDF
+              </Button>
+            </>
+          )}
         </div>
       </div>
-      {data && editing && (
-        <ReportExtrasEditor
-          studentId={studentId}
-          month={month}
-          revisions={data.extraRevisions}
-          onChange={(extraRevisions) => setData({ ...data, extraRevisions })}
-        />
+      {editing && (
+        <div className="rounded-xl border border-dashed border-primary/50 bg-primary/5 p-3 text-sm print:hidden">
+          <p className="font-semibold">Edit mode</p>
+          <p className="mt-0.5 text-muted-foreground">
+            Click any text in the report to change it. To remove something, select it and press
+            Delete. To add a line, click at the end of a line and press Enter. Click{" "}
+            <span className="font-medium text-foreground">Save changes</span> when you&apos;re done.
+          </p>
+        </div>
       )}
-      {data ? <ReportSheet data={data} month={month} /> : <PageLoading variant="detail" />}
+      {data?.edit && !editing && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-muted/40 p-3 text-sm print:hidden">
+          <p className="text-muted-foreground">
+            You edited this report on {safeFormatDate(data.edit.editedAt, "d MMM yyyy")}. Classes
+            added after that won&apos;t appear until you reset it.
+          </p>
+          <Button size="sm" variant="ghost" onClick={resetEdit} disabled={saving}>
+            <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+            Reset to automatic
+          </Button>
+        </div>
+      )}
+      {error && <p className="text-sm text-destructive print:hidden">{error}</p>}
+      {data ? (
+        <ReportSheet
+          key={sheetKey}
+          data={data}
+          month={month}
+          editing={editing}
+          sheetRef={sheetRef}
+        />
+      ) : (
+        <PageLoading variant="detail" />
+      )}
     </div>
   )
+}
+
+/**
+ * The teacher's edited sheet is stored and re-rendered as HTML, so keep it to
+ * markup: no scripts, embeds or forms, no event-handler attributes, no
+ * javascript: links, no leftover contenteditable.
+ */
+function cleanHtml(html: string): string {
+  if (typeof document === "undefined") return html
+  const tpl = document.createElement("template")
+  tpl.innerHTML = html
+  tpl.content
+    .querySelectorAll(
+      "script,iframe,object,embed,link,meta,style,form,input,textarea,button,select",
+    )
+    .forEach((el) => el.remove())
+  tpl.content.querySelectorAll("*").forEach((el) => {
+    for (const { name, value } of Array.from(el.attributes)) {
+      const n = name.toLowerCase()
+      if (
+        n.startsWith("on") ||
+        n === "contenteditable" ||
+        ((n === "href" || n === "src" || n.endsWith(":href")) && /^\s*javascript:/i.test(value))
+      )
+        el.removeAttribute(name)
+    }
+  })
+  return tpl.innerHTML
+}
+
+/** Pasting into the sheet takes plain text only, so no outside formatting or markup comes in. */
+function pastePlainText(e: ClipboardEvent<HTMLElement>) {
+  e.preventDefault()
+  document.execCommand("insertText", false, e.clipboardData.getData("text/plain"))
 }
 
 type Session = ReadingSession & {
@@ -121,8 +260,8 @@ export interface ReportData {
   completedRounds: string[]
   memorization: MemorizationSummary
   revisions: { title: string; times: number }[]
-  /** Revised items the teacher added by hand (monthly_report_extras). */
-  extraRevisions: string[]
+  /** The teacher's saved edit of this month's sheet; replaces the automatic one. */
+  edit: { html: string; editedAt: string } | null
   hadiths: { label: string; text: string }[]
   quizzes: { title: string; score: number; total: number; passed: boolean }[]
   stories: string[]
@@ -217,7 +356,7 @@ export async function loadReport(
       .lt("class_date", range.end.slice(0, 10)),
     supabase
       .from("monthly_report_extras")
-      .select("extra_revisions")
+      .select("edited_html, edited_at")
       .eq("student_id", studentId)
       .eq("year", month.year)
       .eq("month", month.month)
@@ -299,8 +438,10 @@ export async function loadReport(
     completedRounds,
     memorization: computeMemorization(lessons, range),
     revisions: countRevisions(sessions),
-    // Missing table (migration not applied yet) → nothing added by hand.
-    extraRevisions: (extrasRes.data?.extra_revisions as string[] | undefined) ?? [],
+    // Missing table/column (migration not applied yet) → the automatic sheet.
+    edit: extrasRes.data?.edited_html
+      ? { html: extrasRes.data.edited_html as string, editedAt: extrasRes.data.edited_at as string }
+      : null,
     hadiths: (
       (hadithRes.data || []) as unknown as {
         hadiths: Joined<{ hadith_number: number; topic: string; english_text: string }>
@@ -340,101 +481,6 @@ export async function loadReport(
   }
 }
 
-/**
- * "Edit report" panel (screen only): items the student revised that weren't
- * ticked in the live class. Saved per student per month, so a re-download
- * keeps them.
- */
-function ReportExtrasEditor({
-  studentId,
-  month,
-  revisions,
-  onChange,
-}: {
-  studentId: string
-  month: ReportMonth
-  revisions: string[]
-  onChange: (revisions: string[]) => void
-}) {
-  const [draft, setDraft] = useState("")
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState("")
-
-  async function save(next: string[]) {
-    setSaving(true)
-    setError("")
-    const { error } = await supabase.from("monthly_report_extras").upsert(
-      {
-        student_id: studentId,
-        year: month.year,
-        month: month.month,
-        extra_revisions: next,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "student_id,year,month" },
-    )
-    setSaving(false)
-    if (error) {
-      setError("Couldn't save. Please try again.")
-      return false
-    }
-    onChange(next)
-    return true
-  }
-
-  function add(e: FormEvent) {
-    e.preventDefault()
-    const item = draft.trim()
-    if (!item || revisions.some((r) => r.toLowerCase() === item.toLowerCase())) return
-    void save([...revisions, item]).then((ok) => ok && setDraft(""))
-  }
-
-  return (
-    <div className="rounded-xl border bg-card p-4 print:hidden">
-      <p className="text-sm font-semibold">Also revised this month</p>
-      <p className="mt-0.5 text-xs text-muted-foreground">
-        Add anything the student revised that wasn&apos;t ticked in class. It appears under
-        &ldquo;Revised in class&rdquo; and is saved for this month.
-      </p>
-      <form onSubmit={add} className="mt-3 flex gap-2">
-        <Input
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder="e.g. Surah Al-Fil, Dua after wudu"
-          maxLength={80}
-          className="h-9"
-        />
-        <Button type="submit" size="sm" disabled={saving || !draft.trim()}>
-          <Plus className="mr-1 h-3.5 w-3.5" />
-          Add
-        </Button>
-      </form>
-      {revisions.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          {revisions.map((r) => (
-            <span
-              key={r}
-              className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-xs font-medium"
-            >
-              {r}
-              <button
-                type="button"
-                aria-label={`Remove ${r}`}
-                disabled={saving}
-                onClick={() => void save(revisions.filter((x) => x !== r))}
-                className="rounded-full p-0.5 hover:bg-background"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            </span>
-          ))}
-        </div>
-      )}
-      {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
-    </div>
-  )
-}
-
 // ── The printable sheet ──────────────────────────────────────────────────────
 // Verse & Voice brand look (Canva / Instagram / student portal): cream paper,
 // forest-green rounded headings, peach pills, sage leaves, gold geometric
@@ -452,7 +498,54 @@ const BRAND = {
   gold: "#C9A24A",
 }
 
-export function ReportSheet({ data, month }: { data: ReportData; month: ReportMonth }) {
+const SHEET_CLASS =
+  "relative mx-auto w-full max-w-[210mm] overflow-hidden rounded-[28px] border px-10 pb-10 pt-8 font-body shadow-sm print:min-h-[296mm] print:max-w-none print:rounded-none print:border-0 print:px-[14mm] print:pb-[12mm] print:pt-[10mm] print:shadow-none"
+const SHEET_STYLE = { background: BRAND.cream, borderColor: BRAND.sand, color: BRAND.ink }
+
+/**
+ * Memoised so the tab's own state (saving, errors) never re-renders the sheet
+ * while the teacher is editing it in place: React would trip over DOM nodes
+ * the teacher deleted.
+ */
+const ReportSheet = memo(function ReportSheet({
+  data,
+  month,
+  editing,
+  sheetRef,
+}: {
+  data: ReportData
+  month: ReportMonth
+  editing: boolean
+  sheetRef: RefObject<HTMLElement>
+}) {
+  const sheetProps = {
+    ref: sheetRef,
+    className: cn(
+      SHEET_CLASS,
+      editing && "cursor-text outline-dashed outline-2 outline-offset-4 outline-[#C96F4F]",
+    ),
+    style: SHEET_STYLE,
+    contentEditable: editing || undefined,
+    suppressContentEditableWarning: true,
+    spellCheck: editing,
+    onPaste: editing ? pastePlainText : undefined,
+  }
+  if (data.edit)
+    return (
+      <article {...sheetProps} dangerouslySetInnerHTML={{ __html: cleanHtml(data.edit.html) }} />
+    )
+  return <AutoSheet data={data} month={month} sheetProps={sheetProps} />
+})
+
+function AutoSheet({
+  data,
+  month,
+  sheetProps,
+}: {
+  data: ReportData
+  month: ReportMonth
+  sheetProps: React.ComponentProps<"article">
+}) {
   const { student, attendance, reading, memorization } = data
   const monthName = safeFormatDate(new Date(month.year, month.month - 1, 1), "MMMM yyyy")
   const pages =
@@ -460,10 +553,7 @@ export function ReportSheet({ data, month }: { data: ReportData; month: ReportMo
   const isQaida = reading.paras.length > 0 && reading.paras.every((p) => p === 0)
 
   return (
-    <article
-      className="relative mx-auto w-full max-w-[210mm] overflow-hidden rounded-[28px] border px-10 pb-10 pt-8 font-body shadow-sm print:min-h-[296mm] print:max-w-none print:rounded-none print:border-0 print:px-[14mm] print:pb-[12mm] print:pt-[10mm] print:shadow-none"
-      style={{ background: BRAND.cream, borderColor: BRAND.sand, color: BRAND.ink }}
-    >
+    <article {...sheetProps}>
       <GeometricCorner className="left-0 top-0" />
       <GeometricCorner className="right-0 top-0 -scale-x-100" />
       <GeometricCorner className="bottom-0 left-0 -scale-y-100" />
@@ -614,8 +704,7 @@ export function ReportSheet({ data, month }: { data: ReportData; month: ReportMo
       <Section title="Memorization & Revision">
         {memorization.partsByLesson.length === 0 &&
         memorization.lessonsCompleted.length === 0 &&
-        data.revisions.length === 0 &&
-        data.extraRevisions.length === 0 ? (
+        data.revisions.length === 0 ? (
           <Empty>No memorization recorded this month.</Empty>
         ) : (
           <>
@@ -631,17 +720,14 @@ export function ReportSheet({ data, month }: { data: ReportData; month: ReportMo
                   value={`${l.parts} part${l.parts === 1 ? "" : "s"} memorized`}
                 />
               ))}
-            {(data.revisions.length > 0 || data.extraRevisions.length > 0) && (
+            {data.revisions.length > 0 && (
               <p className="mt-1.5 text-[13px]">
                 <span className="font-semibold" style={{ color: BRAND.forest }}>
                   Revised in class:{" "}
                 </span>
-                {[
-                  ...data.revisions.map((r) =>
-                    r.times > 1 ? `${r.title} (×${r.times})` : r.title,
-                  ),
-                  ...data.extraRevisions,
-                ].join(", ")}
+                {data.revisions
+                  .map((r) => (r.times > 1 ? `${r.title} (×${r.times})` : r.title))
+                  .join(", ")}
               </p>
             )}
           </>

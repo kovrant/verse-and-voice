@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-03] - Monthly report: full edit mode
+* **Scope:** `src/components/monthly-report-sheet.tsx` (edit the whole sheet in place, save / cancel / reset, `cleanHtml`, plain-text paste; the revisions-only panel is removed), `supabase/migration_monthly_report_edits.sql` (new, applied to production 2026-12-03).
+* **Entries Updated:** `domain/monthly-parent-report.md`, `database/schema-overview.md`, `database/migration-pipeline.md`, `log.md`.
+
 ### [2026-12-03] - Monthly report: add revised items by hand
 * **Scope:** `src/components/monthly-report-sheet.tsx` (Edit report panel, extras load and merge), `supabase/migration_monthly_report_extras.sql` (new, applied to production 2026-12-03).
 * **Entries Updated:** `domain/monthly-parent-report.md`, `database/schema-overview.md`, `database/migration-pipeline.md`, `log.md`.
