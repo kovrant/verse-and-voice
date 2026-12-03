@@ -1,7 +1,7 @@
 "use client"
 
-import { Download } from "lucide-react"
-import { useEffect, useState } from "react"
+import { Download, Pencil, Plus, X } from "lucide-react"
+import { type FormEvent, useEffect, useState } from "react"
 
 import { PageLoading } from "@/components/page-loading"
 import { computeProgress, getActiveRound, type QuranRound } from "@/components/quran-progress"
@@ -43,6 +43,7 @@ import { safeFormatDate, type Student } from "@/lib/utils"
 export function StudentMonthlyReport({ studentId }: { studentId: string }) {
   const [monthKey, setMonthKey] = useState(() => formatReportMonth(defaultReportMonth()))
   const [data, setData] = useState<ReportData | null>(null)
+  const [editing, setEditing] = useState(false)
 
   useEffect(() => {
     const month = parseReportMonth(monthKey)
@@ -73,12 +74,29 @@ export function StudentMonthlyReport({ studentId }: { studentId: string }) {
             onChange={(e) => parseReportMonth(e.target.value) && setMonthKey(e.target.value)}
             className="h-9 w-[150px]"
           />
+          <Button
+            size="sm"
+            variant={editing ? "secondary" : "outline"}
+            onClick={() => setEditing((e) => !e)}
+            disabled={!data}
+          >
+            <Pencil className="mr-1.5 h-3.5 w-3.5" />
+            {editing ? "Done" : "Edit report"}
+          </Button>
           <Button size="sm" onClick={() => window.print()} disabled={!data}>
             <Download className="mr-1.5 h-3.5 w-3.5" />
             Download PDF
           </Button>
         </div>
       </div>
+      {data && editing && (
+        <ReportExtrasEditor
+          studentId={studentId}
+          month={month}
+          revisions={data.extraRevisions}
+          onChange={(extraRevisions) => setData({ ...data, extraRevisions })}
+        />
+      )}
       {data ? <ReportSheet data={data} month={month} /> : <PageLoading variant="detail" />}
     </div>
   )
@@ -103,6 +121,8 @@ export interface ReportData {
   completedRounds: string[]
   memorization: MemorizationSummary
   revisions: { title: string; times: number }[]
+  /** Revised items the teacher added by hand (monthly_report_extras). */
+  extraRevisions: string[]
   hadiths: { label: string; text: string }[]
   quizzes: { title: string; score: number; total: number; passed: boolean }[]
   stories: string[]
@@ -131,6 +151,7 @@ export async function loadReport(
     storyRes,
     feeRes,
     marksRes,
+    extrasRes,
   ] = await Promise.all([
     supabase.from("students").select("*").eq("id", studentId).maybeSingle(),
     supabase
@@ -194,6 +215,13 @@ export async function loadReport(
       .eq("student_id", studentId)
       .gte("class_date", range.start.slice(0, 10))
       .lt("class_date", range.end.slice(0, 10)),
+    supabase
+      .from("monthly_report_extras")
+      .select("extra_revisions")
+      .eq("student_id", studentId)
+      .eq("year", month.year)
+      .eq("month", month.month)
+      .maybeSingle(),
   ])
 
   const student = studentRes.data as Student | null
@@ -271,6 +299,8 @@ export async function loadReport(
     completedRounds,
     memorization: computeMemorization(lessons, range),
     revisions: countRevisions(sessions),
+    // Missing table (migration not applied yet) → nothing added by hand.
+    extraRevisions: (extrasRes.data?.extra_revisions as string[] | undefined) ?? [],
     hadiths: (
       (hadithRes.data || []) as unknown as {
         hadiths: Joined<{ hadith_number: number; topic: string; english_text: string }>
@@ -308,6 +338,101 @@ export async function loadReport(
       : null,
     fee: feeRes.data ?? null,
   }
+}
+
+/**
+ * "Edit report" panel (screen only): items the student revised that weren't
+ * ticked in the live class. Saved per student per month, so a re-download
+ * keeps them.
+ */
+function ReportExtrasEditor({
+  studentId,
+  month,
+  revisions,
+  onChange,
+}: {
+  studentId: string
+  month: ReportMonth
+  revisions: string[]
+  onChange: (revisions: string[]) => void
+}) {
+  const [draft, setDraft] = useState("")
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState("")
+
+  async function save(next: string[]) {
+    setSaving(true)
+    setError("")
+    const { error } = await supabase.from("monthly_report_extras").upsert(
+      {
+        student_id: studentId,
+        year: month.year,
+        month: month.month,
+        extra_revisions: next,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "student_id,year,month" },
+    )
+    setSaving(false)
+    if (error) {
+      setError("Couldn't save. Please try again.")
+      return false
+    }
+    onChange(next)
+    return true
+  }
+
+  function add(e: FormEvent) {
+    e.preventDefault()
+    const item = draft.trim()
+    if (!item || revisions.some((r) => r.toLowerCase() === item.toLowerCase())) return
+    void save([...revisions, item]).then((ok) => ok && setDraft(""))
+  }
+
+  return (
+    <div className="rounded-xl border bg-card p-4 print:hidden">
+      <p className="text-sm font-semibold">Also revised this month</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">
+        Add anything the student revised that wasn&apos;t ticked in class. It appears under
+        &ldquo;Revised in class&rdquo; and is saved for this month.
+      </p>
+      <form onSubmit={add} className="mt-3 flex gap-2">
+        <Input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="e.g. Surah Al-Fil, Dua after wudu"
+          maxLength={80}
+          className="h-9"
+        />
+        <Button type="submit" size="sm" disabled={saving || !draft.trim()}>
+          <Plus className="mr-1 h-3.5 w-3.5" />
+          Add
+        </Button>
+      </form>
+      {revisions.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {revisions.map((r) => (
+            <span
+              key={r}
+              className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-xs font-medium"
+            >
+              {r}
+              <button
+                type="button"
+                aria-label={`Remove ${r}`}
+                disabled={saving}
+                onClick={() => void save(revisions.filter((x) => x !== r))}
+                className="rounded-full p-0.5 hover:bg-background"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+      {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
+    </div>
+  )
 }
 
 // ── The printable sheet ──────────────────────────────────────────────────────
@@ -489,7 +614,8 @@ export function ReportSheet({ data, month }: { data: ReportData; month: ReportMo
       <Section title="Memorization & Revision">
         {memorization.partsByLesson.length === 0 &&
         memorization.lessonsCompleted.length === 0 &&
-        data.revisions.length === 0 ? (
+        data.revisions.length === 0 &&
+        data.extraRevisions.length === 0 ? (
           <Empty>No memorization recorded this month.</Empty>
         ) : (
           <>
@@ -505,14 +631,17 @@ export function ReportSheet({ data, month }: { data: ReportData; month: ReportMo
                   value={`${l.parts} part${l.parts === 1 ? "" : "s"} memorized`}
                 />
               ))}
-            {data.revisions.length > 0 && (
+            {(data.revisions.length > 0 || data.extraRevisions.length > 0) && (
               <p className="mt-1.5 text-[13px]">
                 <span className="font-semibold" style={{ color: BRAND.forest }}>
                   Revised in class:{" "}
                 </span>
-                {data.revisions
-                  .map((r) => (r.times > 1 ? `${r.title} (×${r.times})` : r.title))
-                  .join(", ")}
+                {[
+                  ...data.revisions.map((r) =>
+                    r.times > 1 ? `${r.title} (×${r.times})` : r.title,
+                  ),
+                  ...data.extraRevisions,
+                ].join(", ")}
               </p>
             )}
           </>

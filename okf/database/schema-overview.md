@@ -44,6 +44,7 @@ erDiagram
 * **`student_para_progress`:** Real-time bookmarking for paras `0..30` (page, line, $(X,Y)$ pointer).
 * **`class_sessions`:** Historic records of conducted 1-on-1 classes.
 * **`fee_payments`:** Monthly tuition status ledger.
+* **`monthly_report_extras`:** Teacher-added lines for a student's monthly parent report, one row per (student, year, month); today only `extra_revisions`.
 * **`media_library`:** Uploaded Quran and Qaida PDFs.
 * **`memorization_catalog` & `chunks`:** Structured Hifz curriculum and sub-parts.
 * **`namaz_steps` & `parts`:** Prayer postures and Arabic text.

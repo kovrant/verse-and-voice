@@ -12,6 +12,7 @@ sources:
   - "src/components/monthly-report-sheet.tsx"
   - "src/components/app-shell.tsx"
   - "supabase/migration_class_session_starting_page.sql"
+  - "supabase/migration_monthly_report_extras.sql"
 tags:
   - domain
   - reports
@@ -42,9 +43,12 @@ All calculations live in `src/lib/monthly-report.ts` (pure, tested). Month bound
 | Pages completed | Page distance from start to end: same para → difference; otherwise the rest of the start para (`size − page + 1`), every para in between, and `page − 1` into the end para. Size = `student_para_progress.total_pages`, else `DEFAULT_PARA_PAGES = 18` (16-line mushaf). `≈` when the month's starting page wasn't recorded. |
 | Paras completed | Every Quran para from the start para up to (not including) the end para, in either direction; Qaida is never counted. Plus round progress `x / 30` from the active round (`computeProgress`). |
 | Memorization | `student_memorization_chunks.memorized_at` (parts this month); a lesson is "completed" when all its chunks are memorized and the last one falls in the month. |
-| Revision | Titles in `class_sessions.memorization_revised`. |
+| Revision | Titles in `class_sessions.memorization_revised` (with a `×n` count), then anything the teacher added by hand for that month (`monthly_report_extras.extra_revisions`), on one "Revised in class" line. |
 | Hadith, quizzes, stories | `student_hadith_progress.memorized_at`, `quiz_attempts.completed_at`, `student_story_progress.completed_at`. Empty sections are hidden. |
 | Fee | `fee_payments` row for that month/year: Paid / Unpaid. |
+
+## ✏️ Editing a report
+**Edit report** (next to Download PDF, screen only) opens an "Also revised this month" panel: the teacher adds items the student revised that weren't ticked in the live class, or removes them. Each change upserts one `monthly_report_extras` row per (student, year, month), so re-downloading the report keeps them. Teacher-only RLS. A missing table reads as no extras.
 
 ## 🚫 Not in the report
 * **Trophies and badges** — left out until the teacher decides how to present them (2026-10-12).

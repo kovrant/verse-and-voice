@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-03] - Monthly report: add revised items by hand
+* **Scope:** `src/components/monthly-report-sheet.tsx` (Edit report panel, extras load and merge), `supabase/migration_monthly_report_extras.sql` (new, applied to production 2026-12-03).
+* **Entries Updated:** `domain/monthly-parent-report.md`, `database/schema-overview.md`, `database/migration-pipeline.md`, `log.md`.
+
 ### [2026-11-24] - Teacher portal: five-section sidebar and Today page
 * **Scope:** `src/components/teacher-nav.ts` (new), `src/components/section-tabs.tsx` (new), `src/components/sidebar.tsx`, `src/components/app-shell.tsx`, `src/app/teacher/page.tsx` (Dashboard → Today), `src/components/class-today-attendance.tsx` (online dot, last position), `src/app/teacher/class/page.tsx` (`?start=1` auto-start), `src/components/gemini-quota-card.tsx` (deleted).
 * **Entries Updated:** `architecture/dual-portal-routing.md`, `domain/gemini-ai-quota-and-usage.md`, `domain/live-class-session.md`, `log.md`.
