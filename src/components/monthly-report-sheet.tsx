@@ -1,6 +1,6 @@
 "use client"
 
-import { Download, Pencil, RotateCcw, Save, X } from "lucide-react"
+import { Download, Pencil, Plus, RotateCcw, Save, X } from "lucide-react"
 import {
   type ClipboardEvent,
   memo,
@@ -13,6 +13,12 @@ import {
 
 import { PageLoading } from "@/components/page-loading"
 import { computeProgress, getActiveRound, type QuranRound } from "@/components/quran-progress"
+import {
+  addSection,
+  addSectionControls,
+  handleSheetClick,
+  stripEditUi,
+} from "@/components/report-sheet-edit"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -81,6 +87,15 @@ export function StudentMonthlyReport({ studentId }: { studentId: string }) {
   // Stable object, so the memoised sheet doesn't re-render (and lose in-place edits) when the tab re-renders.
   const month = useMemo(() => parseReportMonth(monthKey)!, [monthKey])
 
+  // Edit mode: "Remove section" buttons on the (freshly mounted) sheet.
+  useEffect(() => {
+    const sheet = sheetRef.current
+    if (!editing || !sheet) return
+    addSectionControls(sheet)
+    sheet.addEventListener("click", handleSheetClick)
+    return () => sheet.removeEventListener("click", handleSheetClick)
+  }, [editing, sheetKey])
+
   async function saveEdit(html: string | null) {
     if (!data) return
     setSaving(true)
@@ -140,6 +155,15 @@ export function StudentMonthlyReport({ studentId }: { studentId: string }) {
           />
           {editing ? (
             <>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => sheetRef.current && addSection(sheetRef.current)}
+                disabled={saving}
+              >
+                <Plus className="mr-1.5 h-3.5 w-3.5" />
+                Add section
+              </Button>
               <Button size="sm" variant="outline" onClick={cancelEdit} disabled={saving}>
                 <X className="mr-1.5 h-3.5 w-3.5" />
                 Cancel
@@ -173,8 +197,11 @@ export function StudentMonthlyReport({ studentId }: { studentId: string }) {
         <div className="rounded-xl border border-dashed border-primary/50 bg-primary/5 p-3 text-sm print:hidden">
           <p className="font-semibold">Edit mode</p>
           <p className="mt-0.5 text-muted-foreground">
-            Click any text in the report to change it. To remove something, select it and press
-            Delete. To add a line, click at the end of a line and press Enter. Click{" "}
+            Click any text in the report to change it. To remove a whole section, click{" "}
+            <span className="font-medium text-foreground">✕ Remove section</span> on it; to add one,
+            click <span className="font-medium text-foreground">Add section</span> and type its
+            title and lines. To remove a line or a word, select it and press Delete; to add a line,
+            click at the end of a line and press Enter. Click{" "}
             <span className="font-medium text-foreground">Save changes</span> when you&apos;re done.
           </p>
         </div>
@@ -210,7 +237,8 @@ export function StudentMonthlyReport({ studentId }: { studentId: string }) {
 /**
  * The teacher's edited sheet is stored and re-rendered as HTML, so keep it to
  * markup: no scripts, embeds or forms, no event-handler attributes, no
- * javascript: links, no leftover contenteditable.
+ * javascript: links, no leftover contenteditable. Also drops the edit-mode
+ * buttons and any section emptied out under its heading.
  */
 function cleanHtml(html: string): string {
   if (typeof document === "undefined") return html
@@ -221,6 +249,7 @@ function cleanHtml(html: string): string {
       "script,iframe,object,embed,link,meta,style,form,input,textarea,button,select",
     )
     .forEach((el) => el.remove())
+  stripEditUi(tpl.content)
   tpl.content.querySelectorAll("*").forEach((el) => {
     for (const { name, value } of Array.from(el.attributes)) {
       const n = name.toLowerCase()

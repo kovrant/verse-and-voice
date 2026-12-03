@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-03] - Monthly report: remove and add whole sections
+* **Scope:** `src/components/report-sheet-edit.ts` (new: remove-section buttons, add section, strip edit UI and emptied sections), `src/components/monthly-report-sheet.tsx` (wire-up, Add section button, edit hint).
+* **Entries Updated:** `domain/monthly-parent-report.md`, `log.md`.
+
 ### [2026-12-03] - Monthly report: full edit mode
 * **Scope:** `src/components/monthly-report-sheet.tsx` (edit the whole sheet in place, save / cancel / reset, `cleanHtml`, plain-text paste; the revisions-only panel is removed), `supabase/migration_monthly_report_edits.sql` (new, applied to production 2026-12-03).
 * **Entries Updated:** `domain/monthly-parent-report.md`, `database/schema-overview.md`, `database/migration-pipeline.md`, `log.md`.

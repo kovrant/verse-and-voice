@@ -14,6 +14,7 @@ sources:
   - "supabase/migration_class_session_starting_page.sql"
   - "supabase/migration_monthly_report_extras.sql"
   - "supabase/migration_monthly_report_edits.sql"
+  - "src/components/report-sheet-edit.ts"
 tags:
   - domain
   - reports
@@ -49,13 +50,13 @@ All calculations live in `src/lib/monthly-report.ts` (pure, tested). Month bound
 | Fee | `fee_payments` row for that month/year: Paid / Unpaid. |
 
 ## ✏️ Editing a report (full edit mode)
-**Edit report** (next to Download PDF) turns the whole A4 sheet `contentEditable`: the teacher changes any text, selects and deletes anything (a line, a section), and presses Enter to add lines. Paste is plain text only. **Save changes** stores the sheet's cleaned inner HTML in `monthly_report_extras.edited_html` (+ `edited_at`) for that (student, year, month); **Cancel** remounts the sheet to drop unsaved edits.
+**Edit report** (next to Download PDF) turns the whole A4 sheet `contentEditable`: the teacher changes any text, selects and deletes anything, and presses Enter to add lines. Every titled section gets a **✕ Remove section** button and the toolbar an **Add section** button (a new titled section copied from an existing one, heading selected for typing); both live in `src/components/report-sheet-edit.ts` as plain DOM marked `data-edit-ui`. Paste is plain text only. **Save changes** stores the sheet's cleaned inner HTML in `monthly_report_extras.edited_html` (+ `edited_at`) for that (student, year, month); **Cancel** remounts the sheet to drop unsaved edits.
 
 While `edited_html` is set, that saved copy **replaces** the automatic sheet for the month, so later classes don't change it. A screen-only notice says so, with **Reset to automatic** (clears `edited_html`).
 
 Invariants:
 1. `ReportSheet` is `memo`ised and `month` is `useMemo`ised, so the tab's own state changes never re-render the sheet during editing: React would trip over DOM nodes the teacher deleted. Switching modes always remounts via `key`.
-2. `cleanHtml` runs on save and on render: drops `script`, `iframe`, `object`, `embed`, `link`, `meta`, `style` and form elements, every `on*` attribute, `contenteditable`, and `javascript:` links.
+2. `cleanHtml` runs on save and on render: drops `script`, `iframe`, `object`, `embed`, `link`, `meta`, `style` and form elements, every `on*` attribute, `contenteditable`, and `javascript:` links; `stripEditUi` drops the `data-edit-ui` buttons and any section left with nothing under its heading.
 3. `extra_revisions` (from the first, revisions-only editor) is unused now and empty in production; left in place rather than dropped.
 
 ## 🚫 Not in the report
