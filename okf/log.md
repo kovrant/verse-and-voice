@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-04] - Monthly report: lessons still in progress
+* **Scope:** `src/lib/monthly-report.ts` (`computeMemorization` → `inProgress`, new `memorizationLines`), tests, `src/components/monthly-report-sheet.tsx` (loads `student_memorization.created_at`; form uses the same lines).
+* **Entries Updated:** `domain/monthly-parent-report.md`, `log.md`.
+
 ### [2026-12-04] - Monthly report: classes on the student's own day
 * **Scope:** `src/lib/attendance.ts` (`COUNTRY_TIME_ZONE`, `shiftDate`, `studentDayShift`) and tests, `src/components/monthly-report-sheet.tsx` (sessions and marks placed on the student's calendar day, fetched a day either side).
 * **Entries Updated:** `domain/monthly-parent-report.md`, `operations/known-issues.md`, `log.md`.

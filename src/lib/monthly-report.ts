@@ -190,6 +190,8 @@ export interface LessonChunks {
   totalChunks: number
   /** memorized_at of every chunk the student has memorized in this lesson. */
   memorizedAt: string[]
+  /** When the lesson was assigned (student_memorization.created_at); later lessons aren't "in progress" yet. */
+  assignedAt?: string | null
 }
 
 export interface MemorizationSummary {
@@ -198,6 +200,8 @@ export interface MemorizationSummary {
   partsTotal: number
   /** Lessons whose final part was memorized this month. */
   lessonsCompleted: string[]
+  /** Unfinished lessons at the end of the month: parts done so far of the lesson's total. */
+  inProgress?: { title: string; done: number; total: number }[]
 }
 
 export function computeMemorization(
@@ -213,7 +217,12 @@ export function computeMemorization(
 
   const partsByLesson: { title: string; parts: number }[] = []
   const lessonsCompleted: string[] = []
+  const inProgress: { title: string; done: number; total: number }[] = []
   for (const l of lessons) {
+    const doneByEnd = l.memorizedAt.filter((t) => new Date(t).getTime() < to).length
+    const assignedInTime = !l.assignedAt || new Date(l.assignedAt).getTime() < to
+    if (assignedInTime && l.totalChunks > 0 && doneByEnd < l.totalChunks)
+      inProgress.push({ title: l.title, done: doneByEnd, total: l.totalChunks })
     const parts = l.memorizedAt.filter(inMonth).length
     if (parts > 0) partsByLesson.push({ title: l.title, parts })
     const done = l.totalChunks > 0 && l.memorizedAt.length >= l.totalChunks
@@ -224,6 +233,7 @@ export function computeMemorization(
     partsByLesson,
     partsTotal: partsByLesson.reduce((sum, l) => sum + l.parts, 0),
     lessonsCompleted,
+    inProgress,
   }
 }
 
@@ -257,6 +267,31 @@ export const lessonKey = (title: string) => `lesson:${title}`
 export const revisionKey = (title: string) => `revision:${title}`
 
 /**
+ * The class side of "Memorization & Revision", one line per lesson: finished
+ * this month, parts memorized this month (with progress), or still in
+ * progress with no new parts (e.g. a long dua being practised).
+ */
+export function memorizationLines(m: MemorizationSummary): { label: string; value: string }[] {
+  const progress = new Map((m.inProgress ?? []).map((p) => [p.title, p]))
+  const withParts = new Set(m.partsByLesson.map((l) => l.title))
+  return [
+    ...m.lessonsCompleted.map((t) => ({ label: t, value: "Completed ✓" })),
+    ...m.partsByLesson
+      .filter((l) => !m.lessonsCompleted.includes(l.title))
+      .map((l) => {
+        const p = progress.get(l.title)
+        return {
+          label: l.title,
+          value: `${l.parts} part${l.parts === 1 ? "" : "s"} memorized${p ? ` · ${p.done} of ${p.total}` : ""}`,
+        }
+      }),
+    ...(m.inProgress ?? [])
+      .filter((p) => !withParts.has(p.title))
+      .map((p) => ({ label: p.title, value: `In progress · ${p.done} of ${p.total} parts` })),
+  ]
+}
+
+/**
  * What the "Memorization & Revision" section shows once the teacher's edits
  * are applied: lines (class lessons, then added items), the revised list
  * (class revisions with ×n, then added ones not already listed) and the parts
@@ -271,13 +306,7 @@ export function applyMemorizationExtras(
   const shown = (title: string) => !hidden.has(lessonKey(title))
 
   const lines: { label: string; value: string }[] = [
-    ...memorization.lessonsCompleted.filter(shown).map((t) => ({ label: t, value: "Completed ✓" })),
-    ...memorization.partsByLesson
-      .filter((l) => !memorization.lessonsCompleted.includes(l.title) && shown(l.title))
-      .map((l) => ({
-        label: l.title,
-        value: `${l.parts} part${l.parts === 1 ? "" : "s"} memorized`,
-      })),
+    ...memorizationLines(memorization).filter((l) => shown(l.label)),
     ...extras.memorized
       .filter((m) => m.title.trim())
       .map((m) => ({ label: m.title.trim(), value: m.detail.trim() || "Memorized ✓" })),

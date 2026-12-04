@@ -28,6 +28,7 @@ import {
   EMPTY_EXTRAS,
   formatReportMonth,
   type LessonChunks,
+  memorizationLines,
   type MemorizationSummary,
   monthRange,
   parseReportMonth,
@@ -116,15 +117,10 @@ export function StudentMonthlyReport({ studentId }: { studentId: string }) {
           open={editOpen}
           onOpenChange={setEditOpen}
           title={`${data.student.name} · ${safeFormatDate(new Date(month.year, month.month - 1, 1), "MMMM yyyy")}`}
-          classLessons={[
-            ...data.memorization.lessonsCompleted.map((t) => ({ title: t, value: "Completed ✓" })),
-            ...data.memorization.partsByLesson
-              .filter((l) => !data.memorization.lessonsCompleted.includes(l.title))
-              .map((l) => ({
-                title: l.title,
-                value: `${l.parts} part${l.parts === 1 ? "" : "s"} memorized`,
-              })),
-          ]}
+          classLessons={memorizationLines(data.memorization).map((l) => ({
+            title: l.label,
+            value: l.value,
+          }))}
           classRevisions={data.revisions}
           extras={data.extras}
           suggestions={data.suggestions}
@@ -218,7 +214,7 @@ export async function loadReport(
       .eq("student_id", studentId),
     supabase
       .from("student_memorization")
-      .select("catalog_id, memorization_catalog(title)")
+      .select("catalog_id, created_at, memorization_catalog(title)")
       .eq("student_id", studentId),
     supabase
       .from("student_memorization_chunks")
@@ -306,12 +302,14 @@ export async function loadReport(
   const lessons: LessonChunks[] = (
     (memRes.data || []) as unknown as {
       catalog_id: string
+      created_at: string | null
       memorization_catalog: { title: string } | null
     }[]
   ).map((r) => ({
     title: r.memorization_catalog?.title ?? "Lesson",
     totalChunks: chunkCount.get(r.catalog_id) ?? 0,
     memorizedAt: memorizedAt.get(r.catalog_id) ?? [],
+    assignedAt: r.created_at,
   }))
 
   const completedRounds = (roundsRes.data || [])

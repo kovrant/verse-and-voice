@@ -2,18 +2,19 @@ import { describe, expect, it } from "vitest"
 
 import {
   applyMemorizationExtras,
-  EMPTY_EXTRAS,
-  lessonKey,
-  revisionKey,
   attendanceTotals,
   computeMemorization,
   computeReadingProgress,
   countRevisions,
   defaultReportMonth,
+  EMPTY_EXTRAS,
+  lessonKey,
+  memorizationLines,
   monthRange,
   parseReportMonth,
   pktDateKey,
   positionLabel,
+  revisionKey,
 } from "./monthly-report"
 
 const SEPT = { year: 2026, month: 9 }
@@ -171,6 +172,49 @@ describe("memorization", () => {
     ])
     expect(m.partsTotal).toBe(3)
     expect(m.lessonsCompleted).toEqual(["Surah Al-Kawthar"])
+    expect(m.inProgress).toEqual([{ title: "Ayat al-Kursi", done: 2, total: 5 }])
+  })
+
+  it("keeps a lesson that is still being learned, with no new parts this month", () => {
+    const m = computeMemorization(
+      [
+        {
+          title: "Dua e Qanoot 2",
+          totalChunks: 15,
+          memorizedAt: ["2026-08-02T10:00:00Z", "2026-08-16T10:00:00Z"],
+          assignedAt: "2026-07-31T10:00:00Z",
+        },
+        // Assigned after the month: not in this report yet.
+        {
+          title: "Surah Al-Mulk",
+          totalChunks: 10,
+          memorizedAt: [],
+          assignedAt: "2026-10-03T10:00:00Z",
+        },
+      ],
+      range,
+    )
+    expect(m.partsByLesson).toEqual([])
+    expect(m.inProgress).toEqual([{ title: "Dua e Qanoot 2", done: 2, total: 15 }])
+    expect(memorizationLines(m)).toEqual([
+      { label: "Dua e Qanoot 2", value: "In progress · 2 of 15 parts" },
+    ])
+  })
+
+  it("shows progress next to parts memorized this month", () => {
+    const m = computeMemorization(
+      [
+        {
+          title: "Ayat al-Kursi",
+          totalChunks: 5,
+          memorizedAt: ["2026-08-10T10:00:00Z", "2026-09-10T10:00:00Z"],
+        },
+      ],
+      range,
+    )
+    expect(memorizationLines(m)).toEqual([
+      { label: "Ayat al-Kursi", value: "1 part memorized · 2 of 5" },
+    ])
   })
 
   it("counts revisions per title, most first", () => {
