@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  applyMemorizationExtras,
+  EMPTY_EXTRAS,
+  lessonKey,
+  revisionKey,
   attendanceTotals,
   computeMemorization,
   computeReadingProgress,
@@ -180,5 +184,57 @@ describe("memorization", () => {
       { title: "Surah Al-Asr", times: 2 },
       { title: "Ayat al-Kursi", times: 1 },
     ])
+  })
+})
+
+describe("applyMemorizationExtras", () => {
+  const mem = {
+    partsByLesson: [
+      { title: "Dua e Qanoot", parts: 2 },
+      { title: "Ayat al-Kursi", parts: 3 },
+    ],
+    partsTotal: 5,
+    lessonsCompleted: ["Ayat al-Kursi"],
+  }
+  const revs = [
+    { title: "Surah Al-Ikhlas", times: 2 },
+    { title: "Surah An-Nas", times: 1 },
+  ]
+
+  it("shows the class data unchanged with no edits", () => {
+    const r = applyMemorizationExtras(mem, revs, EMPTY_EXTRAS)
+    expect(r.lines).toEqual([
+      { label: "Ayat al-Kursi", value: "Completed ✓" },
+      { label: "Dua e Qanoot", value: "2 parts memorized" },
+    ])
+    expect(r.revised).toEqual(["Surah Al-Ikhlas (×2)", "Surah An-Nas"])
+    expect(r.partsTotal).toBe(5)
+  })
+
+  it("hides chosen class items and drops them from the parts tile", () => {
+    const r = applyMemorizationExtras(mem, revs, {
+      ...EMPTY_EXTRAS,
+      hidden: [lessonKey("Dua e Qanoot"), revisionKey("Surah An-Nas")],
+    })
+    expect(r.lines.map((l) => l.label)).toEqual(["Ayat al-Kursi"])
+    expect(r.revised).toEqual(["Surah Al-Ikhlas (×2)"])
+    expect(r.partsTotal).toBe(3)
+  })
+
+  it("adds items by hand, skipping blanks and revisions already listed", () => {
+    const r = applyMemorizationExtras(mem, revs, {
+      memorized: [
+        { title: " Surah Al-Fil ", detail: "" },
+        { title: "Dua after wudu", detail: "Half done" },
+        { title: "  ", detail: "x" },
+      ],
+      revisions: ["surah al-ikhlas", "Surah Al-Kawthar", "Surah Al-Kawthar", ""],
+      hidden: [],
+    })
+    expect(r.lines.slice(2)).toEqual([
+      { label: "Surah Al-Fil", value: "Memorized ✓" },
+      { label: "Dua after wudu", value: "Half done" },
+    ])
+    expect(r.revised).toEqual(["Surah Al-Ikhlas (×2)", "Surah An-Nas", "Surah Al-Kawthar"])
   })
 })

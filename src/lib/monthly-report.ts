@@ -239,3 +239,62 @@ export function countRevisions(sessions: { memorization_revised: string[] | null
     (a, b) => b.times - a.times || a.title.localeCompare(b.title),
   )
 }
+
+/**
+ * The teacher's edits to one month's "Memorization & Revision" section
+ * (monthly_report_extras): items added by hand, and keys of automatic items to
+ * hide (`lesson:<title>`, `revision:<title>`).
+ */
+export interface ReportExtras {
+  memorized: { title: string; detail: string }[]
+  revisions: string[]
+  hidden: string[]
+}
+
+export const EMPTY_EXTRAS: ReportExtras = { memorized: [], revisions: [], hidden: [] }
+
+export const lessonKey = (title: string) => `lesson:${title}`
+export const revisionKey = (title: string) => `revision:${title}`
+
+/**
+ * What the "Memorization & Revision" section shows once the teacher's edits
+ * are applied: lines (class lessons, then added items), the revised list
+ * (class revisions with ×n, then added ones not already listed) and the parts
+ * total for the tile, counting only lessons still shown.
+ */
+export function applyMemorizationExtras(
+  memorization: MemorizationSummary,
+  revisions: { title: string; times: number }[],
+  extras: ReportExtras,
+) {
+  const hidden = new Set(extras.hidden)
+  const shown = (title: string) => !hidden.has(lessonKey(title))
+
+  const lines: { label: string; value: string }[] = [
+    ...memorization.lessonsCompleted.filter(shown).map((t) => ({ label: t, value: "Completed ✓" })),
+    ...memorization.partsByLesson
+      .filter((l) => !memorization.lessonsCompleted.includes(l.title) && shown(l.title))
+      .map((l) => ({
+        label: l.title,
+        value: `${l.parts} part${l.parts === 1 ? "" : "s"} memorized`,
+      })),
+    ...extras.memorized
+      .filter((m) => m.title.trim())
+      .map((m) => ({ label: m.title.trim(), value: m.detail.trim() || "Memorized ✓" })),
+  ]
+
+  const autoRevised = revisions.filter((r) => !hidden.has(revisionKey(r.title)))
+  const seen = new Set(autoRevised.map((r) => r.title.toLowerCase()))
+  const revised = [
+    ...autoRevised.map((r) => (r.times > 1 ? `${r.title} (×${r.times})` : r.title)),
+    ...extras.revisions
+      .map((r) => r.trim())
+      .filter((r) => r && !seen.has(r.toLowerCase()) && (seen.add(r.toLowerCase()), true)),
+  ]
+
+  const partsTotal = memorization.partsByLesson
+    .filter((l) => shown(l.title))
+    .reduce((sum, l) => sum + l.parts, 0)
+
+  return { lines, revised, partsTotal }
+}

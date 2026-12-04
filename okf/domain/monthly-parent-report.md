@@ -14,7 +14,9 @@ sources:
   - "supabase/migration_class_session_starting_page.sql"
   - "supabase/migration_monthly_report_extras.sql"
   - "supabase/migration_monthly_report_edits.sql"
-  - "src/components/report-sheet-edit.ts"
+  - "src/components/report-memorization-dialog.tsx"
+  - "src/lib/surahs.ts"
+  - "supabase/migration_monthly_report_form.sql"
 tags:
   - domain
   - reports
@@ -45,19 +47,23 @@ All calculations live in `src/lib/monthly-report.ts` (pure, tested). Month bound
 | Pages completed | Page distance from start to end: same para → difference; otherwise the rest of the start para (`size − page + 1`), every para in between, and `page − 1` into the end para. Size = `student_para_progress.total_pages`, else `DEFAULT_PARA_PAGES = 18` (16-line mushaf). `≈` when the month's starting page wasn't recorded. |
 | Paras completed | Every Quran para from the start para up to (not including) the end para, in either direction; Qaida is never counted. Plus round progress `x / 30` from the active round (`computeProgress`). |
 | Memorization | `student_memorization_chunks.memorized_at` (parts this month); a lesson is "completed" when all its chunks are memorized and the last one falls in the month. |
-| Revision | Titles in `class_sessions.memorization_revised` (with a `×n` count) on one "Revised in class" line. |
+| Revision | Titles in `class_sessions.memorization_revised` (with a `×n` count) plus any added by hand, on one "Revised:" line. |
 | Hadith, quizzes, stories | `student_hadith_progress.memorized_at`, `quiz_attempts.completed_at`, `student_story_progress.completed_at`. Empty sections are hidden. |
 | Fee | `fee_payments` row for that month/year: Paid / Unpaid. |
 
-## ✏️ Editing a report (full edit mode)
-**Edit report** (next to Download PDF) turns the whole A4 sheet `contentEditable`: the teacher changes any text, selects and deletes anything, and presses Enter to add lines. Every titled section gets a **✕ Remove section** button and the toolbar an **Add section** button (a new titled section copied from an existing one, heading selected for typing); both live in `src/components/report-sheet-edit.ts` as plain DOM marked `data-edit-ui`. Paste is plain text only. **Save changes** stores the sheet's cleaned inner HTML in `monthly_report_extras.edited_html` (+ `edited_at`) for that (student, year, month); **Cancel** remounts the sheet to drop unsaved edits.
+## ✏️ Editing the Memorization & Revision section
+The rest of the sheet is always automatic. **Edit memorization** (next to Download PDF) opens `ReportMemorizationDialog` (`src/components/report-memorization-dialog.tsx`), saved per (student, year, month) in `monthly_report_extras`:
 
-While `edited_html` is set, that saved copy **replaces** the automatic sheet for the month, so later classes don't change it. A screen-only notice says so, with **Reset to automatic** (clears `edited_html`).
+| Form part | Stored in | Report |
+|---|---|---|
+| Class lessons (completed / parts this month), each with a Shown/Hidden switch | `hidden_items` (`lesson:<title>`) | hidden lessons are left out, and their parts leave the "Parts memorized" tile |
+| Memorized items added by hand (name + optional note, default "Memorized ✓") | `extra_memorized` jsonb `[{title, detail}]` | lines after the class lessons |
+| Class revisions as chips (click to hide) | `hidden_items` (`revision:<title>`) | hidden ones are left out |
+| Revised items added by hand; comma-separated input adds several | `extra_revisions` | after class revisions on one "Revised:" line, skipping duplicates |
 
-Invariants:
-1. `ReportSheet` is `memo`ised and `month` is `useMemo`ised, so the tab's own state changes never re-render the sheet during editing: React would trip over DOM nodes the teacher deleted. Switching modes always remounts via `key`.
-2. `cleanHtml` runs on save and on render: drops `script`, `iframe`, `object`, `embed`, `link`, `meta`, `style` and form elements, every `on*` attribute, `contenteditable`, and `javascript:` links; `stripEditUi` drops the `data-edit-ui` buttons and any section left with nothing under its heading.
-3. `extra_revisions` (from the first, revisions-only editor) is unused now and empty in production; left in place rather than dropped.
+Name fields suggest the memorization catalogue's titles and the 114 surahs (`src/lib/surahs.ts`). The merge is `applyMemorizationExtras` in `src/lib/monthly-report.ts` (tested). Hand-added items are report-only; ongoing tracking still belongs in the student's Memorization tab.
+
+**History:** a free-form `contentEditable` edit mode (2026-12-03, `edited_html` / `edited_at`) was retired the next day because it was too easy to delete sections by accident and it changed font sizes. Those columns are no longer read; one old saved edit (Ahmed, Nov 2026) is ignored.
 
 ## 🚫 Not in the report
 * **Trophies and badges** — left out until the teacher decides how to present them (2026-10-12).

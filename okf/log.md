@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-04] - Monthly report: Edit memorization form replaces free editing
+* **Scope:** `src/components/report-memorization-dialog.tsx` (new), `src/components/monthly-report-sheet.tsx` (back to the automatic sheet + the form), `src/lib/monthly-report.ts` (`applyMemorizationExtras`, `ReportExtras`) and its tests, `src/lib/surahs.ts` (new), `src/components/report-sheet-edit.ts` (deleted), `supabase/migration_monthly_report_form.sql` (new, applied to production 2026-12-04).
+* **Entries Updated:** `domain/monthly-parent-report.md`, `database/schema-overview.md`, `database/migration-pipeline.md`, `log.md`.
+
 ### [2026-12-03] - Monthly report: remove and add whole sections
 * **Scope:** `src/components/report-sheet-edit.ts` (new: remove-section buttons, add section, strip edit UI and emptied sections), `src/components/monthly-report-sheet.tsx` (wire-up, Add section button, edit hint).
 * **Entries Updated:** `domain/monthly-parent-report.md`, `log.md`.

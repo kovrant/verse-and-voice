@@ -1,24 +1,11 @@
 "use client"
 
-import { Download, Pencil, Plus, RotateCcw, Save, X } from "lucide-react"
-import {
-  type ClipboardEvent,
-  memo,
-  type RefObject,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react"
+import { Download, Pencil } from "lucide-react"
+import { useEffect, useState } from "react"
 
 import { PageLoading } from "@/components/page-loading"
 import { computeProgress, getActiveRound, type QuranRound } from "@/components/quran-progress"
-import {
-  addSection,
-  addSectionControls,
-  handleSheetClick,
-  stripEditUi,
-} from "@/components/report-sheet-edit"
+import { ReportMemorizationDialog } from "@/components/report-memorization-dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -30,11 +17,13 @@ import {
   summarizeAttendance,
 } from "@/lib/attendance"
 import {
+  applyMemorizationExtras,
   attendanceTotals,
   computeMemorization,
   computeReadingProgress,
   countRevisions,
   defaultReportMonth,
+  EMPTY_EXTRAS,
   formatReportMonth,
   type LessonChunks,
   type MemorizationSummary,
@@ -44,38 +33,28 @@ import {
   positionLabel,
   type ReadingProgress,
   type ReadingSession,
+  type ReportExtras,
   type ReportMonth,
 } from "@/lib/monthly-report"
 import { paraLabel } from "@/lib/qaida"
 import { supabase } from "@/lib/supabase"
-import { cn, safeFormatDate, type Student } from "@/lib/utils"
+import { SURAH_NAMES } from "@/lib/surahs"
+import { safeFormatDate, type Student } from "@/lib/utils"
 
 // Monthly parent report: the "Monthly Report" tab on the student page — data
 // loading + the printable A4 sheet. See okf/domain/monthly-parent-report.md.
 
-/**
- * Student page tab: pick a month, view the report, download it as a PDF.
- * "Edit report" makes the whole sheet editable in place; Save stores the edited
- * sheet for that student and month (monthly_report_extras.edited_html), which
- * then replaces the automatic one until "Reset to automatic".
- */
+/** Student page tab: pick a month, view the report, download it as a PDF. */
 export function StudentMonthlyReport({ studentId }: { studentId: string }) {
   const [monthKey, setMonthKey] = useState(() => formatReportMonth(defaultReportMonth()))
   const [data, setData] = useState<ReportData | null>(null)
-  const [editing, setEditing] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState("")
-  // Bumped to remount the sheet: throws away unsaved DOM edits React doesn't know about.
-  const [sheetKey, setSheetKey] = useState(0)
-  const sheetRef = useRef<HTMLElement>(null)
+  const [editOpen, setEditOpen] = useState(false)
 
   useEffect(() => {
     const month = parseReportMonth(monthKey)
     if (!month) return
     let active = true
     setData(null)
-    setEditing(false)
-    setError("")
     void loadReport(studentId, month).then((d) => {
       if (active) setData(d)
     })
@@ -84,57 +63,24 @@ export function StudentMonthlyReport({ studentId }: { studentId: string }) {
     }
   }, [studentId, monthKey])
 
-  // Stable object, so the memoised sheet doesn't re-render (and lose in-place edits) when the tab re-renders.
-  const month = useMemo(() => parseReportMonth(monthKey)!, [monthKey])
+  const month = parseReportMonth(monthKey)!
 
-  // Edit mode: "Remove section" buttons on the (freshly mounted) sheet.
-  useEffect(() => {
-    const sheet = sheetRef.current
-    if (!editing || !sheet) return
-    addSectionControls(sheet)
-    sheet.addEventListener("click", handleSheetClick)
-    return () => sheet.removeEventListener("click", handleSheetClick)
-  }, [editing, sheetKey])
-
-  async function saveEdit(html: string | null) {
-    if (!data) return
-    setSaving(true)
-    setError("")
-    const editedAt = new Date().toISOString()
+  async function saveExtras(extras: ReportExtras) {
     const { error } = await supabase.from("monthly_report_extras").upsert(
       {
         student_id: studentId,
         year: month.year,
         month: month.month,
-        edited_html: html,
-        edited_at: html ? editedAt : null,
-        updated_at: editedAt,
+        extra_memorized: extras.memorized,
+        extra_revisions: extras.revisions,
+        hidden_items: extras.hidden,
+        updated_at: new Date().toISOString(),
       },
       { onConflict: "student_id,year,month" },
     )
-    setSaving(false)
-    if (error) {
-      setError("Couldn't save the report. Please try again.")
-      return
-    }
-    setData({ ...data, edit: html ? { html, editedAt } : null })
-    setEditing(false)
-    setSheetKey((k) => k + 1)
-  }
-
-  function cancelEdit() {
-    setEditing(false)
-    setError("")
-    setSheetKey((k) => k + 1)
-  }
-
-  function resetEdit() {
-    if (
-      window.confirm(
-        "Go back to the automatic report for this month? Your edits to this month's report will be removed.",
-      )
-    )
-      void saveEdit(null)
+    if (error) return false
+    setData((d) => (d ? { ...d, extras } : d))
+    return true
   }
 
   return (
@@ -143,131 +89,48 @@ export function StudentMonthlyReport({ studentId }: { studentId: string }) {
         <p className="text-sm text-muted-foreground">
           Progress for one month. Download it and send it to the parents.
         </p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2">
           <Input
             type="month"
             aria-label="Report month"
             value={monthKey}
             max={pktDateKey(new Date()).slice(0, 7)}
             onChange={(e) => parseReportMonth(e.target.value) && setMonthKey(e.target.value)}
-            disabled={editing}
             className="h-9 w-[150px]"
           />
-          {editing ? (
-            <>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => sheetRef.current && addSection(sheetRef.current)}
-                disabled={saving}
-              >
-                <Plus className="mr-1.5 h-3.5 w-3.5" />
-                Add section
-              </Button>
-              <Button size="sm" variant="outline" onClick={cancelEdit} disabled={saving}>
-                <X className="mr-1.5 h-3.5 w-3.5" />
-                Cancel
-              </Button>
-              <Button
-                size="sm"
-                onClick={() =>
-                  sheetRef.current && void saveEdit(cleanHtml(sheetRef.current.innerHTML))
-                }
-                disabled={saving}
-              >
-                <Save className="mr-1.5 h-3.5 w-3.5" />
-                {saving ? "Saving…" : "Save changes"}
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button size="sm" variant="outline" onClick={() => setEditing(true)} disabled={!data}>
-                <Pencil className="mr-1.5 h-3.5 w-3.5" />
-                Edit report
-              </Button>
-              <Button size="sm" onClick={() => window.print()} disabled={!data}>
-                <Download className="mr-1.5 h-3.5 w-3.5" />
-                Download PDF
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
-      {editing && (
-        <div className="rounded-xl border border-dashed border-primary/50 bg-primary/5 p-3 text-sm print:hidden">
-          <p className="font-semibold">Edit mode</p>
-          <p className="mt-0.5 text-muted-foreground">
-            Click any text in the report to change it. To remove a whole section, click{" "}
-            <span className="font-medium text-foreground">✕ Remove section</span> on it; to add one,
-            click <span className="font-medium text-foreground">Add section</span> and type its
-            title and lines. To remove a line or a word, select it and press Delete; to add a line,
-            click at the end of a line and press Enter. Click{" "}
-            <span className="font-medium text-foreground">Save changes</span> when you&apos;re done.
-          </p>
-        </div>
-      )}
-      {data?.edit && !editing && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-muted/40 p-3 text-sm print:hidden">
-          <p className="text-muted-foreground">
-            You edited this report on {safeFormatDate(data.edit.editedAt, "d MMM yyyy")}. Classes
-            added after that won&apos;t appear until you reset it.
-          </p>
-          <Button size="sm" variant="ghost" onClick={resetEdit} disabled={saving}>
-            <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-            Reset to automatic
+          <Button size="sm" variant="outline" onClick={() => setEditOpen(true)} disabled={!data}>
+            <Pencil className="mr-1.5 h-3.5 w-3.5" />
+            Edit memorization
+          </Button>
+          <Button size="sm" onClick={() => window.print()} disabled={!data}>
+            <Download className="mr-1.5 h-3.5 w-3.5" />
+            Download PDF
           </Button>
         </div>
-      )}
-      {error && <p className="text-sm text-destructive print:hidden">{error}</p>}
-      {data ? (
-        <ReportSheet
-          key={sheetKey}
-          data={data}
-          month={month}
-          editing={editing}
-          sheetRef={sheetRef}
+      </div>
+      {data ? <ReportSheet data={data} month={month} /> : <PageLoading variant="detail" />}
+      {data && (
+        <ReportMemorizationDialog
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          title={`${data.student.name} · ${safeFormatDate(new Date(month.year, month.month - 1, 1), "MMMM yyyy")}`}
+          classLessons={[
+            ...data.memorization.lessonsCompleted.map((t) => ({ title: t, value: "Completed ✓" })),
+            ...data.memorization.partsByLesson
+              .filter((l) => !data.memorization.lessonsCompleted.includes(l.title))
+              .map((l) => ({
+                title: l.title,
+                value: `${l.parts} part${l.parts === 1 ? "" : "s"} memorized`,
+              })),
+          ]}
+          classRevisions={data.revisions}
+          extras={data.extras}
+          suggestions={data.suggestions}
+          onSave={saveExtras}
         />
-      ) : (
-        <PageLoading variant="detail" />
       )}
     </div>
   )
-}
-
-/**
- * The teacher's edited sheet is stored and re-rendered as HTML, so keep it to
- * markup: no scripts, embeds or forms, no event-handler attributes, no
- * javascript: links, no leftover contenteditable. Also drops the edit-mode
- * buttons and any section emptied out under its heading.
- */
-function cleanHtml(html: string): string {
-  if (typeof document === "undefined") return html
-  const tpl = document.createElement("template")
-  tpl.innerHTML = html
-  tpl.content
-    .querySelectorAll(
-      "script,iframe,object,embed,link,meta,style,form,input,textarea,button,select",
-    )
-    .forEach((el) => el.remove())
-  stripEditUi(tpl.content)
-  tpl.content.querySelectorAll("*").forEach((el) => {
-    for (const { name, value } of Array.from(el.attributes)) {
-      const n = name.toLowerCase()
-      if (
-        n.startsWith("on") ||
-        n === "contenteditable" ||
-        ((n === "href" || n === "src" || n.endsWith(":href")) && /^\s*javascript:/i.test(value))
-      )
-        el.removeAttribute(name)
-    }
-  })
-  return tpl.innerHTML
-}
-
-/** Pasting into the sheet takes plain text only, so no outside formatting or markup comes in. */
-function pastePlainText(e: ClipboardEvent<HTMLElement>) {
-  e.preventDefault()
-  document.execCommand("insertText", false, e.clipboardData.getData("text/plain"))
 }
 
 type Session = ReadingSession & {
@@ -289,8 +152,10 @@ export interface ReportData {
   completedRounds: string[]
   memorization: MemorizationSummary
   revisions: { title: string; times: number }[]
-  /** The teacher's saved edit of this month's sheet; replaces the automatic one. */
-  edit: { html: string; editedAt: string } | null
+  /** The teacher's edits to the Memorization & Revision section (monthly_report_extras). */
+  extras: ReportExtras
+  /** Lesson and surah names offered in the edit form. */
+  suggestions: string[]
   hadiths: { label: string; text: string }[]
   quizzes: { title: string; score: number; total: number; passed: boolean }[]
   stories: string[]
@@ -320,6 +185,7 @@ export async function loadReport(
     feeRes,
     marksRes,
     extrasRes,
+    catalogRes,
   ] = await Promise.all([
     supabase.from("students").select("*").eq("id", studentId).maybeSingle(),
     supabase
@@ -385,11 +251,12 @@ export async function loadReport(
       .lt("class_date", range.end.slice(0, 10)),
     supabase
       .from("monthly_report_extras")
-      .select("edited_html, edited_at")
+      .select("extra_memorized, extra_revisions, hidden_items")
       .eq("student_id", studentId)
       .eq("year", month.year)
       .eq("month", month.month)
       .maybeSingle(),
+    supabase.from("memorization_catalog").select("title"),
   ])
 
   const student = studentRes.data as Student | null
@@ -467,10 +334,20 @@ export async function loadReport(
     completedRounds,
     memorization: computeMemorization(lessons, range),
     revisions: countRevisions(sessions),
-    // Missing table/column (migration not applied yet) → the automatic sheet.
-    edit: extrasRes.data?.edited_html
-      ? { html: extrasRes.data.edited_html as string, editedAt: extrasRes.data.edited_at as string }
-      : null,
+    // Missing table/columns (migration not applied yet) → no edits.
+    extras: extrasRes.data
+      ? {
+          memorized: (extrasRes.data.extra_memorized as ReportExtras["memorized"] | null) ?? [],
+          revisions: (extrasRes.data.extra_revisions as string[] | null) ?? [],
+          hidden: (extrasRes.data.hidden_items as string[] | null) ?? [],
+        }
+      : EMPTY_EXTRAS,
+    suggestions: Array.from(
+      new Set([
+        ...((catalogRes.data || []) as { title: string }[]).map((c) => c.title),
+        ...SURAH_NAMES,
+      ]),
+    ),
     hadiths: (
       (hadithRes.data || []) as unknown as {
         hadiths: Joined<{ hadith_number: number; topic: string; english_text: string }>
@@ -527,62 +404,19 @@ const BRAND = {
   gold: "#C9A24A",
 }
 
-const SHEET_CLASS =
-  "relative mx-auto w-full max-w-[210mm] overflow-hidden rounded-[28px] border px-10 pb-10 pt-8 font-body shadow-sm print:min-h-[296mm] print:max-w-none print:rounded-none print:border-0 print:px-[14mm] print:pb-[12mm] print:pt-[10mm] print:shadow-none"
-const SHEET_STYLE = { background: BRAND.cream, borderColor: BRAND.sand, color: BRAND.ink }
-
-/**
- * Memoised so the tab's own state (saving, errors) never re-renders the sheet
- * while the teacher is editing it in place: React would trip over DOM nodes
- * the teacher deleted.
- */
-const ReportSheet = memo(function ReportSheet({
-  data,
-  month,
-  editing,
-  sheetRef,
-}: {
-  data: ReportData
-  month: ReportMonth
-  editing: boolean
-  sheetRef: RefObject<HTMLElement>
-}) {
-  const sheetProps = {
-    ref: sheetRef,
-    className: cn(
-      SHEET_CLASS,
-      editing && "cursor-text outline-dashed outline-2 outline-offset-4 outline-[#C96F4F]",
-    ),
-    style: SHEET_STYLE,
-    contentEditable: editing || undefined,
-    suppressContentEditableWarning: true,
-    spellCheck: editing,
-    onPaste: editing ? pastePlainText : undefined,
-  }
-  if (data.edit)
-    return (
-      <article {...sheetProps} dangerouslySetInnerHTML={{ __html: cleanHtml(data.edit.html) }} />
-    )
-  return <AutoSheet data={data} month={month} sheetProps={sheetProps} />
-})
-
-function AutoSheet({
-  data,
-  month,
-  sheetProps,
-}: {
-  data: ReportData
-  month: ReportMonth
-  sheetProps: React.ComponentProps<"article">
-}) {
+export function ReportSheet({ data, month }: { data: ReportData; month: ReportMonth }) {
   const { student, attendance, reading, memorization } = data
   const monthName = safeFormatDate(new Date(month.year, month.month - 1, 1), "MMMM yyyy")
   const pages =
     reading.pages == null ? "—" : `${reading.pagesApproximate ? "≈ " : ""}${reading.pages}`
   const isQaida = reading.paras.length > 0 && reading.paras.every((p) => p === 0)
+  const mem = applyMemorizationExtras(memorization, data.revisions, data.extras)
 
   return (
-    <article {...sheetProps}>
+    <article
+      className="relative mx-auto w-full max-w-[210mm] overflow-hidden rounded-[28px] border px-10 pb-10 pt-8 font-body shadow-sm print:min-h-[296mm] print:max-w-none print:rounded-none print:border-0 print:px-[14mm] print:pb-[12mm] print:pt-[10mm] print:shadow-none"
+      style={{ background: BRAND.cream, borderColor: BRAND.sand, color: BRAND.ink }}
+    >
       <GeometricCorner className="left-0 top-0" />
       <GeometricCorner className="right-0 top-0 -scale-x-100" />
       <GeometricCorner className="bottom-0 left-0 -scale-y-100" />
@@ -633,7 +467,7 @@ function AutoSheet({
           label={isQaida ? "Book" : "Paras completed"}
         />
         <Tile value={pages} label="Pages completed" />
-        <Tile value={String(memorization.partsTotal)} label="Parts memorized" />
+        <Tile value={String(mem.partsTotal)} label="Parts memorized" />
       </section>
 
       <Section title="Class Days">
@@ -731,32 +565,19 @@ function AutoSheet({
       </Section>
 
       <Section title="Memorization & Revision">
-        {memorization.partsByLesson.length === 0 &&
-        memorization.lessonsCompleted.length === 0 &&
-        data.revisions.length === 0 ? (
+        {mem.lines.length === 0 && mem.revised.length === 0 ? (
           <Empty>No memorization recorded this month.</Empty>
         ) : (
           <>
-            {memorization.lessonsCompleted.map((t) => (
-              <Line key={t} label={t} value="Completed ✓" />
+            {mem.lines.map((l) => (
+              <Line key={l.label} label={l.label} value={l.value} />
             ))}
-            {memorization.partsByLesson
-              .filter((l) => !memorization.lessonsCompleted.includes(l.title))
-              .map((l) => (
-                <Line
-                  key={l.title}
-                  label={l.title}
-                  value={`${l.parts} part${l.parts === 1 ? "" : "s"} memorized`}
-                />
-              ))}
-            {data.revisions.length > 0 && (
+            {mem.revised.length > 0 && (
               <p className="mt-1.5 text-[13px]">
                 <span className="font-semibold" style={{ color: BRAND.forest }}>
-                  Revised in class:{" "}
+                  Revised:{" "}
                 </span>
-                {data.revisions
-                  .map((r) => (r.times > 1 ? `${r.title} (×${r.times})` : r.title))
-                  .join(", ")}
+                {mem.revised.join(", ")}
               </p>
             )}
           </>
