@@ -1,5 +1,7 @@
 /** Attendance helpers: month navigation and class_attendance days. */
 
+import { classTimeToMinutes } from "@/lib/class-time"
+
 function pad2(n: number): string {
   return String(n).padStart(2, "0")
 }
@@ -118,4 +120,50 @@ export function summarizeAttendance(days: AttendanceEntry[]): AttendanceSummary 
     if (d.scheduled) summary.scheduled++
   }
   return summary
+}
+
+// ── Student-local class days ──────────────────────────────────────────────────
+
+/**
+ * Countries whose students' class days can fall on a different calendar day
+ * from Pakistan, with the time zone used to work it out.
+ * ponytail: the USA only (one student, Zoyal), via New York time. Add a country
+ * here when a student there has early-morning PKT classes; upgrade path is a
+ * per-student time zone column.
+ */
+export const COUNTRY_TIME_ZONE: Record<string, string> = {
+  "United States": "America/New_York",
+}
+
+/** "YYYY-MM-DD" moved by whole days. */
+export function shiftDate(date: string, days: number): string {
+  if (!days) return date
+  const [y, m, d] = date.split("-").map(Number)
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10)
+}
+
+/**
+ * Days from a class's Pakistan date to the student's own date for it, on a
+ * given PKT date: -1 when an early-morning PKT class is the previous evening
+ * for a US student, otherwise 0 (other countries, no class time).
+ * students.class_days are the student's own weekdays.
+ */
+export function studentDayShift(
+  classTime: string | null | undefined,
+  country: string | null | undefined,
+  pktDate: string,
+): number {
+  const zone = country ? COUNTRY_TIME_ZONE[country] : undefined
+  const minutes = classTimeToMinutes(classTime ?? null)
+  if (!zone || minutes == null) return 0
+  const [y, m, d] = pktDate.split("-").map(Number)
+  const instant = Date.UTC(y, m - 1, d) + (minutes - 5 * 60) * 60_000
+  const local = new Intl.DateTimeFormat("en-CA", {
+    timeZone: zone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(instant)
+  const [ly, lm, ld] = local.split("-").map(Number)
+  return Math.round((Date.UTC(ly, lm - 1, ld) - Date.UTC(y, m - 1, d)) / 86_400_000)
 }

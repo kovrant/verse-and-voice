@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-04] - Monthly report: classes on the student's own day
+* **Scope:** `src/lib/attendance.ts` (`COUNTRY_TIME_ZONE`, `shiftDate`, `studentDayShift`) and tests, `src/components/monthly-report-sheet.tsx` (sessions and marks placed on the student's calendar day, fetched a day either side).
+* **Entries Updated:** `domain/monthly-parent-report.md`, `operations/known-issues.md`, `log.md`.
+
 ### [2026-12-04] - Monthly report: Edit memorization form replaces free editing
 * **Scope:** `src/components/report-memorization-dialog.tsx` (new), `src/components/monthly-report-sheet.tsx` (back to the automatic sheet + the form), `src/lib/monthly-report.ts` (`applyMemorizationExtras`, `ReportExtras`) and its tests, `src/lib/surahs.ts` (new), `src/components/report-sheet-edit.ts` (deleted), `supabase/migration_monthly_report_form.sql` (new, applied to production 2026-12-04).
 * **Entries Updated:** `domain/monthly-parent-report.md`, `database/schema-overview.md`, `database/migration-pipeline.md`, `log.md`.

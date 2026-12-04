@@ -14,6 +14,8 @@ import {
   type AttendanceSummary,
   buildAttendanceDays,
   scheduledDates,
+  shiftDate,
+  studentDayShift,
   summarizeAttendance,
 } from "@/lib/attendance"
 import {
@@ -170,6 +172,13 @@ export async function loadReport(
 ): Promise<ReportData | null> {
   const range = monthRange(month)
   const monthKey = formatReportMonth(month)
+  // Classes and marks are fetched a day either side, then placed on the
+  // student's own calendar day (an early-morning PKT class is the previous
+  // evening in the USA), so the month's first and last classes land right.
+  const wide = {
+    start: `${shiftDate(range.start.slice(0, 10), -1)}T00:00:00+05:00`,
+    end: `${shiftDate(range.end.slice(0, 10), 1)}T00:00:00+05:00`,
+  }
 
   const [
     studentRes,
@@ -192,14 +201,14 @@ export async function loadReport(
       .from("class_sessions")
       .select("*")
       .eq("student_id", studentId)
-      .gte("started_at", range.start)
-      .lt("started_at", range.end)
+      .gte("started_at", wide.start)
+      .lt("started_at", wide.end)
       .order("started_at", { ascending: true }),
     supabase
       .from("class_sessions")
       .select("*")
       .eq("student_id", studentId)
-      .lt("started_at", range.start)
+      .lt("started_at", wide.start)
       .order("started_at", { ascending: false })
       .limit(1),
     supabase.from("quran_rounds").select("*").eq("student_id", studentId),
@@ -247,8 +256,8 @@ export async function loadReport(
       .from("class_attendance")
       .select("class_date, status")
       .eq("student_id", studentId)
-      .gte("class_date", range.start.slice(0, 10))
-      .lt("class_date", range.end.slice(0, 10)),
+      .gte("class_date", wide.start.slice(0, 10))
+      .lt("class_date", wide.end.slice(0, 10)),
     supabase
       .from("monthly_report_extras")
       .select("extra_memorized, extra_revisions, hidden_items")
@@ -262,8 +271,14 @@ export async function loadReport(
   const student = studentRes.data as Student | null
   if (!student) return null
 
-  const sessions = (sessionsRes.data || []) as Session[]
-  const previous = ((previousRes.data || []) as Session[])[0] ?? null
+  // Days from a class's PKT date to the student's date (-1 for a 5 AM PKT class in the USA).
+  const shift = studentDayShift(student.class_time, student.country, `${monthKey}-15`)
+  const localDate = (pktDate: string) => shiftDate(pktDate, shift)
+  const inMonth = (date: string) => date.startsWith(monthKey)
+  const nearby = (sessionsRes.data || []) as Session[]
+  const sessions = nearby.filter((s) => inMonth(localDate(pktDateKey(s.started_at))))
+  const earlier = nearby.filter((s) => localDate(pktDateKey(s.started_at)) < `${monthKey}-01`)
+  const previous = earlier.at(-1) ?? ((previousRes.data || []) as Session[])[0] ?? null
 
   const totalPages: Record<number, number> = {}
   for (const r of paraProgressRes.data || []) {
@@ -313,10 +328,12 @@ export async function loadReport(
       student.class_days,
       student.started_at,
       student.ended_at,
-      pktDateKey(new Date()),
+      localDate(pktDateKey(new Date())),
     ),
-    sessionDates: sessions.map((s) => pktDateKey(s.started_at)),
-    marks: (marksRes.data || []) as AttendanceMark[],
+    sessionDates: sessions.map((s) => localDate(pktDateKey(s.started_at))),
+    marks: ((marksRes.data || []) as AttendanceMark[])
+      .map((m) => ({ ...m, class_date: localDate(m.class_date) }))
+      .filter((m) => inMonth(m.class_date)),
   })
 
   type Joined<T> = T | null

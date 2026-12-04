@@ -16,6 +16,7 @@ sources:
   - "supabase/migration_monthly_report_edits.sql"
   - "src/components/report-memorization-dialog.tsx"
   - "src/lib/surahs.ts"
+  - "src/lib/attendance.ts"
   - "supabase/migration_monthly_report_form.sql"
 tags:
   - domain
@@ -50,6 +51,9 @@ All calculations live in `src/lib/monthly-report.ts` (pure, tested). Month bound
 | Revision | Titles in `class_sessions.memorization_revised` (with a `×n` count) plus any added by hand, on one "Revised:" line. |
 | Hadith, quizzes, stories | `student_hadith_progress.memorized_at`, `quiz_attempts.completed_at`, `student_story_progress.completed_at`. Empty sections are hidden. |
 | Fee | `fee_payments` row for that month/year: Paid / Unpaid. |
+
+## 🌍 Student-local days
+`students.class_days` are the **student's own weekdays**. For a student abroad whose class is early morning PKT (Zoyal, USA, 5:00 AM PKT: Tuesday in Pakistan is Monday evening for her), the report moves every class and attendance mark onto the student's calendar day: `studentDayShift(class_time, country, mid-month)` in `src/lib/attendance.ts` gives -1 or 0, and `shiftDate` applies it. **Only US students are shifted** (`COUNTRY_TIME_ZONE` = United States → New York, owner's choice 2026-12-04: one US student); every other country keeps PKT dates. Add a country there when it needs the same treatment. Sessions and marks are fetched a day either side of the PKT month and filtered by the shifted date, so a 5 AM PKT class on the 1st belongs to the previous month. Hadith, quizzes and stories still use the PKT month.
 
 ## ✏️ Editing the Memorization & Revision section
 The rest of the sheet is always automatic. **Edit memorization** (next to Download PDF) opens `ReportMemorizationDialog` (`src/components/report-memorization-dialog.tsx`), saved per (student, year, month) in `monthly_report_extras`:

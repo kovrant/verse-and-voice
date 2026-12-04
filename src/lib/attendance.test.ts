@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  shiftDate,
+  studentDayShift,
   buildAttendanceDays,
   isScheduledDay,
   monthLabel,
@@ -125,5 +127,31 @@ describe("buildAttendanceDays / summarizeAttendance", () => {
       unmarked: 0,
       scheduled: 1,
     })
+  })
+})
+
+describe("student-local class days", () => {
+  it("moves dates by whole days across month ends", () => {
+    expect(shiftDate("2026-12-01", -1)).toBe("2026-11-30")
+    expect(shiftDate("2026-11-10", 0)).toBe("2026-11-10")
+  })
+
+  it("puts a 5 AM PKT class on the previous day for a US student", () => {
+    // Tuesday 5:00 AM PKT = Monday evening in New York, winter and summer.
+    expect(studentDayShift("5:00 AM PKT", "United States", "2026-11-10")).toBe(-1)
+    expect(studentDayShift("5:00 AM PKT", "United States", "2026-06-09")).toBe(-1)
+  })
+
+  it("keeps PKT dates for US evening classes and for every other country", () => {
+    expect(studentDayShift("9:00 PM PKT", "United States", "2026-11-10")).toBe(0)
+    expect(studentDayShift("10:15 PM PKT", "United Kingdom", "2026-11-10")).toBe(0)
+    expect(studentDayShift("8:00 PM PKT", "Saudi Arabia", "2026-11-10")).toBe(0)
+    expect(studentDayShift("6:00 AM PKT", "Canada", "2026-11-10")).toBe(0)
+  })
+
+  it("falls back to the PKT date without a known country or class time", () => {
+    expect(studentDayShift(null, "United States", "2026-11-10")).toBe(0)
+    expect(studentDayShift("5:00 AM PKT", "Other", "2026-11-10")).toBe(0)
+    expect(studentDayShift("5:00 AM PKT", null, "2026-11-10")).toBe(0)
   })
 })
