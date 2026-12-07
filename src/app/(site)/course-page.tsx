@@ -14,6 +14,8 @@ export interface Course {
   description: string
   sections: { heading: string; body?: string; points?: string[] }[]
   faqs: { q: string; a: string }[]
+  /** The other course pages, linked under "Where your child goes next". */
+  related?: { href: string; label: string; text: string }[]
 }
 
 /** WhatsApp chat with a greeting that names the course, so the teacher knows the page. */
@@ -89,6 +91,19 @@ export function CoursePage({ course }: { course: Course }) {
           )}
         </section>
       ))}
+
+      {course.related && course.related.length > 0 && (
+        <section>
+          <h2>Where your child goes next</h2>
+          <ul className="mt-3">
+            {course.related.map((r) => (
+              <li key={r.href}>
+                <Link href={r.href}>{r.label}</Link>: {r.text}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <h2>Questions parents ask</h2>
       <div className="space-y-3">

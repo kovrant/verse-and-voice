@@ -13,7 +13,7 @@ const COURSE: Course = {
   path: "/tajweed-for-kids",
   title: "Tajweed classes for kids online",
   intro:
-    "Your child learns to recite the Quran correctly, one rule at a time, in live one-to-one classes by voice with a teacher who listens to every word.",
+    "Tajweed for kids, taught live and one-to-one: your child learns to recite the Quran correctly, one rule at a time, by voice with a teacher who listens to every word.",
   courseName: "Tajweed",
   description:
     "One-to-one online tajweed for children: correct letter sounds and the rules of recitation, taught with easy names first and the proper tajweed names once the child reads the Quran.",
@@ -21,6 +21,20 @@ const COURSE: Course = {
     {
       heading: "What is tajweed?",
       body: "Tajweed is the set of rules for reciting the Quran the way it was revealed: saying every letter from the right place, holding sounds for the right length and knowing where to join, soften or stop. Reading with tajweed is what makes a recitation correct and beautiful.",
+    },
+    {
+      heading: "Why tajweed matters for children",
+      body: "Habits set early stay for life. A child who learns each letter's correct sound from the start never has to unlearn a wrong one later, and reads the Quran with confidence in salah, in class and at home. Learning tajweed while young is far easier than fixing it as a teenager or adult.",
+    },
+    {
+      heading: "Mistakes we help children fix",
+      points: [
+        "Mixing up letters that sound alike to English speakers, such as ح and ه, or ع and ا",
+        "Making heavy letters light, or light letters heavy",
+        "Skipping the ghunnah, or holding it for the wrong length",
+        "Rushing through madd, or stretching sounds that should be short",
+        "Stopping in the middle of a phrase, or joining where a pause belongs",
+      ],
     },
     {
       heading: "How we teach it to children",
@@ -74,8 +88,32 @@ const COURSE: Course = {
       a: "Not at first. Young children learn each rule with an easy name, and the real tajweed names are introduced one by one when they start reading the Quran.",
     },
     {
+      q: "How long does it take a child to learn tajweed?",
+      a: "Tajweed is learned bit by bit over months of reading. The most important rules can be in place within the first months of reading the Quran, and every class practises them on real verses until they become natural.",
+    },
+    {
+      q: "Does my child need to know Arabic to learn tajweed?",
+      a: "No. Tajweed is about pronunciation and recitation, not understanding the language. Children start with the Arabic letters and sounds in the Noorani Qaida and build up from there.",
+    },
+    {
+      q: "Can classes fit our time zone in the USA, UK, Canada or the Gulf?",
+      a: "Yes. Class times are agreed in your own time zone. Evening classes after school work well for families in North America and the UK.",
+    },
+    {
       q: "Is tajweed taught online as well as in person?",
       a: "Yes. Because the class is one-to-one by voice, the teacher hears every letter clearly and corrects it straight away, just as in a face-to-face lesson.",
+    },
+  ],
+  related: [
+    {
+      href: "/noorani-qaida",
+      label: "Noorani Qaida online",
+      text: "for children who are still learning the Arabic letters and sounds; tajweed starts here",
+    },
+    {
+      href: "/faq",
+      label: "Parent FAQ",
+      text: "ages, class times, progress reports and the free trial",
     },
   ],
 }

@@ -5,7 +5,7 @@ import { type Course, CoursePage } from "../course-page"
 export const metadata: Metadata = {
   title: "Noorani Qaida Online for Kids: One-to-One Classes",
   description:
-    "Live one-to-one Noorani Qaida classes online for children from about age 5. Arabic letters, sounds and joining, lesson by lesson, by voice with a Quran teacher. Free trial class.",
+    "Live one-to-one Noorani Qaida (Nurani Qaida, نورانی قاعدہ) classes online for children from about age 5. Arabic letters, sounds and joining, lesson by lesson, by voice with a Quran teacher. Free trial class.",
   alternates: { canonical: "/noorani-qaida" },
 }
 
@@ -20,7 +20,7 @@ const COURSE: Course = {
   sections: [
     {
       heading: "What is Noorani Qaida?",
-      body: "Noorani Qaida is the beginner's book most children use before they read the Quran. It teaches the Arabic letters, how each one sounds, how letters join together and how the small marks above and below them change the sound. Once a child finishes it, they are ready to start reading the Quran itself.",
+      body: "Noorani Qaida is the beginner's book most children use before they read the Quran. It teaches the Arabic letters, how each one sounds, how letters join together and how the small marks above and below them change the sound. Once a child finishes it, they are ready to start reading the Quran itself. It is also written Nurani Qaida or Noorani Qaidah, نورانی قاعدہ in Urdu and القاعدة النورانية in Arabic: these are all the same book.",
     },
     {
       heading: "What your child learns, step by step",
@@ -32,6 +32,10 @@ const COURSE: Course = {
         "Sukoon and shaddah, then reading whole words and short lines",
         "Moving on to the Quran, starting from the first para",
       ],
+    },
+    {
+      heading: "Why learn the Qaida one-to-one",
+      body: "In a group, a child can hide a wrong sound behind everyone else. One-to-one, the teacher hears every letter your child says and corrects it on the spot, so mistakes never become habits. Your child also never has to wait for others: they move on as soon as a lesson is read well, and get extra time where they need it.",
     },
     {
       heading: "How a class works",
@@ -69,8 +73,28 @@ const COURSE: Course = {
       a: "No. The Qaida pages are shown on your child's screen during the class, so you do not need a printed copy.",
     },
     {
+      q: "Is Nurani Qaida the same as Noorani Qaida?",
+      a: "Yes. Noorani Qaida, Nurani Qaida, Noorani Qaidah, نورانی قاعدہ and القاعدة النورانية are different spellings of the same beginner's book.",
+    },
+    {
+      q: "Can classes fit our time zone in the USA, UK, Canada or the Gulf?",
+      a: "Yes. Class times are agreed in your own time zone. Evening classes after school work well for families in North America and the UK.",
+    },
+    {
       q: "Is tajweed taught in the Qaida classes?",
       a: "Yes, from the start. Children learn the correct sound of every letter, and the main tajweed rules are introduced in a simple way that young children can remember.",
+    },
+  ],
+  related: [
+    {
+      href: "/tajweed-for-kids",
+      label: "Tajweed classes for kids",
+      text: "for children who already read the Quran and want to recite it correctly",
+    },
+    {
+      href: "/faq",
+      label: "Parent FAQ",
+      text: "ages, class times, progress reports and the free trial",
     },
   ],
 }

@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-07] - Course pages: more content for "tajweed for kids" and Noorani spellings
+* **Scope:** `src/app/(site)/tajweed-for-kids/page.tsx` (why it matters, common mistakes, 3 more FAQs), `src/app/(site)/noorani-qaida/page.tsx` (Nurani / نورانی قاعدہ / القاعدة النورانية spellings, why one-to-one, 2 more FAQs), `src/app/(site)/course-page.tsx` (optional "Where your child goes next" links between course pages), `src/lib/site.ts` (`updated` → sitemap lastmod). Prompted by Search Console 2026-12-07: "tajweed for kids" at position 13, "نوراني" at 6.
+* **Entries Updated:** `log.md`.
+
 ### [2026-12-04] - Monthly report: lessons still in progress
 * **Scope:** `src/lib/monthly-report.ts` (`computeMemorization` → `inProgress`, new `memorizationLines`), tests, `src/components/monthly-report-sheet.tsx` (loads `student_memorization.created_at`; form uses the same lines).
 * **Entries Updated:** `domain/monthly-parent-report.md`, `log.md`.
