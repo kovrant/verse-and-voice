@@ -1,13 +1,14 @@
 import type { Metadata } from "next"
 
+import { pageMetadata } from "@/lib/site"
+
 import { type Course, CoursePage } from "../course-page"
 
-export const metadata: Metadata = {
-  title: "Noorani Qaida Online for Kids: One-to-One Classes",
-  description:
-    "Live one-to-one Noorani Qaida (Nurani Qaida, نورانی قاعدہ) classes online for children from about age 5. Arabic letters, sounds and joining, lesson by lesson, by voice with a Quran teacher. Free trial class.",
-  alternates: { canonical: "/noorani-qaida" },
-}
+export const metadata: Metadata = pageMetadata(
+  "Noorani Qaida Online for Kids: One-to-One Classes",
+  "One-to-one Noorani Qaida (Nurani Qaida, نورانی قاعدہ) classes online for kids from about age 5: Arabic letters, sounds and joining. Free trial class.",
+  "/noorani-qaida",
+)
 
 const COURSE: Course = {
   path: "/noorani-qaida",

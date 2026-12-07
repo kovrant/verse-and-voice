@@ -110,13 +110,14 @@ export async function middleware(request: NextRequest) {
     return rewrite
   }
 
-  // Unauthenticated elsewhere: each portal has its own door. Teacher pages go to
-  // the teacher login, everything else to the kids' login.
+  // Unauthenticated in a portal: each portal has its own door. Any other unknown
+  // path falls through to a real 404 — redirecting it to /login made Google see
+  // soft 404s and sent mistyped links to the kids' sign-in screen.
   // API routes are skipped — they return their own 401 rather than an HTML redirect.
-  if (!user && !isPublic && !isApi) {
+  const isTeacherArea = pathname === TEACHER_HOME || pathname.startsWith("/teacher/")
+  if (!user && !isPublic && !isApi && (isTeacherArea || isStudentArea)) {
     const url = request.nextUrl.clone()
-    url.pathname =
-      pathname === TEACHER_HOME || pathname.startsWith("/teacher/") ? "/teacher/login" : "/login"
+    url.pathname = isTeacherArea ? "/teacher/login" : "/login"
     // Keep the query so deep links (/student/namaz?step=ruku&part=1) survive sign-in.
     url.search = ""
     url.searchParams.set("redirectTo", pathname + request.nextUrl.search)

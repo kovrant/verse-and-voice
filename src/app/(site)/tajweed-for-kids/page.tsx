@@ -1,13 +1,14 @@
 import type { Metadata } from "next"
 
+import { pageMetadata } from "@/lib/site"
+
 import { type Course, CoursePage } from "../course-page"
 
-export const metadata: Metadata = {
-  title: "Tajweed Classes for Kids Online: One-to-One",
-  description:
-    "Online tajweed classes for kids, one-to-one by voice. Rules taught with easy names young children remember, then the real tajweed names once they read the Quran. Free trial class.",
-  alternates: { canonical: "/tajweed-for-kids" },
-}
+export const metadata: Metadata = pageMetadata(
+  "Tajweed Classes for Kids Online: One-to-One",
+  "Online tajweed classes for kids, one-to-one by voice. Rules taught with easy names children remember, then the real tajweed names. Free trial class.",
+  "/tajweed-for-kids",
+)
 
 const COURSE: Course = {
   path: "/tajweed-for-kids",

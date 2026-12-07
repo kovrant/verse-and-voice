@@ -2,15 +2,15 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { CONTACT } from "@/components/welcome/welcome-data"
+import { pageMetadata } from "@/lib/site"
 
 import { SitePage } from "../prose"
 
-export const metadata: Metadata = {
-  title: "Terms of Service",
-  description:
-    "The terms for Verse & Voice online Quran classes: trial class, scheduling, missed classes, fees, the kids' portal and safeguarding.",
-  alternates: { canonical: "/terms" },
-}
+export const metadata: Metadata = pageMetadata(
+  "Terms of Service",
+  "The terms for Verse & Voice online Quran classes: trial class, scheduling, missed classes, fees, the kids' portal and safeguarding.",
+  "/terms",
+)
 
 // ponytail: plain-English terms for a small academy; the notice periods below are the owner's to change.
 export default function TermsPage() {

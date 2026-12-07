@@ -2,16 +2,15 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { CONTACT } from "@/components/welcome/welcome-data"
-import { jsonLd } from "@/lib/site"
+import { jsonLd, pageMetadata } from "@/lib/site"
 
 import { SitePage } from "../prose"
 
-export const metadata: Metadata = {
-  title: "Online Quran Classes for Kids: Parent FAQ",
-  description:
-    "Answers for parents in the USA, Canada, the Gulf and worldwide: how our one-to-one online Quran classes work, ages, Noorani Qaida, tajweed, short surahs, class times, progress reports and the free trial.",
-  alternates: { canonical: "/faq" },
-}
+export const metadata: Metadata = pageMetadata(
+  "Online Quran Classes for Kids: Parent FAQ",
+  "Parent questions about our one-to-one online Quran classes for kids: ages, Noorani Qaida, tajweed, class times in your time zone and the free trial.",
+  "/faq",
+)
 
 /**
  * Parent questions, written the way parents ask them in search and AI chat.

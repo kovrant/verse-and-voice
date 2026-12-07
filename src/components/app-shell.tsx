@@ -25,8 +25,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Auth/entry pages hide the chrome (matches Sidebar returning null there).
   const isAuthArea = pathname === "/login" || pathname === "/teacher/login"
 
-  // The public website (landing page, FAQ, policies) draws its own chrome: no shell at all.
-  if (segment === "welcome" || segment === "(site)") return <>{children}</>
+  const isPortal =
+    isStudentArea || isAuthArea || pathname === "/teacher" || pathname.startsWith("/teacher/")
+
+  // The public website (landing page, FAQ, policies) and its 404s draw their own chrome: no shell at all.
+  if (segment === "welcome" || segment === "(site)" || !isPortal) return <>{children}</>
 
   const shell = (
     // Student: `isolate` (no bg) so the backdrop's -z-10 paints behind this

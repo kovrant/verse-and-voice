@@ -1,3 +1,5 @@
+import type { Metadata } from "next"
+
 import { CONTACT } from "@/components/welcome/welcome-data"
 
 /**
@@ -9,7 +11,7 @@ export const SITE = {
   name: "Verse & Voice",
   title: "Online Quran Classes for Kids & Teens",
   description:
-    "Live one-to-one online Quran classes for kids and teens in the USA, Canada, the Gulf and worldwide. Noorani Qaida, tajweed, short surahs and namaz, by voice, with progress parents can see. Free trial.",
+    "Live one-to-one online Quran classes for kids and teens in the USA, Canada and the Gulf: Noorani Qaida, tajweed, short surahs and namaz. Free trial class.",
   /** E.164, the WhatsApp number in CONTACT.whatsapp. */
   phone: "+923310438768",
   // ponytail: no public mailbox yet; policy pages point to WhatsApp until one exists.
@@ -54,4 +56,27 @@ export const COURSES = [
 
 export function jsonLd(data: object) {
   return { __html: JSON.stringify(data).replace(/</g, "\\u003c") }
+}
+
+/**
+ * Metadata for a public page. Next.js replaces the root openGraph wholesale, so
+ * without this every page shared on WhatsApp/Facebook showed the homepage card.
+ * Keep descriptions ≤155 characters: Google cuts longer ones.
+ */
+export function pageMetadata(title: string, description: string, path: string): Metadata {
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "website",
+      siteName: SITE.name,
+      locale: "en_US",
+      url: path,
+      title: `${title} | ${SITE.name}`,
+      description,
+      // The root opengraph-image file is dropped once a page sets openGraph, so name it.
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: SITE.name }],
+    },
+  }
 }

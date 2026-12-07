@@ -2,15 +2,15 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { CONTACT } from "@/components/welcome/welcome-data"
+import { pageMetadata } from "@/lib/site"
 
 import { SitePage } from "../prose"
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description:
-    "How Verse & Voice collects, uses and protects information about the children we teach and their parents.",
-  alternates: { canonical: "/privacy" },
-}
+export const metadata: Metadata = pageMetadata(
+  "Privacy Policy",
+  "How Verse & Voice collects, uses and protects information about the children we teach and their parents.",
+  "/privacy",
+)
 
 // ponytail: written for a one-teacher academy; have it reviewed if the academy grows or takes card payments online.
 export default function PrivacyPage() {
