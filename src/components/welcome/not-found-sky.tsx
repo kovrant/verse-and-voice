@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import { CONTACT } from "@/components/welcome/welcome-data"
 import { ar, BODY, f, HEAD } from "@/components/welcome/welcome-styles"
+import { WhatsAppButton } from "@/components/welcome/whatsapp-button"
 
 /** Twinkling stars: [left %, top %, size px, delay s]. */
 const STARS: [number, number, number, number][] = [
@@ -253,21 +254,9 @@ export function NotFoundSky() {
               {l.label}
             </Link>
           ))}
-          <a
-            href={CONTACT.whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="!no-underline"
-            style={{
-              padding: "10px 18px",
-              borderRadius: 999,
-              background: "#1EBE5D",
-              color: "#FFFFFF",
-              ...f(700, "15px", "1", BODY),
-            }}
-          >
-            Free trial on WhatsApp
-          </a>
+          <div style={{ width: "100%", marginTop: 8 }}>
+            <WhatsAppButton href={CONTACT.whatsapp} />
+          </div>
         </div>
       </nav>
     </div>
