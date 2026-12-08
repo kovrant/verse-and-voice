@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-08] - Live class: Tajweed and card panels slide out from edge tabs
+* **Scope:** `src/components/edge-drawer.tsx` (new), `src/components/live-session.tsx` (both panels start closed, open over the screen from edge tabs).
+* **Entries Updated:** `domain/qaida-curriculum.md`, `log.md`.
+
 ### [2026-12-08] - Qaida card panel as a control desk with keyboard shortcuts
 * **Scope:** `src/components/teacher-qaida-card-panel.tsx` (status light, letter monitor, switches, FX pads, shortcuts), `src/components/live-session.tsx` (passes `live`).
 * **Entries Updated:** `domain/qaida-curriculum.md`, `log.md`.

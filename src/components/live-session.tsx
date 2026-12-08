@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  SlidersHorizontal,
   Sparkles,
   Square,
   X,
@@ -16,6 +17,7 @@ import {
 import dynamic from "next/dynamic"
 import { useCallback, useEffect, useRef, useState } from "react"
 
+import { EdgeDrawer } from "@/components/edge-drawer"
 import { InlineLoader } from "@/components/page-loading"
 import { QaidaLetterCard } from "@/components/qaida-letter-card"
 import { getActiveRound, type QuranRound } from "@/components/quran-progress"
@@ -143,7 +145,9 @@ export default function LiveSession({
   const currentPointerRef = useRef<PointerState | null>(null)
   currentPointerRef.current = currentPointer
   const [startedAt] = useState(() => new Date())
-  const [sidebarOpen, setSidebarOpen] = useState(true)
+  // Both side panels start closed so the lesson gets the whole screen; edge tabs open them.
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [cardPanelOpen, setCardPanelOpen] = useState(false)
   const [revisionPick, setRevisionPick] = useState<MemItem | null>(null)
   const [revisionsThisSession, setRevisionsThisSession] = useState<string[]>([])
   const [sessionRules, setSessionRules] = useState<string[]>([])
@@ -703,9 +707,16 @@ export default function LiveSession({
       </div>
 
       {/* Main content */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left Sidebar: Teacher Tajweed Card Deck */}
-        {sidebarOpen && (
+      <div className="relative flex-1 flex overflow-hidden">
+        {/* Left drawer: Teacher Tajweed Card Deck */}
+        <EdgeDrawer
+          side="left"
+          open={sidebarOpen}
+          onToggle={() => setSidebarOpen((o) => !o)}
+          label="Tajweed"
+          icon={<Sparkles className="h-4 w-4 text-amber-500" />}
+          badge={sessionRules.length}
+        >
           <TeacherTajweedPanel
             onSendRule={handleSendTajweedRule}
             sessionRulesCount={sessionRules.length}
@@ -785,6 +796,23 @@ export default function LiveSession({
               </div>
             }
           />
+        </EdgeDrawer>
+
+        {/* Right drawer: live Qaida card controls (Cards mode only) */}
+        {isQaida && qaidaCard.on && (
+          <EdgeDrawer
+            side="right"
+            open={cardPanelOpen}
+            onToggle={() => setCardPanelOpen((o) => !o)}
+            label="Cards"
+            icon={<SlidersHorizontal className="h-4 w-4" />}
+          >
+            <TeacherQaidaCardPanel
+              state={qaidaCard}
+              onChange={updateQaidaCard}
+              live={studentJoined}
+            />
+          </EdgeDrawer>
         )}
 
         {/* Quran Para Viewer */}
@@ -801,11 +829,6 @@ export default function LiveSession({
                   {studentJoined ? "The child sees this card" : "Waiting for the child to join"}
                 </span>
               </div>
-              <TeacherQaidaCardPanel
-                state={qaidaCard}
-                onChange={updateQaidaCard}
-                live={studentJoined}
-              />
             </div>
           ) : currentPara ? (
             currentPara.file_type === "pdf" ? (
