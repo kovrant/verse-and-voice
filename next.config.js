@@ -1,12 +1,13 @@
 // Content-Security-Policy: only what the app really loads. Supabase (data, storage,
 // realtime), unpkg (pdf.js worker), open.er-api (fee exchange rates, client-side) and
-// Vercel Analytics. Next.js needs inline scripts/styles; dev also needs eval + HMR socket.
+// Vercel Analytics. pdf.js falls back to a <script> "fake worker" from unpkg (cross-origin
+// Workers are refused), so unpkg must be in script-src too. Next.js needs inline scripts/styles; dev also needs eval + HMR socket.
 const dev = process.env.NODE_ENV !== "production"
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL || ""
 const supabaseWs = supabase.replace(/^https:/, "wss:")
 const CSP = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com${dev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://unpkg.com${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabase}`,
   "font-src 'self' data:",
