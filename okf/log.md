@@ -319,3 +319,4 @@ tags:
   * Chapter 6 reduced again to three moves, Learn / Repeat / Pray (`PrayMoves`), after the prayers-day arc was rejected.
   * Course pages `/noorani-qaida` and `/tajweed-for-kids` (shared `CoursePage`, Course + FAQPage JSON-LD), linked from the footer, FAQ and llms.txt. All hifz claims removed site-wide: hifz is not offered.
   * SEO audit fixes (claude-seo, 7 Dec 2026): per-page Open Graph via `pageMetadata`, descriptions trimmed to ≤155, unknown paths return 404 with the site chrome instead of redirecting to `/login`.
+  * Website pictures: Qaida lesson (Noorani), Quran page (Tajweed), sample monthly report (FAQ), with per-page link previews. CSP fix: unpkg allowed in script-src for the pdf.js fake worker.

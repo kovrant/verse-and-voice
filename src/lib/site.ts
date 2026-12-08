@@ -63,7 +63,13 @@ export function jsonLd(data: object) {
  * without this every page shared on WhatsApp/Facebook showed the homepage card.
  * Keep descriptions ≤155 characters: Google cuts longer ones.
  */
-export function pageMetadata(title: string, description: string, path: string): Metadata {
+export function pageMetadata(
+  title: string,
+  description: string,
+  path: string,
+  /** A 1200×630 link-preview picture for this page; defaults to the site card. */
+  image?: { url: string; alt: string },
+): Metadata {
   return {
     title,
     description,
@@ -76,7 +82,14 @@ export function pageMetadata(title: string, description: string, path: string): 
       title: `${title} | ${SITE.name}`,
       description,
       // The root opengraph-image file is dropped once a page sets openGraph, so name it.
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: SITE.name }],
+      images: [
+        {
+          url: image?.url ?? "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: image?.alt ?? SITE.name,
+        },
+      ],
     },
   }
 }

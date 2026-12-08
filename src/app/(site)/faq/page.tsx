@@ -4,7 +4,7 @@ import Link from "next/link"
 import { CONTACT } from "@/components/welcome/welcome-data"
 import { jsonLd, pageMetadata } from "@/lib/site"
 
-import { SitePage } from "../prose"
+import { SiteFigure, SitePage } from "../prose"
 
 export const metadata: Metadata = pageMetadata(
   "Online Quran Classes for Kids: Parent FAQ",
@@ -116,6 +116,18 @@ export default function FaqPage() {
           </details>
         ))}
       </div>
+      <h2>What the monthly report looks like</h2>
+      <p>
+        At the end of every month you get a one-page report like this sample: which days your child
+        attended, where they are in the Quran, what they memorised and revised, and their quizzes.
+      </p>
+      <SiteFigure
+        src="/images/monthly-progress-report-sample.webp"
+        alt="Sample Verse & Voice monthly progress report: classes attended, Quran pages and paras completed, surahs memorised and revised, hadith, quizzes and stories read"
+        caption="A sample report with made-up details. Yours shows your own child's month."
+        width={900}
+        height={1341}
+      />
       <div className="mt-10 rounded-3xl bg-[#2E3A2F] p-6 text-center text-[#F0ECDE] sm:p-8">
         <h2 className="!text-2xl !text-[#F0ECDE]">Ready for the first class?</h2>
         <p className="mt-2 text-[#D8D3C2]">

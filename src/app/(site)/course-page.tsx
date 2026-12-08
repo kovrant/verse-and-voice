@@ -3,7 +3,7 @@ import Link from "next/link"
 import { WhatsAppButton } from "@/components/welcome/whatsapp-button"
 import { jsonLd, SITE } from "@/lib/site"
 
-import { SitePage } from "./prose"
+import { SiteFigure, SitePage } from "./prose"
 
 export interface Course {
   path: string
@@ -15,6 +15,8 @@ export interface Course {
   description: string
   sections: { heading: string; body?: string; points?: string[] }[]
   faqs: { q: string; a: string }[]
+  /** A real portal screenshot shown after the first section; also the Course image. */
+  image?: { src: string; alt: string; caption: string; width: number; height: number }
   /** The other course pages, linked under "Where your child goes next". */
   related?: { href: string; label: string; text: string }[]
 }
@@ -38,6 +40,7 @@ export function CoursePage({ course }: { course: Course }) {
       name: course.courseName,
       description: course.description,
       url: `${SITE.url}${course.path}`,
+      ...(course.image ? { image: `${SITE.url}${course.image.src}` } : {}),
       provider: { "@type": "EducationalOrganization", name: SITE.name, url: SITE.url },
       offers: { "@type": "Offer", category: "Free trial class", price: 0, priceCurrency: "USD" },
       hasCourseInstance: {
@@ -62,7 +65,7 @@ export function CoursePage({ course }: { course: Course }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(data)} />
       <WhatsAppButton href={wa} />
 
-      {course.sections.map((s) => (
+      {course.sections.map((s, i) => (
         <section key={s.heading}>
           <h2>{s.heading}</h2>
           {s.body && <p className="mt-2">{s.body}</p>}
@@ -73,6 +76,7 @@ export function CoursePage({ course }: { course: Course }) {
               ))}
             </ul>
           )}
+          {i === 0 && course.image && <SiteFigure {...course.image} />}
         </section>
       ))}
 

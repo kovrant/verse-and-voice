@@ -8,9 +8,21 @@ export const metadata: Metadata = pageMetadata(
   "Tajweed Classes for Kids Online: One-to-One",
   "Online tajweed classes for kids, one-to-one by voice. Rules taught with easy names children remember, then the real tajweed names. Free trial class.",
   "/tajweed-for-kids",
+  {
+    url: "/images/og-tajweed-quran-page-portal.jpg",
+    alt: "A Quran page in the Verse & Voice kids' portal, with the teacher's line highlighted",
+  },
 )
 
 const COURSE: Course = {
+  image: {
+    src: "/images/tajweed-quran-page-portal.webp",
+    alt: "Surah An-Naba, the first page of Para 30, open in the Verse & Voice kids' portal with the line being recited highlighted by the teacher",
+    caption:
+      "Reading in class: the Quran page follows the teacher, who highlights each line as your child recites.",
+    width: 1200,
+    height: 900,
+  },
   path: "/tajweed-for-kids",
   title: "Tajweed classes for kids online",
   intro:

@@ -1,3 +1,5 @@
+import Image from "next/image"
+
 /** Shared chrome for every text page: title, last-updated line and styled prose. */
 export function SitePage({
   title,
@@ -23,5 +25,40 @@ export function SitePage({
         {children}
       </div>
     </article>
+  )
+}
+
+/** A real screenshot on a public page: framed, captioned, sized so the page doesn't jump. */
+export function SiteFigure({
+  src,
+  alt,
+  caption,
+  width,
+  height,
+  priority = false,
+}: {
+  src: string
+  alt: string
+  caption: string
+  width: number
+  height: number
+  priority?: boolean
+}) {
+  return (
+    // Portrait pictures (the report) stay narrow so they don't fill the whole screen.
+    <figure className={`!my-8 ${height > width ? "mx-auto max-w-[440px]" : ""}`}>
+      <Image
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        priority={priority}
+        sizes={
+          height > width ? "(max-width: 768px) 100vw, 440px" : "(max-width: 768px) 100vw, 720px"
+        }
+        className="h-auto w-full rounded-2xl border border-[#E8DCC4] shadow-[0_8px_24px_rgba(46,58,47,0.12)]"
+      />
+      <figcaption className="mt-2 text-center text-sm text-[#7A8473]">{caption}</figcaption>
+    </figure>
   )
 }

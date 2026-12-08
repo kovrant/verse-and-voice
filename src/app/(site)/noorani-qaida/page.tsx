@@ -8,9 +8,21 @@ export const metadata: Metadata = pageMetadata(
   "Noorani Qaida Online for Kids: One-to-One Classes",
   "One-to-one Noorani Qaida (Nurani Qaida, نورانی قاعدہ) classes online for kids from about age 5: Arabic letters, sounds and joining. Free trial class.",
   "/noorani-qaida",
+  {
+    url: "/images/og-noorani-qaida-lesson-portal.jpg",
+    alt: "A Noorani Qaida page in the Verse & Voice kids' portal, with the teacher's line highlighted",
+  },
 )
 
 const COURSE: Course = {
+  image: {
+    src: "/images/noorani-qaida-lesson-portal.webp",
+    alt: "A Noorani Qaida lesson page open in the Verse & Voice kids' portal, with the line the teacher is pointing to highlighted",
+    caption:
+      "What your child sees in class: the Qaida page follows the teacher, who highlights the line to read.",
+    width: 1200,
+    height: 900,
+  },
   path: "/noorani-qaida",
   title: "Noorani Qaida online for kids",
   intro:
