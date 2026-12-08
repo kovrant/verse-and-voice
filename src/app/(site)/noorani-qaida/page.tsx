@@ -9,19 +9,19 @@ export const metadata: Metadata = pageMetadata(
   "One-to-one Noorani Qaida (Nurani Qaida, نورانی قاعدہ) classes online for kids from about age 5: Arabic letters, sounds and joining. Free trial class.",
   "/noorani-qaida",
   {
-    url: "/images/og-noorani-qaida-lesson-portal.jpg",
-    alt: "A Noorani Qaida page in the Verse & Voice kids' portal, with the teacher's line highlighted",
+    url: "/images/og-qaida-letter-card-baa.jpg",
+    alt: "A Verse & Voice letter card for Baa: the letter on the front, its name, shape, sound and Bismillah on the back",
   },
 )
 
 const COURSE: Course = {
   image: {
-    src: "/images/noorani-qaida-lesson-portal.webp",
-    alt: "A Noorani Qaida lesson page open in the Verse & Voice kids' portal, with the line the teacher is pointing to highlighted",
+    src: "/images/qaida-letter-card-baa.webp",
+    alt: "A Verse & Voice letter card for Baa: the letter ب on the front; on the back its name, a little boat with one dot below, how to say it, and Bismillah begins with Baa",
     caption:
-      "What your child sees in class: the Qaida page follows the teacher, who highlights the line to read.",
+      "A new letter in class: the teacher turns the card over and reveals its name, shape and sound one at a time.",
     width: 1200,
-    height: 900,
+    height: 727,
   },
   path: "/noorani-qaida",
   title: "Noorani Qaida online for kids",
@@ -56,8 +56,17 @@ const COURSE: Course = {
         "One-to-one with the teacher, never a group",
         "30 minutes, 3 to 5 days a week, at a time that suits your time zone",
         "By voice, with no camera needed: your child reads aloud and the teacher listens and corrects each sound straight away",
+        "Each new letter first comes up as a big card on your child's screen, and the teacher reveals its name, shape and sound one at a time",
         "The Qaida page is shown on your child's screen, and the teacher moves it as the lesson goes",
       ],
+      figure: {
+        src: "/images/noorani-qaida-lesson-portal.webp",
+        alt: "A Noorani Qaida lesson page open in the Verse & Voice kids' portal, with the line the teacher is pointing to highlighted",
+        caption:
+          "Then you read together: the Qaida page follows the teacher, who highlights the line to read.",
+        width: 1200,
+        height: 900,
+      },
     },
     {
       heading: "How you follow progress",

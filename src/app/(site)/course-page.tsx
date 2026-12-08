@@ -5,6 +5,8 @@ import { jsonLd, SITE } from "@/lib/site"
 
 import { SiteFigure, SitePage } from "./prose"
 
+type Figure = { src: string; alt: string; caption: string; width: number; height: number }
+
 export interface Course {
   path: string
   /** h1: the search words parents type. */
@@ -13,10 +15,10 @@ export interface Course {
   /** Name used in the WhatsApp greeting and Course structured data. */
   courseName: string
   description: string
-  sections: { heading: string; body?: string; points?: string[] }[]
+  sections: { heading: string; body?: string; points?: string[]; figure?: Figure }[]
   faqs: { q: string; a: string }[]
   /** A real portal screenshot shown after the first section; also the Course image. */
-  image?: { src: string; alt: string; caption: string; width: number; height: number }
+  image?: Figure
   /** The other course pages, linked under "Where your child goes next". */
   related?: { href: string; label: string; text: string }[]
 }
@@ -77,6 +79,7 @@ export function CoursePage({ course }: { course: Course }) {
             </ul>
           )}
           {i === 0 && course.image && <SiteFigure {...course.image} />}
+          {s.figure && <SiteFigure {...s.figure} />}
         </section>
       ))}
 
