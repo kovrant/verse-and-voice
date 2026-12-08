@@ -667,34 +667,6 @@ export default function LiveSession({
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          {/* Tajweed Cards Deck Toggle */}
-          <Button
-            variant={sidebarOpen ? "default" : "outline"}
-            size="sm"
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className={cn(
-              "gap-1.5 h-8 font-medium text-xs rounded-full transition-colors",
-              sidebarOpen
-                ? "bg-amber-500 hover:bg-amber-600 text-white border-transparent"
-                : "border-card-border hover:bg-background-gray-primary text-text-primary",
-            )}
-            title={sidebarOpen ? "Hide Tajweed Cards Deck" : "Show Tajweed Cards Deck"}
-          >
-            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-            <span className="hidden sm:inline">Tajweed Deck</span>
-            <span className="sm:hidden">Rules</span>
-            {sessionRules.length > 0 && (
-              <span
-                className={cn(
-                  "flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full text-[11px] font-semibold",
-                  sidebarOpen ? "bg-white/25 text-white" : "bg-primary/10 text-primary",
-                )}
-              >
-                {sessionRules.length}
-              </span>
-            )}
-          </Button>
-
           {/* Timer — white pill, deep ink digits */}
           <SessionTimer startedAt={startedAt} />
 
