@@ -150,9 +150,13 @@ export default function FaqPage() {
           <Link href="/tajweed-for-kids" className="!text-[#E3B04B]">
             tajweed
           </Link>{" "}
-          classes, or see{" "}
-          <Link href="/" className="!text-[#E3B04B]">
-            how a class works
+          classes, or see class times for families in the{" "}
+          <Link href="/online-quran-classes-usa" className="!text-[#E3B04B]">
+            USA
+          </Link>{" "}
+          and{" "}
+          <Link href="/online-quran-classes-canada" className="!text-[#E3B04B]">
+            Canada
           </Link>
           .
         </p>

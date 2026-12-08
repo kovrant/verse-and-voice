@@ -15,17 +15,29 @@ export interface Course {
   /** Name used in the WhatsApp greeting and Course structured data. */
   courseName: string
   description: string
-  sections: { heading: string; body?: string; points?: string[]; figure?: Figure }[]
+  sections: {
+    heading: string
+    body?: string
+    points?: string[]
+    /** e.g. class times by time zone. A first cell "Label\nsub-line" shows the sub-line small beneath. */
+    table?: { caption: string; head: string[]; rows: string[][] }
+    figure?: Figure
+  }[]
   faqs: { q: string; a: string }[]
   /** A real portal screenshot shown after the first section; also the Course image. */
   image?: Figure
   /** The other course pages, linked under "Where your child goes next". */
   related?: { href: string; label: string; text: string }[]
+  /** Country pages: their own WhatsApp greeting, and the Offer's region and currency. */
+  whatsappText?: string
+  region?: { country: string; currency: string }
 }
 
 /** WhatsApp chat with a greeting that names the course, so the teacher knows the page. */
-function whatsappFor(courseName: string) {
-  const text = `Assalamu Alaikum! I'd like to book a free trial ${courseName} class with Verse & Voice for my child.`
+function whatsappFor(course: Course) {
+  const text =
+    course.whatsappText ??
+    `Assalamu Alaikum! I'd like to book a free trial ${course.courseName} class with Verse & Voice for my child.`
   return `https://wa.me/${SITE.phone.replace("+", "")}?text=${encodeURIComponent(text)}`
 }
 
@@ -34,7 +46,7 @@ function whatsappFor(courseName: string) {
  * Every sentence must stay true: FAQ answers are quoted in FAQPage structured data.
  */
 export function CoursePage({ course }: { course: Course }) {
-  const wa = whatsappFor(course.courseName)
+  const wa = whatsappFor(course)
   const data = [
     {
       "@context": "https://schema.org",
@@ -44,7 +56,15 @@ export function CoursePage({ course }: { course: Course }) {
       url: `${SITE.url}${course.path}`,
       ...(course.image ? { image: `${SITE.url}${course.image.src}` } : {}),
       provider: { "@type": "EducationalOrganization", name: SITE.name, url: SITE.url },
-      offers: { "@type": "Offer", category: "Free trial class", price: 0, priceCurrency: "USD" },
+      offers: {
+        "@type": "Offer",
+        category: "Free trial class",
+        price: 0,
+        priceCurrency: course.region?.currency ?? "USD",
+        ...(course.region
+          ? { eligibleRegion: { "@type": "Country", name: course.region.country } }
+          : {}),
+      },
       hasCourseInstance: {
         "@type": "CourseInstance",
         courseMode: "online",
@@ -77,6 +97,48 @@ export function CoursePage({ course }: { course: Course }) {
                 <li key={p}>{p}</li>
               ))}
             </ul>
+          )}
+          {s.table && (
+            <div className="mt-4 overflow-x-auto rounded-2xl border border-[#E8DCC4] bg-white/70">
+              <table className="w-full text-left text-[15px]">
+                <caption className="px-4 pt-3 text-left text-sm text-[#6B7F5B]">
+                  {s.table.caption}
+                </caption>
+                <thead>
+                  <tr className="border-b border-[#E8DCC4]">
+                    {s.table.head.map((h) => (
+                      <th key={h} scope="col" className="px-4 py-2 font-bold text-[#2E3A2F]">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {s.table.rows.map((r) => (
+                    <tr key={r[0]} className="border-b border-[#F0E8D6] last:border-0">
+                      {r.map((c, j) =>
+                        j === 0 ? (
+                          <th
+                            key={j}
+                            scope="row"
+                            className="px-4 py-2 font-semibold text-[#2E3A2F]"
+                          >
+                            {c.split("\n")[0]}
+                            <span className="block text-sm font-normal text-[#6B7F5B]">
+                              {c.split("\n")[1]}
+                            </span>
+                          </th>
+                        ) : (
+                          <td key={j} className="whitespace-nowrap px-4 py-2 text-[#3C4A3D]">
+                            {c}
+                          </td>
+                        ),
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
           {i === 0 && course.image && <SiteFigure {...course.image} />}
           {s.figure && <SiteFigure {...s.figure} />}
@@ -119,9 +181,9 @@ export function CoursePage({ course }: { course: Course }) {
           <Link href="/faq" className="!text-[#E3B04B]">
             parent FAQ
           </Link>{" "}
-          or see{" "}
+          or go back to the{" "}
           <Link href="/" className="!text-[#E3B04B]">
-            how a class works
+            homepage
           </Link>
           .
         </p>

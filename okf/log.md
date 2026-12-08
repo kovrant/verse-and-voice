@@ -333,3 +333,4 @@ tags:
   * SEO audit fixes (claude-seo, 7 Dec 2026): per-page Open Graph via `pageMetadata`, descriptions trimmed to ≤155, unknown paths return 404 with the site chrome instead of redirecting to `/login`.
   * Website pictures: Qaida lesson (Noorani), Quran page (Tajweed), sample monthly report (FAQ), with per-page link previews. CSP fix: unpkg allowed in script-src for the pdf.js fake worker.
   * Noorani page: the new Qaida letter card (Baa, front and back) is the first picture and the link preview; the Qaida book page moves to "How a class works". `Course` sections can carry their own `figure`.
+  * Country pages `/online-quran-classes-usa` and `/online-quran-classes-canada` (8 Dec 2026), replacing the held USA/UK branch: time-zone table, daylight-saving section, country FAQs, portal screenshot, linked from the footer, FAQ, each other and llms.txt.

@@ -356,6 +356,12 @@ export function SiteFooter({ contact }: { contact: string }) {
         <a href="/tajweed-for-kids" className="gold" style={footLink}>
           Tajweed
         </a>
+        <a href="/online-quran-classes-usa" className="gold" style={footLink}>
+          USA
+        </a>
+        <a href="/online-quran-classes-canada" className="gold" style={footLink}>
+          Canada
+        </a>
         <a href="/faq" className="gold" style={footLink}>
           FAQ
         </a>
