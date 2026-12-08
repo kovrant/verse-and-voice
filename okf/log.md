@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-08] - Website: Noorani Qaida lessons guide for parents
+* **Scope:** `src/app/(site)/noorani-qaida-lessons/page.tsx` (new: lessons table, sticking points, Article + FAQPage JSON-LD), fuller age and duration answers on `/noorani-qaida`, page added to the sitemap, middleware, theme, first-paint script, footer, 404 links and llms.txt.
+* **Entries Updated:** `architecture/seo-and-public-pages.md`, `log.md`.
+
 ### [2026-12-08] - Live class: Tajweed and card panels slide out from edge tabs
 * **Scope:** `src/components/edge-drawer.tsx` (new), `src/components/live-session.tsx` (both panels start closed, open over the screen from edge tabs).
 * **Entries Updated:** `domain/qaida-curriculum.md`, `log.md`.

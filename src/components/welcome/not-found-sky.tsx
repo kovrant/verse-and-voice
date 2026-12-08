@@ -22,6 +22,7 @@ const STARS: [number, number, number, number][] = [
 
 const LINKS = [
   { href: "/noorani-qaida", label: "Noorani Qaida" },
+  { href: "/noorani-qaida-lessons", label: "Qaida lessons" },
   { href: "/tajweed-for-kids", label: "Tajweed for kids" },
   { href: "/faq", label: "Parent FAQ" },
 ]

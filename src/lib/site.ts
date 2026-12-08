@@ -27,6 +27,7 @@ export const PUBLIC_PAGES = [
   { path: "/", priority: 1 },
   { path: "/faq", priority: 0.8 },
   { path: "/noorani-qaida", priority: 0.8 },
+  { path: "/noorani-qaida-lessons", priority: 0.7 },
   { path: "/tajweed-for-kids", priority: 0.8 },
   { path: "/online-quran-classes-usa", priority: 0.8 },
   { path: "/online-quran-classes-canada", priority: 0.8 },

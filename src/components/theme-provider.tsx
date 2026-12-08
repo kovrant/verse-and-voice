@@ -13,6 +13,7 @@ export const SITE_PAGES = [
   "/privacy",
   "/terms",
   "/noorani-qaida",
+  "/noorani-qaida-lessons",
   "/tajweed-for-kids",
   "/online-quran-classes-usa",
   "/online-quran-classes-canada",

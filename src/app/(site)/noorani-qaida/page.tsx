@@ -84,11 +84,11 @@ const COURSE: Course = {
   faqs: [
     {
       q: "What age can my child start Noorani Qaida?",
-      a: "Most children start at about 5 years old, and some are ready at 4 and a half. The free trial class is a good way to see if your child is ready.",
+      a: "Most children start at about 5 years old, and some are ready at 4 and a half. At 4 to 5 the first lessons focus on the letter names and sounds, with a big card for every new letter and plenty of praise. By 6 or 7 most children can keep their attention for the whole 30-minute class. Older children and teens start from the same book and usually move faster. The free trial class is a good way to see if your child is ready.",
     },
     {
       q: "How long does it take to finish the Qaida?",
-      a: "Every child moves at their own pace. Children who have class more days a week usually finish sooner, and your child only moves on when each lesson is read well.",
+      a: "As a rough guide, a child of 5 to 7 with class 5 days a week usually finishes in about 6 to 9 months, and with 3 days a week closer to a year. Older children often finish sooner. The single and joined letters take the longest, because everything after them depends on them. Every child moves at their own pace, and your child only moves on when each lesson is read well.",
     },
     {
       q: "Do I need to buy the Qaida book?",
@@ -108,6 +108,11 @@ const COURSE: Course = {
     },
   ],
   related: [
+    {
+      href: "/noorani-qaida-lessons",
+      label: "Noorani Qaida lessons explained",
+      text: "what each lesson teaches, with examples and common mistakes",
+    },
     {
       href: "/tajweed-for-kids",
       label: "Tajweed classes for kids",
