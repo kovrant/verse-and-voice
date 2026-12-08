@@ -13,6 +13,9 @@ sources:
   - "src/components/class-student-card.tsx"
   - "src/components/live-session.tsx"
   - "src/components/student-live-class.tsx"
+  - "src/lib/qaida-cards.ts"
+  - "src/components/qaida-letter-card.tsx"
+  - "src/components/teacher-qaida-card-panel.tsx"
 tags:
   - domain
   - qaida
@@ -76,3 +79,12 @@ Built entirely in app code on the sentinel; there is no migration (`student_para
 * **Live session (`live-session.tsx`):** on para 0 the prev/next para controls are hidden (page navigation only), "Advance to Para" is hidden, nearby-para PDF prefetch is skipped, and labels read "Norani Qaida". Ending the class saves `ending_para = 0` and the para-0 bookmark (`handleEndSession` checks `endingPara != null`). The round auto-advance stays limited to `1..30`, so a Qaida class never writes `quran_rounds.asc_completed`.
 * **Student (`student-live-class.tsx`):** resolves the student's own `qaida_media_id` book (RLS: "Student read own record" on `students`, "Student read media" on `media_library`, both in `migration_student_portal.sql`) and maps it to para 0, so a `nav` broadcast with `paraNumber: 0` shows the Qaida. Labels read "Norani Qaida".
 * The realtime protocol, PDF rendering and the line pointer are the same as for Quran paras.
+
+## 🃏 Live letter cards (Cards mode)
+
+On para 0 the teacher's top bar has a **PDF | Cards** toggle. In Cards mode both screens swap the PDF for a big letter card (`src/components/qaida-letter-card.tsx`), driven by the teacher's control panel (`src/components/teacher-qaida-card-panel.tsx`): Prev / Next slide buttons (beside the card preview and in the panel) plus a right-to-left letter grid, 8 kid crayon colours, letter/back side, "Big" letter, reveal the back parts one at a time (Name, Looks like, How to say it, Special), and one-shot celebrations (stars, confetti, sparkle, Masha'Allah sticker, wiggle, spotlight). The child sees one card at a time and only watches; nothing is saved and every class starts on the PDF on Alif.
+
+* **Content in code:** the `LETTERS` table in `src/lib/qaida-cards.ts` holds the 29 letters of Qaida lesson 1 in book order (ا … ي, with ء before ي; no لا card). `QAIDA_ORDER` is the slide order; `qaidaCardAt()` moves to a letter and always lands on its plain front with nothing revealed. "How to say it" lines are kid-sized makhraj hints, not full tajweed rules. Alif is taught as a quiet (madd) letter with no sound of its own, not "a as in apple", so its sound part is labelled "Quiet letter".
+* **Broadcast:** the `qaida_card` event (see `architecture/realtime-protocol.md`).
+* **Teacher preview** keeps confetti and the spotlight inside the card so they don't cover the panel; the child gets them full screen, with a soft chime for stars, confetti and Masha'Allah.
+* The earlier 291-card course (branch `qaida-course`, commit `5d0ea0a`) stays shelved; only its flip-card layout was reused.

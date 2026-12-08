@@ -17,9 +17,11 @@ import dynamic from "next/dynamic"
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import { InlineLoader } from "@/components/page-loading"
+import { QaidaLetterCard } from "@/components/qaida-letter-card"
 import { getActiveRound, type QuranRound } from "@/components/quran-progress"
 import { useSidebarVisibility } from "@/components/sidebar-visibility"
 import { StudentTajweedAlert } from "@/components/student-tajweed-alert"
+import { QaidaSlideButton, TeacherQaidaCardPanel } from "@/components/teacher-qaida-card-panel"
 import { TeacherTajweedPanel } from "@/components/teacher-tajweed-panel"
 import { Button } from "@/components/ui/button"
 import {
@@ -41,6 +43,7 @@ import {
 } from "@/lib/para-progress"
 import { prefetchParaUrls } from "@/lib/pdf-document-cache"
 import { paraLabel, QAIDA_PARA } from "@/lib/qaida"
+import { DEFAULT_QAIDA_CARD, type QaidaCardState } from "@/lib/qaida-cards"
 import { supabase } from "@/lib/supabase"
 import type { TajweedRule } from "@/lib/tajweed/rules"
 import { toast } from "@/lib/toast"
@@ -145,6 +148,10 @@ export default function LiveSession({
   const [revisionsThisSession, setRevisionsThisSession] = useState<string[]>([])
   const [sessionRules, setSessionRules] = useState<string[]>([])
   const [activeTajweedRule, setActiveTajweedRule] = useState<TajweedRule | null>(null)
+  // Live Qaida card (Cards mode). Not saved: each class starts on the plain PDF.
+  const [qaidaCard, setQaidaCard] = useState<QaidaCardState>(DEFAULT_QAIDA_CARD)
+  const qaidaCardRef = useRef(qaidaCard)
+  qaidaCardRef.current = qaidaCard
   const [showEndDialog, setShowEndDialog] = useState(false)
   const [notes, setNotes] = useState("")
   const [saving, setSaving] = useState(false)
@@ -222,6 +229,7 @@ export default function LiveSession({
     sendScroll: _sendScroll,
     sendPointer,
     sendTajweedRule,
+    sendQaidaCard,
     endClass,
   } = useClassChannel({
     studentId: student.id,
@@ -243,6 +251,8 @@ export default function LiveSession({
       if (currentPointerRef.current) {
         sendPointer(currentPointerRef.current)
       }
+      // The card as it is now, without replaying the last celebration.
+      sendQaidaCard({ ...qaidaCardRef.current, effect: null })
       if (joinNotifiedRef.current) return
       joinNotifiedRef.current = true
       void fetch("/api/live-class/notify", {
@@ -252,6 +262,14 @@ export default function LiveSession({
       }).catch(() => {})
     },
   })
+
+  const updateQaidaCard = useCallback(
+    (next: QaidaCardState) => {
+      setQaidaCard(next)
+      sendQaidaCard(next)
+    },
+    [sendQaidaCard],
+  )
 
   const handleSendTajweedRule = useCallback(
     (rule: TajweedRule) => {
@@ -544,7 +562,30 @@ export default function LiveSession({
 
           {/* Para switcher — explicit buttons (the ← → arrows page the PDF). */}
           {isQaida ? (
-            <span className="text-sm font-semibold text-primary">Norani Qaida</span>
+            <div className="flex items-center gap-3">
+              <span className="text-sm font-semibold text-primary">Norani Qaida</span>
+              {/* PDF | Cards: what the child sees */}
+              <div className="flex rounded-lg border border-border-primary p-0.5 text-xs font-medium">
+                {(["PDF", "Cards"] as const).map((mode) => {
+                  const on = mode === "Cards"
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => updateQaidaCard({ ...qaidaCard, on, effect: null })}
+                      className={cn(
+                        "rounded-md px-2.5 py-1",
+                        qaidaCard.on === on
+                          ? "bg-primary text-primary-foreground"
+                          : "text-text-tertiary hover:text-text-primary",
+                      )}
+                    >
+                      {mode}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
           ) : (
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium text-text-primary">
@@ -748,7 +789,21 @@ export default function LiveSession({
 
         {/* Quran Para Viewer */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          {currentPara ? (
+          {isQaida && qaidaCard.on ? (
+            <div className="flex flex-1 overflow-hidden">
+              <div className="flex flex-1 flex-col items-center justify-center gap-3 overflow-auto p-4">
+                <div className="flex items-center gap-4">
+                  <QaidaSlideButton state={qaidaCard} step={-1} onChange={updateQaidaCard} />
+                  <QaidaLetterCard state={qaidaCard} preview />
+                  <QaidaSlideButton state={qaidaCard} step={1} onChange={updateQaidaCard} />
+                </div>
+                <span className="text-xs text-text-tertiary">
+                  {studentJoined ? "The child sees this card" : "Waiting for the child to join"}
+                </span>
+              </div>
+              <TeacherQaidaCardPanel state={qaidaCard} onChange={updateQaidaCard} />
+            </div>
+          ) : currentPara ? (
             currentPara.file_type === "pdf" ? (
               <SyncedPdfViewer
                 fileUrl={currentPara.file_url}

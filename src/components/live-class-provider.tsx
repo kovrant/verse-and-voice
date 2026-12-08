@@ -8,6 +8,7 @@ import { MoonMascot } from "@/components/student-mascot"
 import { logActivity } from "@/lib/activity-log"
 import { detectDevice } from "@/lib/device-detection"
 import { kidToast } from "@/lib/kid-toast"
+import { DEFAULT_QAIDA_CARD, type QaidaCardState } from "@/lib/qaida-cards"
 import type { TajweedRule } from "@/lib/tajweed/rules"
 import { type NavState, type PointerState, useClassChannel } from "@/lib/use-class-channel"
 import { useTrackStudentOnline } from "@/lib/use-online-students"
@@ -48,6 +49,8 @@ interface LiveClassContextValue {
   subscribePointer: (fn: PointerListener) => () => void
   /** Currently active real-time Tajweed rule alert sent by teacher. */
   activeTajweedRule: TajweedRule | null
+  /** The teacher's live Qaida card (`on: false` = show the Qaida PDF). */
+  qaidaCard: QaidaCardState
   /** Dismiss the current Tajweed rule alert. */
   dismissTajweedRule: () => void
 }
@@ -68,6 +71,7 @@ const LiveClassContext = createContext<LiveClassContextValue>({
   subscribeScroll: () => () => {},
   subscribePointer: () => () => {},
   activeTajweedRule: null,
+  qaidaCard: DEFAULT_QAIDA_CARD,
   dismissTajweedRule: () => {},
 })
 
@@ -88,6 +92,8 @@ export function LiveClassProvider({ children }: { children: React.ReactNode }) {
   // Without this the message is dispatched to nobody and the bookmark is lost.
   const [peerPointer, setPeerPointer] = useState<PointerState | null>(null)
   const [activeTajweedRule, setActiveTajweedRule] = useState<TajweedRule | null>(null)
+  // State, not a listener: the teacher re-sends it on join, before the viewer mounts.
+  const [qaidaCard, setQaidaCard] = useState<QaidaCardState>(DEFAULT_QAIDA_CARD)
   const [alertOpen, setAlertOpen] = useState(false)
   const [deviceInfo] = useState(() => (typeof window !== "undefined" ? detectDevice() : null))
 
@@ -107,6 +113,7 @@ export function LiveClassProvider({ children }: { children: React.ReactNode }) {
     setJoined(false)
     setPeerPointer(null)
     setActiveTajweedRule(null)
+    setQaidaCard(DEFAULT_QAIDA_CARD)
   }, [])
 
   const { live, peerNav, sendNav, sendScroll, sendPointer, reconnect } = useClassChannel({
@@ -124,6 +131,7 @@ export function LiveClassProvider({ children }: { children: React.ReactNode }) {
     onTajweedRule: (rule) => {
       setActiveTajweedRule(rule)
     },
+    onQaidaCard: setQaidaCard,
     onEnd: endNow, // explicit "class ended" from the teacher → close immediately
     // Shows up in the teacher's Portal Activity for this student.
     onConnectionIssue: (status, attempt) =>
@@ -159,11 +167,13 @@ export function LiveClassProvider({ children }: { children: React.ReactNode }) {
   // one right after we join, and a stale one from the last class must not flash.
   const join = useCallback(() => {
     setPeerPointer(null)
+    setQaidaCard(DEFAULT_QAIDA_CARD)
     setJoined(true)
   }, [])
   const leave = useCallback(() => {
     setPeerPointer(null)
     setActiveTajweedRule(null)
+    setQaidaCard(DEFAULT_QAIDA_CARD)
     setJoined(false)
   }, [])
 
@@ -223,6 +233,7 @@ export function LiveClassProvider({ children }: { children: React.ReactNode }) {
       subscribePointer,
       activeTajweedRule,
       dismissTajweedRule,
+      qaidaCard,
     }),
     [
       live,
@@ -241,6 +252,7 @@ export function LiveClassProvider({ children }: { children: React.ReactNode }) {
       subscribePointer,
       activeTajweedRule,
       dismissTajweedRule,
+      qaidaCard,
     ],
   )
 

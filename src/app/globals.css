@@ -1275,6 +1275,64 @@
   }
 }
 
+/* ── Live Qaida card effects (teacher-triggered, one shot each) ── */
+@keyframes qaida-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  20% {
+    transform: rotate(-6deg) scale(1.04);
+  }
+  40% {
+    transform: rotate(5deg) scale(1.04);
+  }
+  60% {
+    transform: rotate(-3deg) scale(1.02);
+  }
+  80% {
+    transform: rotate(2deg) scale(1.01);
+  }
+}
+@keyframes qaida-glow {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.35);
+  }
+}
+@keyframes qaida-spotlight {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.qaida-wiggle {
+  animation: qaida-wiggle 700ms ease-in-out 2;
+}
+.qaida-glow {
+  animation: qaida-glow 1000ms ease-in-out 2;
+}
+.qaida-spotlight {
+  animation: qaida-spotlight 4500ms ease-in-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qaida-wiggle,
+  .qaida-glow {
+    animation: none;
+  }
+}
+
 /* ── Student login: pop-in entrance, speech bubble, "oops" wiggle ── */
 @keyframes vv-pop {
   0% {

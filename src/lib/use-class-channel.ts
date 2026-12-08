@@ -3,6 +3,7 @@
 import type { RealtimeChannel } from "@supabase/supabase-js"
 import { useCallback, useEffect, useRef, useState } from "react"
 
+import { normalizeQaidaCard, type QaidaCardState } from "@/lib/qaida-cards"
 import { supabase } from "@/lib/supabase"
 import type { TajweedRule } from "@/lib/tajweed/rules"
 import { ensureRealtimeAuth, renewRealtimeAuth } from "@/lib/use-current-user"
@@ -50,6 +51,8 @@ interface UseClassChannelOptions {
   onEnd?: () => void
   /** Fired when the other party triggers a real-time Tajweed or reading rule reminder. */
   onTajweedRule?: (rule: TajweedRule) => void
+  /** Fired when the teacher changes the live Qaida card (full state each time). */
+  onQaidaCard?: (card: QaidaCardState) => void
   /** Fired when the other role newly joins (presence join) — e.g. so the
    * teacher can push its authoritative position to a fresh joiner. */
   onPeerJoin?: () => void
@@ -72,6 +75,8 @@ interface ClassChannel {
   sendPointer: (pointer: PointerState | null) => void
   /** Broadcast a real-time Tajweed rule card reminder to the peer. */
   sendTajweedRule: (rule: TajweedRule) => void
+  /** Broadcast the whole live Qaida card state to the peer. */
+  sendQaidaCard: (card: QaidaCardState) => void
   /** Broadcast an explicit "class ended" signal and leave presence immediately. */
   endClass: () => Promise<void>
   /** Tear down and re-subscribe now (e.g. a "reconnect" button). */
@@ -108,6 +113,7 @@ export function useClassChannel({
   onPointer,
   onEnd,
   onTajweedRule,
+  onQaidaCard,
   onPeerJoin,
   onConnectionIssue,
 }: UseClassChannelOptions): ClassChannel {
@@ -123,6 +129,7 @@ export function useClassChannel({
   const onPointerRef = useRef(onPointer)
   const onEndRef = useRef(onEnd)
   const onTajweedRuleRef = useRef(onTajweedRule)
+  const onQaidaCardRef = useRef(onQaidaCard)
   const onPeerJoinRef = useRef(onPeerJoin)
   const onConnectionIssueRef = useRef(onConnectionIssue)
   // Bumped to rebuild the channel: after a failed subscribe (with backoff),
@@ -142,9 +149,10 @@ export function useClassChannel({
     onPointerRef.current = onPointer
     onEndRef.current = onEnd
     onTajweedRuleRef.current = onTajweedRule
+    onQaidaCardRef.current = onQaidaCard
     onPeerJoinRef.current = onPeerJoin
     onConnectionIssueRef.current = onConnectionIssue
-  }, [onNav, onScroll, onPointer, onEnd, onTajweedRule, onPeerJoin, onConnectionIssue])
+  }, [onNav, onScroll, onPointer, onEnd, onTajweedRule, onQaidaCard, onPeerJoin, onConnectionIssue])
 
   // Channel lifecycle — deliberately does NOT depend on `present` so joining
   // (track) doesn't tear down and rebuild the channel.
@@ -260,6 +268,10 @@ export function useClassChannel({
         if (rule) {
           onTajweedRuleRef.current?.(rule)
         }
+      })
+      .on("broadcast", { event: "qaida_card" }, ({ payload }) => {
+        if (!payload || (payload as { by?: string }).by === clientId) return
+        onQaidaCardRef.current?.(normalizeQaidaCard((payload as { card?: unknown }).card))
       })
 
     // Guard the (possibly deferred) subscribe against this effect being torn
@@ -450,6 +462,15 @@ export function useClassChannel({
     [clientId],
   )
 
+  const sendQaidaCard = useCallback(
+    (card: QaidaCardState) => {
+      const ch = channelRef.current
+      if (!ch || !subscribedRef.current) return
+      ch.send({ type: "broadcast", event: "qaida_card", payload: { by: clientId, card } })
+    },
+    [clientId],
+  )
+
   const endClass = useCallback(async () => {
     const ch = channelRef.current
     if (!ch || !subscribedRef.current) return
@@ -471,6 +492,7 @@ export function useClassChannel({
     sendScroll,
     sendPointer,
     sendTajweedRule,
+    sendQaidaCard,
     endClass,
     reconnect,
   }

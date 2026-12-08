@@ -7,6 +7,7 @@ import { QuranBookIcon } from "@/components/kid-ui"
 import { LeaveDoorButton } from "@/components/leave-door-button"
 import { useLiveClass } from "@/components/live-class-provider"
 import { InlineLoader } from "@/components/page-loading"
+import { QaidaLetterCard } from "@/components/qaida-letter-card"
 import { useSidebarVisibility } from "@/components/sidebar-visibility"
 import { StudentBackdrop } from "@/components/student-backdrop"
 import { StudentTajweedAlert } from "@/components/student-tajweed-alert"
@@ -40,6 +41,7 @@ export function StudentLiveClass() {
     subscribePointer,
     activeTajweedRule,
     dismissTajweedRule,
+    qaidaCard,
     leave,
   } = useLiveClass()
   const { setVisible: setAppSidebarVisible } = useSidebarVisibility()
@@ -203,8 +205,12 @@ export function StudentLiveClass() {
         <LeaveDoorButton onClick={leave} />
       </div>
 
-      {/* Body */}
-      {!ready ? (
+      {/* Body — the teacher's live Qaida card replaces the PDF in Cards mode */}
+      {qaidaCard.on ? (
+        <div className="flex flex-1 items-center justify-center overflow-hidden p-4">
+          <QaidaLetterCard state={qaidaCard} />
+        </div>
+      ) : !ready ? (
         <InlineLoader label="Connecting to your teacher…" />
       ) : fileUrl ? (
         <SyncedPdfViewer
