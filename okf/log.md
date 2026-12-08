@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-08] - Qaida card panel as a control desk with keyboard shortcuts
+* **Scope:** `src/components/teacher-qaida-card-panel.tsx` (status light, letter monitor, switches, FX pads, shortcuts), `src/components/live-session.tsx` (passes `live`).
+* **Entries Updated:** `domain/qaida-curriculum.md`, `log.md`.
+
 ### [2026-12-08] - Live Qaida letter cards (all 29 letters) with teacher controls and slide buttons
 * **Scope:** `src/lib/qaida-cards.ts` (new), `src/components/qaida-letter-card.tsx` (new), `src/components/teacher-qaida-card-panel.tsx` (new), `src/lib/use-class-channel.ts` (`qaida_card` event), `src/components/live-class-provider.tsx`, `src/components/live-session.tsx` (PDF | Cards toggle), `src/components/student-live-class.tsx`, `src/app/globals.css` (card effect keyframes).
 * **Entries Updated:** `architecture/realtime-protocol.md`, `domain/qaida-curriculum.md`, `log.md`.

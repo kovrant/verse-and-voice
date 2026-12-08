@@ -801,7 +801,11 @@ export default function LiveSession({
                   {studentJoined ? "The child sees this card" : "Waiting for the child to join"}
                 </span>
               </div>
-              <TeacherQaidaCardPanel state={qaidaCard} onChange={updateQaidaCard} />
+              <TeacherQaidaCardPanel
+                state={qaidaCard}
+                onChange={updateQaidaCard}
+                live={studentJoined}
+              />
             </div>
           ) : currentPara ? (
             currentPara.file_type === "pdf" ? (
