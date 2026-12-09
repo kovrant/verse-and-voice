@@ -20,7 +20,7 @@ export function SitePage({
         {title}
       </h1>
       {intro && <p className="mt-4 text-lg text-[#55634F]">{intro}</p>}
-      {updated && <p className="mt-2 text-sm text-[#7A8473]">Last updated {updated}</p>}
+      {updated && <p className="mt-2 text-sm text-[#5F6B58]">Last updated {updated}</p>}
       <div className="mt-8 space-y-4 leading-relaxed [&_a]:font-semibold [&_a]:text-[#56684A] [&_a]:underline [&_h2]:pt-4 [&_h2]:[font-family:var(--font-heading)] [&_h2]:text-2xl [&_h2]:font-bold [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_ul]:space-y-1.5">
         {children}
       </div>
@@ -58,7 +58,7 @@ export function SiteFigure({
         }
         className="h-auto w-full rounded-2xl border border-[#E8DCC4] shadow-[0_8px_24px_rgba(46,58,47,0.12)]"
       />
-      <figcaption className="mt-2 text-center text-sm text-[#7A8473]">{caption}</figcaption>
+      <figcaption className="mt-2 text-center text-sm text-[#5F6B58]">{caption}</figcaption>
     </figure>
   )
 }
