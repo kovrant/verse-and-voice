@@ -91,6 +91,11 @@ const COURSE: Course = {
   ],
   related: [
     {
+      href: "/quran-practice-at-home",
+      label: "Quran practice at home",
+      text: "a short daily routine, even if you can't read Arabic",
+    },
+    {
       href: "/noorani-qaida",
       label: "Noorani Qaida",
       text: "the beginner course, from the first letter to reading the Quran",

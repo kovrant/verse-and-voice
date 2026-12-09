@@ -13,6 +13,7 @@ const PUBLIC_PATHS = [
   "/terms",
   "/noorani-qaida",
   "/noorani-qaida-lessons",
+  "/quran-practice-at-home",
   "/tajweed-for-kids",
   "/online-quran-classes-usa",
   "/online-quran-classes-canada",

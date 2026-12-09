@@ -240,6 +240,10 @@ export default function NooraniQaidaLessonsPage() {
           child hears one correct version
         </li>
       </ul>
+      <p>
+        More in our guide to{" "}
+        <Link href="/quran-practice-at-home">helping your child practice the Quran at home</Link>.
+      </p>
 
       <h2>Questions parents ask about the lessons</h2>
       {FAQS.map(({ q, a }) => (

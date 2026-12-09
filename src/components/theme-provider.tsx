@@ -14,6 +14,7 @@ export const SITE_PAGES = [
   "/terms",
   "/noorani-qaida",
   "/noorani-qaida-lessons",
+  "/quran-practice-at-home",
   "/tajweed-for-kids",
   "/online-quran-classes-usa",
   "/online-quran-classes-canada",

@@ -114,7 +114,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Set the portal palette (and admin dark mode) before first paint to avoid a flash. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var p=location.pathname;var portal=(p==='/login'||p==='/welcome'||p==='/faq'||p==='/privacy'||p==='/terms'||p==='/noorani-qaida'||p==='/noorani-qaida-lessons'||p==='/tajweed-for-kids'||p==='/online-quran-classes-usa'||p==='/online-quran-classes-canada'||p==='/student'||p.indexOf('/student/')===0)?'student':'admin';var d=document.documentElement;d.setAttribute('data-portal',portal);if(localStorage.getItem('qa-dark')==='true'){d.classList.add('dark')}}catch(e){}})()`,
+            __html: `(function(){try{var p=location.pathname;var portal=(p==='/login'||p==='/welcome'||p==='/faq'||p==='/privacy'||p==='/terms'||p==='/noorani-qaida'||p==='/noorani-qaida-lessons'||p==='/quran-practice-at-home'||p==='/tajweed-for-kids'||p==='/online-quran-classes-usa'||p==='/online-quran-classes-canada'||p==='/student'||p.indexOf('/student/')===0)?'student':'admin';var d=document.documentElement;d.setAttribute('data-portal',portal);if(localStorage.getItem('qa-dark')==='true'){d.classList.add('dark')}}catch(e){}})()`,
           }}
         />
         <ThemeProvider>
