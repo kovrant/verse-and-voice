@@ -1,0 +1,30 @@
+# IndexNow: after each successful Production deploy on Vercel, tell Bing (and the other
+# IndexNow engines: Yandex, Seznam, Naver, Yep) about every public page in the sitemap.
+# The key file public/3a39de0a2c4181ca4a243d7df6f13527.txt proves the ping comes from this site; the key is public
+# by design (not a secret). Google ignores IndexNow; use Search Console for Google.
+# ponytail: sends all sitemap URLs every deploy (about 10). Fine for a small site; if the
+# sitemap grows past a few hundred URLs, send only pages whose lastModified changed.
+name: IndexNow
+
+on:
+  deployment_status:
+
+jobs:
+  ping:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit sitemap URLs to IndexNow
+        env:
+          KEY: 3a39de0a2c4181ca4a243d7df6f13527
+          HOST: versenvoice.com
+        run: |
+          urls=$(curl -fsS "https://$HOST/sitemap.xml" | grep -o '<loc>[^<]*' | sed 's/<loc>//' | jq -R . | jq -s -c .)
+          echo "Submitting: $urls"
+          body=$(jq -n -c --arg host "$HOST" --arg key "$KEY" --argjson urls "$urls" \
+            '{host: $host, key: $key, keyLocation: "https://\($host)/\($key).txt", urlList: $urls}')
+          code=$(curl -sS -o /dev/stderr -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' -d "$body")
+          echo "IndexNow answered HTTP $code"
+          # 200 = accepted, 202 = accepted, key still being checked
+          [ "$code" = 200 ] || [ "$code" = 202 ]

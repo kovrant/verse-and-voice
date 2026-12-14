@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-14] - Website: IndexNow ping after each live deploy
+* **Scope:** `.github/workflows/indexnow.yml` (new), `public/3a39de0a2c4181ca4a243d7df6f13527.txt` (IndexNow key).
+* **Entries Updated:** `architecture/seo-and-public-pages.md`, `log.md`.
+
 ### [2026-12-09] - Website: Quran practice at home guide for parents
 * **Scope:** `src/app/(site)/quran-practice-at-home/page.tsx` (new), links from `/noorani-qaida-lessons`, the USA/Canada pages and the footer; added to the sitemap, middleware, theme, first-paint script and llms.txt.
 * **Entries Updated:** `architecture/seo-and-public-pages.md`, `log.md`.
