@@ -2,7 +2,7 @@
 
 import { ChevronLeft, UserPlus, Users } from "lucide-react"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useCallback, useEffect, useRef, useState } from "react"
 
 import {
@@ -47,6 +47,7 @@ export default function ClassPage() {
 
 function ClassPageContent() {
   const searchParams = useSearchParams()
+  const router = useRouter()
   const preselected = useRef(false)
   const [students, setStudents] = useState<ClassStudent[]>([])
   const [selected, setSelected] = useState<ClassStudent | null>(null)
@@ -171,6 +172,8 @@ function ClassPageContent() {
     if (autoStarted.current || searchParams.get("start") !== "1") return
     if (!positionReady || qaidaMissing || selected?.id !== searchParams.get("student")) return
     autoStarted.current = true
+    // Drop ?start=1 so Back, a refresh or a revisit after the class can't start it again.
+    router.replace(`/teacher/class?student=${searchParams.get("student")}`, { scroll: false })
     handleStartClass()
     // handleStartClass only reads state that these dependencies already cover.
     // eslint-disable-next-line react-hooks/exhaustive-deps
