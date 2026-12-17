@@ -19,6 +19,7 @@ const ALLOWED_EVENT_TYPES = new Set([
   "para_open",
   "pdf_page",
   "live_class",
+  "client_error",
 ])
 
 const MAX_EVENTS_PER_BATCH = 100

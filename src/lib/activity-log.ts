@@ -16,7 +16,8 @@ import { usePathname } from "next/navigation"
 import { useEffect } from "react"
 
 export interface ActivityEvent {
-  event_type: "page_view" | "link_click" | "click" | "para_open" | "pdf_page" | "live_class"
+  event_type:
+    "page_view" | "link_click" | "click" | "para_open" | "pdf_page" | "live_class" | "client_error"
   path?: string | null
   label?: string | null
   href?: string | null
@@ -92,6 +93,51 @@ export function logActivity(
   else scheduleFlush()
 }
 
+// ── Client error capture ─────────────────────────────────────────────────────
+// Errors on a child's device never reach the server logs, so a white screen was
+// invisible to the teacher. Report them as `client_error` activity instead.
+const MAX_ERRORS_PER_LOAD = 10
+const reportedErrors = new Set<string>()
+
+/** Report a browser-side failure to the student's Portal Activity. Sent immediately. */
+export function reportClientError(message: string, meta: Record<string, unknown> = {}): void {
+  if (typeof window === "undefined") return
+  const key = `${message}|${meta.kind ?? ""}`
+  if (reportedErrors.has(key) || reportedErrors.size >= MAX_ERRORS_PER_LOAD) return
+  reportedErrors.add(key)
+  logActivity({
+    event_type: "client_error",
+    label: truncate(message, 200),
+    meta: {
+      ...meta,
+      stack: typeof meta.stack === "string" ? meta.stack.slice(0, 600) : undefined,
+      ua: navigator.userAgent.slice(0, 200),
+      online: navigator.onLine,
+    },
+  })
+  flush()
+}
+
+/** A JS chunk from an older deploy failed to load: one reload fetches the current build. */
+export function isChunkLoadError(error: { name?: string; message?: string } | null): boolean {
+  return (
+    error?.name === "ChunkLoadError" ||
+    /Loading (CSS )?chunk [\w-]+ failed/i.test(error?.message || "")
+  )
+}
+
+/** Reload once per tab session for a stale-chunk error; false if already tried. */
+export function reloadOnceForChunkError(): boolean {
+  try {
+    if (sessionStorage.getItem("vv-chunk-reload")) return false
+    sessionStorage.setItem("vv-chunk-reload", "1")
+  } catch {
+    // Storage blocked: still reload once; worst case the error screen shows.
+  }
+  window.location.reload()
+  return true
+}
+
 /** Walk up from an event target to the nearest actionable element. */
 function describeClickTarget(target: EventTarget | null): {
   event_type: "link_click" | "click"
@@ -150,16 +196,50 @@ function bindGlobalListeners(): () => void {
     if (document.visibilityState === "hidden") flush(true)
   }
   const onPageHide = () => flush(true)
+  const onError = (e: ErrorEvent) => {
+    // Benign browser noise, not a real failure.
+    if (/ResizeObserver loop/i.test(e.message)) return
+    reportClientError(e.message || "Script error", {
+      kind: "error",
+      source: e.filename || undefined,
+      line: e.lineno || undefined,
+      stack: e.error instanceof Error ? e.error.stack : undefined,
+    })
+    if (isChunkLoadError(e.error)) reloadOnceForChunkError()
+  }
+  const onRejection = (e: PromiseRejectionEvent) => {
+    const reason = e.reason as { name?: string; message?: string; stack?: string } | undefined
+    reportClientError(reason?.message || String(e.reason), {
+      kind: "unhandledrejection",
+      name: reason?.name,
+      stack: reason?.stack,
+    })
+    if (isChunkLoadError(reason ?? null)) reloadOnceForChunkError()
+  }
 
   // Capture phase so we still record clicks that call stopPropagation().
   document.addEventListener("click", onClick, { capture: true })
   document.addEventListener("visibilitychange", onHide)
   window.addEventListener("pagehide", onPageHide)
+  window.addEventListener("error", onError)
+  window.addEventListener("unhandledrejection", onRejection)
+  // The page has run for a while after a chunk-error reload: allow one again
+  // for the next deploy (the flag only exists to stop a reload loop).
+  const clearChunkFlag = setTimeout(() => {
+    try {
+      sessionStorage.removeItem("vv-chunk-reload")
+    } catch {
+      // Storage blocked: nothing to clear.
+    }
+  }, 15_000)
 
   return () => {
     document.removeEventListener("click", onClick, { capture: true })
     document.removeEventListener("visibilitychange", onHide)
     window.removeEventListener("pagehide", onPageHide)
+    window.removeEventListener("error", onError)
+    window.removeEventListener("unhandledrejection", onRejection)
+    clearTimeout(clearChunkFlag)
     listenersBound = false
   }
 }

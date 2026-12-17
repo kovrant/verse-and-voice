@@ -2,6 +2,8 @@
 
 import { useEffect } from "react"
 
+import { isChunkLoadError, reloadOnceForChunkError, reportClientError } from "@/lib/activity-log"
+
 export default function Error({
   error,
   reset,
@@ -12,6 +14,14 @@ export default function Error({
   // Surface the error to the console/monitoring so failures aren't swallowed.
   useEffect(() => {
     console.error(error)
+    reportClientError(error?.message || "Page crashed", {
+      kind: "error_boundary",
+      name: error?.name,
+      digest: error?.digest,
+      stack: error?.stack,
+    })
+    // A stale chunk after a deploy: reload once instead of showing this screen.
+    if (isChunkLoadError(error)) reloadOnceForChunkError()
   }, [error])
 
   return (
@@ -30,10 +40,7 @@ export default function Error({
       )}
       <button
         onClick={() => {
-          if (
-            error?.name === "ChunkLoadError" ||
-            /Loading chunk [\d]+ failed/i.test(error?.message || "")
-          ) {
+          if (isChunkLoadError(error)) {
             window.location.reload()
             return
           }

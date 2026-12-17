@@ -3,6 +3,7 @@
 import type { User } from "@supabase/supabase-js"
 import { useEffect, useState } from "react"
 
+import { reportClientError } from "@/lib/activity-log"
 import { supabase } from "@/lib/supabase"
 
 export interface CurrentUser {
@@ -18,6 +19,8 @@ export interface CurrentUser {
 // calls race for the auth-token Web Lock and the loser's promise rejects with
 // "Lock … was released because another request stole it" — deduping avoids that.
 
+const SLOW_AUTH_MS = 8_000
+
 let cached: User | null | undefined = undefined
 let inflight: Promise<User | null> | null = null
 
@@ -28,9 +31,23 @@ async function loadUser(): Promise<User | null> {
     // getSession() reads from local storage (no network round-trip), which keeps
     // the lock held for the shortest possible time. Security is still enforced
     // server-side by middleware + RLS; this is only for display/scoping.
+    // A hung session read (stuck token refresh / auth lock) shows as a blank
+    // portal; report it so the teacher sees it in Portal Activity.
+    const started = Date.now()
+    const slow = setTimeout(
+      () => reportClientError("Sign-in check is slow (over 8s)", { kind: "slow_auth" }),
+      SLOW_AUTH_MS,
+    )
     inflight = supabase.auth
       .getSession()
       .then(({ data }) => {
+        const ms = Date.now() - started
+        if (ms >= SLOW_AUTH_MS) {
+          reportClientError(`Sign-in check took ${Math.round(ms / 1000)}s`, {
+            kind: "slow_auth",
+            ms,
+          })
+        }
         const user = data.session?.user ?? null
         // Don't clobber a fresher seedAuthUser() from a concurrent sign-in.
         if (cached === undefined) cached = user
@@ -38,6 +55,7 @@ async function loadUser(): Promise<User | null> {
       })
       .catch(() => cached ?? null) // swallow stolen-lock / transient errors
       .finally(() => {
+        clearTimeout(slow)
         inflight = null
       })
   }

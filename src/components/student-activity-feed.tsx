@@ -3,6 +3,7 @@
 import { format } from "date-fns"
 import {
   Activity,
+  AlertTriangle,
   BookOpen,
   ExternalLink,
   FileText,
@@ -13,7 +14,8 @@ import {
 
 export interface ActivityLog {
   id: string
-  event_type: "page_view" | "link_click" | "click" | "para_open" | "pdf_page" | "live_class"
+  event_type:
+    "page_view" | "link_click" | "click" | "para_open" | "pdf_page" | "live_class" | "client_error"
   path: string | null
   label: string | null
   href: string | null
@@ -37,6 +39,11 @@ const EVENT_STYLES: Record<
     verb: "Turned to",
   },
   live_class: { icon: WifiOff, tint: "bg-destructive/10 text-destructive", verb: "Live class" },
+  client_error: {
+    icon: AlertTriangle,
+    tint: "bg-destructive/10 text-destructive",
+    verb: "Portal error:",
+  },
   link_click: {
     icon: ExternalLink,
     tint: "bg-[rgba(168,85,247,0.10)] text-[#A855F7]",
