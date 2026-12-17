@@ -3,6 +3,7 @@
 import { usePathname, useSelectedLayoutSegment } from "next/navigation"
 
 import { AchievementCelebrationProvider } from "@/components/achievement-celebration-provider"
+import { FeeReminder } from "@/components/fee-reminder"
 import { LiveClassProvider } from "@/components/live-class-provider"
 import { SectionTabs } from "@/components/section-tabs"
 import { Sidebar } from "@/components/sidebar"
@@ -90,6 +91,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return isStudentArea ? (
     <LiveClassProvider>
       <AchievementCelebrationProvider>{shell}</AchievementCelebrationProvider>
+      <FeeReminder />
     </LiveClassProvider>
   ) : (
     shell

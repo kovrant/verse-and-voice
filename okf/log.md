@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-17] - Student portal: late-fee popup
+* **Scope:** `src/lib/fee-reminder.ts` (+ test), `src/components/fee-reminder.tsx`, mounted in `app-shell.tsx` for /student. Red popup once a day (PKT) when a `fee_payments` row is unpaid: earlier months always, the current month from the 12th. Hidden during a live class. Months without a row (Fees page not opened) are not counted.
+* **Entries Updated:** `log.md`.
+
 ### [2026-12-14] - Website: IndexNow ping after each live deploy
 * **Scope:** `.github/workflows/indexnow.yml` (new), `public/3a39de0a2c4181ca4a243d7df6f13527.txt` (IndexNow key).
 * **Entries Updated:** `architecture/seo-and-public-pages.md`, `log.md`.
