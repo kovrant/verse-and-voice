@@ -43,7 +43,7 @@ describe("middleware auth cookie handling (Bug 8)", () => {
   })
 
   it("carries refreshed cookies when redirecting a logged-in user away from /login", async () => {
-    state.user = { id: "u1" }
+    state.user = { id: "u1", app_metadata: { role: "teacher" } }
     const res = await middleware(new NextRequest(new URL("http://localhost/login")))
     expect(res.status).toBe(307)
     expect(res.headers.get("location")).not.toContain("/login")
@@ -51,14 +51,14 @@ describe("middleware auth cookie handling (Bug 8)", () => {
   })
 
   it("passes through (no redirect) for an authenticated user on a normal page", async () => {
-    state.user = { id: "u1" }
+    state.user = { id: "u1", app_metadata: { role: "teacher" } }
     state.rotate = false
     const res = await middleware(new NextRequest(new URL("http://localhost/teacher/students")))
     expect(res.headers.get("location")).toBeNull()
   })
 
   it("redirects the old root dashboard paths to /teacher, query and cookies intact", async () => {
-    state.user = { id: "u1" }
+    state.user = { id: "u1", app_metadata: { role: "teacher" } }
     const res = await middleware(new NextRequest(new URL("http://localhost/students/123?tab=fees")))
     expect(res.status).toBe(307)
     expect(res.headers.get("location")).toBe("http://localhost/teacher/students/123?tab=fees")
@@ -92,5 +92,26 @@ describe("middleware auth cookie handling (Bug 8)", () => {
     expect(res.headers.get("location")).toContain("/login")
     expect(res.headers.get("location")).toContain("blocked=1")
     expect(res.cookies.get("sb-test-auth-token")?.value).toBe("")
+  })
+
+  it("signs out an account with no role (e.g. a public sign-up) instead of treating it as a teacher", async () => {
+    state.user = { id: "x1", app_metadata: {} }
+    state.rotate = false
+    const req = new NextRequest(new URL("http://localhost/teacher/students"))
+    req.cookies.set("sb-test-auth-token", "stranger")
+    const res = await middleware(req)
+    expect(res.status).toBe(307)
+    expect(res.headers.get("location")).toContain("/login")
+    expect(res.headers.get("location")).not.toContain("/teacher")
+    expect(res.cookies.get("sb-test-auth-token")?.value).toBe("")
+  })
+
+  it("leaves API routes to authorize a role-less account themselves", async () => {
+    state.user = { id: "x1", app_metadata: {} }
+    state.rotate = false
+    const res = await middleware(
+      new NextRequest(new URL("http://localhost/api/activity"), { method: "POST" }),
+    )
+    expect(res.headers.get("location")).toBeNull()
   })
 })

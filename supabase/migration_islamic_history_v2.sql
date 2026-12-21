@@ -62,15 +62,15 @@ CREATE POLICY "Public read history-attachments"
 DROP POLICY IF EXISTS "Teacher upload on history-attachments" ON storage.objects;
 CREATE POLICY "Teacher upload on history-attachments"
   ON storage.objects FOR INSERT TO authenticated
-  WITH CHECK (bucket_id = 'history-attachments' AND (public.is_teacher() OR true));
+  WITH CHECK (bucket_id = 'history-attachments' AND public.is_teacher());
 
 DROP POLICY IF EXISTS "Teacher update on history-attachments" ON storage.objects;
 CREATE POLICY "Teacher update on history-attachments"
   ON storage.objects FOR UPDATE TO authenticated
-  USING (bucket_id = 'history-attachments' AND (public.is_teacher() OR true));
+  USING (bucket_id = 'history-attachments' AND public.is_teacher());
 
 DROP POLICY IF EXISTS "Teacher delete on history-attachments" ON storage.objects;
 CREATE POLICY "Teacher delete on history-attachments"
   ON storage.objects FOR DELETE TO authenticated
-  USING (bucket_id = 'history-attachments' AND (public.is_teacher() OR true));
+  USING (bucket_id = 'history-attachments' AND public.is_teacher());
 

@@ -13,6 +13,22 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-21] - Security: students can't be deleted by accident
+* **Scope:** `supabase/migration_guard_student_delete.sql` adds a trigger that blocks DELETE/TRUNCATE on `students` (dashboard and service role included) unless `app.allow_student_delete` is set for that transaction. The status field stays the archive; the app has no delete-student action.
+* **Updated:** `okf/database/schema-overview.md`, `okf/database/migration-pipeline.md`.
+
+### [2026-12-21] - Security: history-attachments bucket teacher-only
+* **Scope:** `supabase/migration_lock_history_attachments.sql` removes `OR true` from the bucket's INSERT/UPDATE/DELETE policies and limits uploads to images, PDF and Word. `setup_storage.sql` and `migration_islamic_history_v2.sql` fixed so a re-run can't reopen it. `/api/history/upload` no longer auto-creates the bucket.
+* **Updated:** `okf/architecture/rls-security-model.md`, `okf/database/migration-pipeline.md`.
+
+### [2026-12-21] - Security: no public sign-ups, role-less accounts signed out
+* **Scope:** Supabase Auth email sign-ups turned off (dashboard). `src/middleware.ts` no longer defaults a missing role to `teacher`; an account without `teacher`/`student` role is cleared and sent to `/login?blocked=1` like a disabled one (+ tests in `src/middleware.test.ts`). API routes still authorize themselves.
+* **Entries Updated:** `architecture/auth-and-roles.md`, `log.md`.
+
+### [2026-12-21] - Security: closed the last eight world-open tables
+* **Scope:** `supabase/migration_close_open_tables.sql` (applied live by hand). Anyone with the publishable key could read, change or delete `students`, `fee_payments`, `quran_rounds`, `student_memorization`, `memorization_catalog`, `media_library`, `session_mistakes`, `student_story_progress`. Verified after: all eight return `[]` without a login; no `public`-role policies left in `public`; row counts unchanged.
+* **Entries Updated:** `architecture/rls-security-model.md`, `database/migration-pipeline.md`, `log.md`.
+
 ### [2026-12-17] - Student portal: late-fee popup
 * **Scope:** `src/lib/fee-reminder.ts` (+ test), `src/components/fee-reminder.tsx`, mounted in `app-shell.tsx` for /student. Red popup once a day (PKT) when a `fee_payments` row is unpaid: earlier months always, the current month from the 12th. Hidden during a live class. Months without a row (Fees page not opened) are not counted.
 * **Entries Updated:** `log.md`.

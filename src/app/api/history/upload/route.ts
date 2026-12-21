@@ -31,19 +31,9 @@ export async function POST(req: Request) {
 
     const admin = createSupabaseAdminClient()
 
-    // 1. Ensure primary bucket exists and is public
-    try {
-      const { data: buckets } = await admin.storage.listBuckets()
-      const exists = buckets?.some((b) => b.id === "history-attachments")
-      if (!exists) {
-        await admin.storage.createBucket("history-attachments", {
-          public: true,
-          fileSizeLimit: 20971520, // 20 MB
-        })
-      }
-    } catch (bucketCheckErr) {
-      console.warn("Storage bucket auto-check warning:", bucketCheckErr)
-    }
+    // The bucket, its allowed file types and its teacher-only write policies come
+    // from migration_lock_history_attachments.sql. Don't auto-create it here: a
+    // bucket made in code would have no type limit.
 
     const buffer = Buffer.from(await file.arrayBuffer())
     const contentType = file.type || (ext === "webp" ? "image/webp" : "application/octet-stream")

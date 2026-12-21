@@ -70,6 +70,7 @@ Teachers can disable student access from the dashboard:
 * **Storage:** Flagged directly in `app_metadata.login_disabled = true`.
 * **Immediate Revocation:** The server revokes active sessions via `/api/students/[id]/access`.
 * **Edge Interception:** `src/middleware.ts` detects `login_disabled === true`, clears all auth cookies locally without a network call, and bounces the client to `/login?blocked=1`.
+* **Role-less accounts:** `src/middleware.ts` treats an account with no `app_metadata.role` (or any role other than `teacher`/`student`) the same way — cookies cleared, sent to `/login?blocked=1`. It used to default a missing role to `teacher` for page routing. Public sign-ups are turned off in Supabase Auth (2026-12-21); every login is created by the teacher.
 
 ---
 

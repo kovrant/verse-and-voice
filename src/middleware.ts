@@ -70,9 +70,12 @@ export async function middleware(request: NextRequest) {
   const isApi = pathname.startsWith("/api/")
 
   // Role lives in the JWT (app_metadata) so we branch without a DB round-trip.
-  // A logged-in user with no role is the original teacher account.
-  const role = (user?.app_metadata as { role?: string } | null)?.role ?? "teacher"
+  // Only "teacher" and "student" are real roles. An account with neither (e.g. a
+  // public sign-up) is NOT a teacher — it is signed out below, same as RLS and
+  // requireTeacher() treat it.
+  const role = (user?.app_metadata as { role?: string } | null)?.role
   const isStudent = role === "student"
+  const hasKnownRole = role === "teacher" || isStudent
   const isStudentArea = pathname === "/student" || pathname.startsWith("/student/")
 
   // Carry any cookies Supabase refreshed (token rotation) onto the redirect,
@@ -93,7 +96,12 @@ export async function middleware(request: NextRequest) {
   // Teacher turned sign-in off — flag is on the JWT (app_metadata.login_disabled).
   // Clear cookies locally and send to /login; disabling also revokes sessions
   // server-side via /api/students/:id/access so the JWT can't linger.
-  if (user && !isApi && isLoginDisabled(user.app_metadata as { login_disabled?: boolean })) {
+  // Same treatment for an account with no known role: drop it at the door.
+  if (
+    user &&
+    !isApi &&
+    (isLoginDisabled(user.app_metadata as { login_disabled?: boolean }) || !hasKnownRole)
+  ) {
     const url = request.nextUrl.clone()
     url.pathname = "/login"
     url.search = ""

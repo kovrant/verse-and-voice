@@ -1,5 +1,6 @@
 -- Setup: Create storage buckets
 -- Run this in Supabase SQL Editor ONCE
+-- Writes are teacher-only (2026-12-21 audit); reads stay public.
 
 -- Single unified media bucket (public for viewing)
 INSERT INTO storage.buckets (id, name, public)
@@ -17,15 +18,15 @@ USING (bucket_id = 'media');
 
 CREATE POLICY "Allow upload media"
 ON storage.objects FOR INSERT
-WITH CHECK (bucket_id = 'media');
+WITH CHECK (bucket_id = 'media' AND public.is_teacher());
 
 CREATE POLICY "Allow update media"
 ON storage.objects FOR UPDATE
-USING (bucket_id = 'media');
+USING (bucket_id = 'media' AND public.is_teacher());
 
 CREATE POLICY "Allow delete media"
 ON storage.objects FOR DELETE
-USING (bucket_id = 'media');
+USING (bucket_id = 'media' AND public.is_teacher());
 
 -- Keep old bucket for backward compatibility
 INSERT INTO storage.buckets (id, name, public)
@@ -47,15 +48,15 @@ USING (bucket_id = 'history-attachments');
 DROP POLICY IF EXISTS "Allow upload history-attachments" ON storage.objects;
 CREATE POLICY "Allow upload history-attachments"
 ON storage.objects FOR INSERT
-WITH CHECK (bucket_id = 'history-attachments');
+WITH CHECK (bucket_id = 'history-attachments' AND public.is_teacher());
 
 DROP POLICY IF EXISTS "Allow update history-attachments" ON storage.objects;
 CREATE POLICY "Allow update history-attachments"
 ON storage.objects FOR UPDATE
-USING (bucket_id = 'history-attachments');
+USING (bucket_id = 'history-attachments' AND public.is_teacher());
 
 DROP POLICY IF EXISTS "Allow delete history-attachments" ON storage.objects;
 CREATE POLICY "Allow delete history-attachments"
 ON storage.objects FOR DELETE
-USING (bucket_id = 'history-attachments');
+USING (bucket_id = 'history-attachments' AND public.is_teacher());
 
