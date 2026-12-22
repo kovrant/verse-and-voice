@@ -13,6 +13,14 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-22] - Schema: activity logs kept for 15 days
+* **Scope:** `supabase/migration_activity_logs_retention.sql` deletes older `activity_logs` rows now and daily (owner's choice of 15 days). No app change.
+* **Updated:** `okf/database/schema-overview.md`, `okf/database/migration-pipeline.md`.
+
+### [2026-12-22] - Schema: index cleanup
+* **Scope:** `supabase/migration_index_cleanup.sql` adds the missing index for a student's latest classes and drops 17 duplicates. No app change.
+* **Updated:** `okf/database/schema-overview.md`, `okf/database/migration-pipeline.md`.
+
 ### [2026-12-22] - Schema: reliable created and last-changed times
 * **Scope:** `supabase/migration_updated_at.sql`: `updated_at` on students, rounds, fees and memorization, one shared trigger for all eleven tables, `created_at` NOT NULL. No app change.
 * **Updated:** `okf/database/schema-overview.md`, `okf/database/migration-pipeline.md`.
