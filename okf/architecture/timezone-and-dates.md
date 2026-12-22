@@ -31,6 +31,11 @@ Timezone handling in Quran Academy has strict rules. Violating these rules cause
   "10:30 PM PKT"
   ```
 
+### Clock changes abroad (since 2026-12-22)
+PKT never changes, but UK, USA, Canada and Australia clocks do, so a class at a fixed local hour moves by an hour in PKT twice a year. `students.class_time_local` keeps the student's own hour (set by a trigger from `class_time`; NULL for countries without clock changes) and the daily `refresh-class-times` pg_cron job rewrites `class_time` from it (`migration_class_time_dst.sql`). Keep reading and writing `class_time` only; never write `class_time_local`. One zone per country, mapped in `pkt_to_student_shift()`: add a country there if it changes its clocks.
+
+`class_days` are the student's **own** weekdays. The next-class countdown takes the student's `country` for this (`COUNTRY_TIME_ZONE` in `src/lib/class-time.ts`).
+
 ### ⚠️ Never Sort Class Times Lexically
 `"10:00 AM"` sorts before `"2:00 PM"` alphabetically, but `"8:00 AM"` will sort after `"10:00 AM"`.
 * Always sort schedules using `classTimeToMinutes(classTime)` (`src/lib/class-time.ts`), which converts the string to minutes since midnight in the PKT wall clock.

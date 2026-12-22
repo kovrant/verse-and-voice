@@ -49,5 +49,5 @@ This catalog serves as the canonical record of active defects and architectural 
 
 ### 4. Today page and attendance calendar read `class_days` as Pakistan weekdays
 * **Fact:** `students.class_days` hold the student's own weekdays. For Zoyal (USA, 5:00 AM PKT) they are Mon/Wed/Thu while her classes happen on PKT Tue/Thu/Fri.
-* **Fixed in:** the monthly report (2026-12-04, `studentDayShift` in `src/lib/attendance.ts`).
+* **Fixed in:** the monthly report (2026-12-04, `studentDayShift` in `src/lib/attendance.ts`) and the student's next-class countdown (2026-12-22, `src/lib/class-time.ts`).
 * **Still PKT-based:** `class-today-attendance.tsx` (`isScheduledDay(today PKT, class_days)`, so she is missing from Today on her class days), `student-attendance-calendar.tsx`, `class-prep-panel.tsx` and the streak. Apply the same shift there.

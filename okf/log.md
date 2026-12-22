@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-22] - Schedule: class times follow clock changes, countdown day fixed
+* **Scope:** `supabase/migration_class_time_dst.sql` (local hour + daily refresh). UK and US classes had moved an hour later in PKT in November 2026 while `class_time` stayed at the summer hour. `nextClassInstant` now reads `class_days` as the student's own weekdays, so a US student's countdown is no longer a day early.
+* **Updated:** `okf/architecture/timezone-and-dates.md`, `okf/operations/known-issues.md`, `okf/database/migration-pipeline.md`.
+
 ### [2026-12-22] - Fees: record the amount paid, more currencies
 * **Scope:** `supabase/migration_fee_amounts.sql` adds `amount`/`currency` to `fee_payments`, stamped by a trigger on payment, so a fee change no longer rewrites past months. `feeAmountOf()` in `src/lib/exchange-rates.ts` is the one place that reads it. Adds CAD, AUD, EUR, AED, QAR, KWD, OMR.
 * **Updated:** `okf/domain/student-management.md`, `okf/database/schema-overview.md`, `okf/database/migration-pipeline.md`.

@@ -70,8 +70,8 @@ export default function StudentClassesPage() {
 
   const classDays = student?.class_days ?? null
   const classTime = student?.class_time ?? null
-  const ms = msUntilNextClass(classTime, now, classDays)
-  const localTime = formatClassTimeLocal(classTime, now, classDays)
+  const ms = msUntilNextClass(classTime, now, classDays, student?.country)
+  const localTime = formatClassTimeLocal(classTime, now, classDays, student?.country)
   const streak = computeStreak(classDays, sessionStarts, now, attendanceMarks)
   const streakTease =
     streak.configured && streak.current > 0 && streak.todayScheduled && !streak.todayDone

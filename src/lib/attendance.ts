@@ -1,6 +1,6 @@
 /** Attendance helpers: month navigation and class_attendance days. */
 
-import { classTimeToMinutes } from "@/lib/class-time"
+import { classTimeToMinutes, COUNTRY_TIME_ZONE } from "@/lib/class-time"
 
 function pad2(n: number): string {
   return String(n).padStart(2, "0")
@@ -123,17 +123,6 @@ export function summarizeAttendance(days: AttendanceEntry[]): AttendanceSummary 
 }
 
 // ── Student-local class days ──────────────────────────────────────────────────
-
-/**
- * Countries whose students' class days can fall on a different calendar day
- * from Pakistan, with the time zone used to work it out.
- * ponytail: the USA only (one student, Zoyal), via New York time. Add a country
- * here when a student there has early-morning PKT classes; upgrade path is a
- * per-student time zone column.
- */
-export const COUNTRY_TIME_ZONE: Record<string, string> = {
-  "United States": "America/New_York",
-}
 
 /** "YYYY-MM-DD" moved by whole days. */
 export function shiftDate(date: string, days: number): string {

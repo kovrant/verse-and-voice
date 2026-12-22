@@ -72,6 +72,15 @@ describe("msUntilNextClass", () => {
     )
   })
 
+  it("reads class days as the student's own weekdays", () => {
+    // Monday 21 Dec 2026, 10:00 UTC. A US Monday class at 6 AM PKT is 01:00 UTC Tuesday.
+    const now = new Date(Date.UTC(2026, 11, 21, 10))
+    const hour = 60 * 60 * 1000
+    expect(msUntilNextClass("6:00 AM PKT", now, [1], "United States")).toBe(15 * hour)
+    // UK Monday at 10 PM PKT is the same Monday, 17:00 UTC.
+    expect(msUntilNextClass("10:00 PM PKT", now, [1], "United Kingdom")).toBe(7 * hour)
+  })
+
   it("returns null for missing or unparseable class time", () => {
     expect(msUntilNextClass(null)).toBeNull()
     expect(msUntilNextClass("")).toBeNull()

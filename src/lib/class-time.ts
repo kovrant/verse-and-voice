@@ -1,5 +1,6 @@
 // class_time is stored as "h:mm AM/PM PKT" (Asia/Karachi, fixed UTC+5, no DST).
 const PKT_OFFSET_MIN = 5 * 60
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
 /** Parse stored class_time ("8:00 AM PKT") into 12h parts. Empty/invalid → blanks. */
 export function parseTime(val: string): { hour: string; minute: string; period: string } {
@@ -61,13 +62,12 @@ export function compareByClassTime(
   return aAdj - bAdj
 }
 
-function pktParts(now: Date): { y: number; m: number; d: number; dow: number } {
+function pktParts(now: Date): { y: number; m: number; d: number } {
   const pkt = new Date(now.getTime() + PKT_OFFSET_MIN * 60_000)
   return {
     y: pkt.getUTCFullYear(),
     m: pkt.getUTCMonth(),
     d: pkt.getUTCDate(),
-    dow: pkt.getUTCDay(), // 0=Sun … 6=Sat in PKT calendar
   }
 }
 
@@ -76,13 +76,26 @@ function pktWallToUtcMs(y: number, m: number, d: number, h: number, min: number)
 }
 
 /**
+ * Countries whose students' class days can fall on a different calendar day
+ * from Pakistan, with the time zone used to work it out.
+ * ponytail: the USA only (one student, Zoyal), via New York time. Add a country
+ * here when a student there has early-morning PKT classes; upgrade path is a
+ * per-student time zone column.
+ */
+export const COUNTRY_TIME_ZONE: Record<string, string> = {
+  "United States": "America/New_York",
+}
+
+/**
  * Next class instant. If `classDays` is set, only those weekdays count;
- * otherwise falls back to daily recurrence (legacy).
+ * otherwise falls back to daily recurrence (legacy). `classDays` are the
+ * student's own weekdays, so a US student's 6 AM PKT Tuesday class is a Monday.
  */
 function nextClassInstant(
   classTime: string | null,
   now: Date = new Date(),
   classDays?: number[] | null,
+  country?: string | null,
 ): Date | null {
   const { hour, minute, period } = parseTime(classTime || "")
   if (!hour || !minute || !period) return null
@@ -91,17 +104,17 @@ function nextClassInstant(
   if (period.toUpperCase() === "PM") h += 12
   const min = parseInt(minute, 10)
 
-  const { y, m, d, dow } = pktParts(now)
+  const { y, m, d } = pktParts(now)
+  const zone = (country && COUNTRY_TIME_ZONE[country]) || "Asia/Karachi"
+  const weekday = new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "short" })
   const scheduled =
     classDays && classDays.length > 0 ? new Set(classDays.filter((x) => x >= 0 && x <= 6)) : null
 
   // Look ahead up to 8 days so we always find the next matching weekday.
   for (let offset = 0; offset < 8; offset++) {
     const day = new Date(Date.UTC(y, m, d + offset))
-    const dayDow = (dow + offset) % 7
-    if (scheduled && !scheduled.has(dayDow)) continue
-
     const target = pktWallToUtcMs(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), h, min)
+    if (scheduled && !scheduled.has(WEEKDAYS.indexOf(weekday.format(target)))) continue
     if (target > now.getTime()) return new Date(target)
   }
   return null
@@ -111,8 +124,9 @@ export function msUntilNextClass(
   classTime: string | null,
   now: Date = new Date(),
   classDays?: number[] | null,
+  country?: string | null,
 ): number | null {
-  const next = nextClassInstant(classTime, now, classDays)
+  const next = nextClassInstant(classTime, now, classDays, country)
   return next ? next.getTime() - now.getTime() : null
 }
 
@@ -121,8 +135,9 @@ export function formatClassTimeLocal(
   classTime: string | null,
   now: Date = new Date(),
   classDays?: number[] | null,
+  country?: string | null,
 ): string | null {
-  const next = nextClassInstant(classTime, now, classDays)
+  const next = nextClassInstant(classTime, now, classDays, country)
   if (!next) return null
   return new Intl.DateTimeFormat(undefined, {
     hour: "numeric",
