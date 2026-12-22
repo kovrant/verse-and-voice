@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-22] - Schema: reliable created and last-changed times
+* **Scope:** `supabase/migration_updated_at.sql`: `updated_at` on students, rounds, fees and memorization, one shared trigger for all eleven tables, `created_at` NOT NULL. No app change.
+* **Updated:** `okf/database/schema-overview.md`, `okf/database/migration-pipeline.md`.
+
 ### [2026-12-22] - Schema: duplicate progress columns retired, 59/30 fixed
 * **Scope:** the app no longer writes or reads `students.is_qaida`/`desc_completed`/`asc_completed` or `class_sessions.last_page`; `supabase/migration_drop_duplicate_columns.sql` drops them after the deploy. The student's "All my rounds" list now shows a finished round as 30/30 whatever counts the row holds.
 * **Updated:** `okf/domain/quran-progress-tracking.md`, `okf/domain/live-class-session.md`, `okf/database/migration-pipeline.md`.

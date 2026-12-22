@@ -51,6 +51,9 @@ erDiagram
 * **`achievements` & `student_achievements`:** Gamification badges and milestone awards.
 * **`activity_logs`:** High-resolution student portal audit stream.
 
+### Timestamps
+`updated_at` is set by the shared `set_updated_at()` trigger (`migration_updated_at.sql`), so code need not send it. It moves only when something in the row really changed; on `students`, `last_device` / `last_device_at` don't count. On `students`, `quran_rounds`, `fee_payments` and `student_memorization`, NULL means "not changed since 2026-12-22". It says when, not what or who. **A new table with `updated_at` needs its own `zz_set_updated_at` trigger.**
+
 ---
 
 ## ⚠️ The PostgREST 1000-Row Truncation Invariant
