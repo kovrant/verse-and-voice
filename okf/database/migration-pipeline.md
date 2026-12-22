@@ -85,6 +85,7 @@ Execute the SQL files strictly in this order:
 56. `migration_updated_at.sql` — Adds `updated_at` to `students`, `quran_rounds`, `fee_payments`, `student_memorization`; one shared trigger (`set_updated_at()`, `zz_set_updated_at`) keeps it right on all eleven tables that have the column; `created_at` becomes NOT NULL everywhere. Replaces `set_islamic_history_updated_at()`. Changes no existing value; independent of step 55. Idempotent.
 57. `migration_index_cleanup.sql` — Adds `class_sessions (student_id, started_at DESC)`, missing live, and drops 17 indexes covered by a wider index on the same table (mostly `(student_id)` next to a `UNIQUE (student_id, …)`). Stops if a replacement is missing. Don't re-run older migrations after it: they recreate the dropped ones. Idempotent.
 58. `migration_activity_logs_retention.sql` — **Deletes data:** `activity_logs` rows older than 15 days, once and then daily through the pg_cron job `purge-old-activity-logs` (03:20 UTC). Idempotent.
+59. `migration_leftovers.sql` — Takes EXECUTE on the four trigger-only `SECURITY DEFINER` functions away from `anon` / `authenticated`; drops the empty, unused `student_para_days` (stops if it has rows). Idempotent.
 
 > [!NOTE]
 > * `migration_qaida_live_class.sql` is listed but has never been in git; skip it. The Qaida live class was built in app code with no migration (see `domain/qaida-curriculum.md`): it only needs `para_number = 0`, which `migration_security_hardening.sql` now allows (`0..30`), and step 42 fixes databases that ran the older `1..30` version.
