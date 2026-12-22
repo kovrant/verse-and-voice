@@ -89,3 +89,7 @@ Cloudflare R2, Backblaze B2, Bunny.net, Vercel Blob and Google Drive were all co
 **The others were unnecessary.** Storage sits at 26% of the free tier, and the caching fix drops egress to ~3% of the allowance at 15 students. **Video — the one asset class that would have broken the free tier — goes to YouTube** (`youtube-nocookie.com` embeds, Unlisted where students appear, mind the "Made for Kids" flag), so it costs no storage and no egress at all.
 
 **Revisit if either trigger fires:** stored bytes pass ~800 MB, or video ever needs to be self-hosted. Cloudflare R2 is then the pick — 10 GB free and egress free at any scale — and the migration is small because the database stores plain URLs.
+
+## 🔗 Full URLs stay in the database (re-checked 2026-12-22)
+
+The schema audit suggested storing only paths. Not done: about 40 places read these columns as ready-to-use links, and all 154 links matched a real file in one format. If the address ever changes (new project, region or provider), copy the files with the same bucket names and paths, then run `supabase/move_storage_links.sql`. **When you add a column that stores a file link, add it to that script.**

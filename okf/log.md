@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-22] - Storage: file links stay as full URLs, move script added
+* **Scope:** `supabase/move_storage_links.sql` rewrites every stored file link if the storage address changes. No schema or data change.
+* **Updated:** `okf/operations/storage-and-caching.md`, `okf/database/migration-pipeline.md`.
+
 ### [2026-12-22] - Schedule: class times follow clock changes, countdown day fixed
 * **Scope:** `supabase/migration_class_time_dst.sql` (local hour + daily refresh). UK and US classes had moved an hour later in PKT in November 2026 while `class_time` stayed at the summer hour. `nextClassInstant` now reads `class_days` as the student's own weekdays, so a US student's countdown is no longer a day early.
 * **Updated:** `okf/architecture/timezone-and-dates.md`, `okf/operations/known-issues.md`, `okf/database/migration-pipeline.md`.

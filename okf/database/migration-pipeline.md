@@ -95,3 +95,4 @@ Execute the SQL files strictly in this order:
 ## 🛠️ Data-Only Scripts (Do Not Run As Schema)
 * `backfill_old_fees_paid.sql`: One-time fee data repair.
 * `backfill_notification_copy.sql`: One-time copy migration.
+* `move_storage_links.sql`: Rewrites every stored file link. Only if the storage address changes; see `operations/storage-and-caching.md`.
