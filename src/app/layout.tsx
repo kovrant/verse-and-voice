@@ -89,9 +89,13 @@ export const metadata: Metadata = {
   // Paste the codes from Search Console / Bing Webmaster Tools into Vercel env vars.
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
-      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
-      : undefined,
+    other: {
+      // Pinterest site claim (public code). Keep it, or the claim can lapse.
+      "p:domain_verify": "3cd5c5ec33c3a5cb95b84ac10dc73625",
+      ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION && {
+        "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION,
+      }),
+    },
   },
   manifest: "/manifest.json",
   appleWebApp: {

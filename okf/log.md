@@ -13,6 +13,9 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-22] - Website: Pinterest site claim
+* **Scope:** `p:domain_verify` meta tag in the root layout's `verification` metadata.
+
 ### [2026-12-22] - Fix: class days abroad on every screen
 * **Scope:** `pktClassDays()` / `studentDateKey()` in `src/lib/attendance.ts`; Today, attendance calendar, Overview, class prep, My class days and the streak no longer read a US student's `class_days` as Pakistan weekdays.
 * **Updated:** `okf/domain/class-attendance.md`, `okf/operations/known-issues.md`.
