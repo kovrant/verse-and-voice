@@ -73,7 +73,6 @@ export interface ReadingSession {
   starting_page?: number | null
   ending_para: number | null
   ending_page?: number | null
-  last_page?: number | null
   paras_covered: number[] | null
 }
 
@@ -97,7 +96,7 @@ export interface ReadingProgress {
 
 function endOf(s: ReadingSession): Position | null {
   if (s.ending_para == null) return null
-  return { para: s.ending_para, page: s.ending_page ?? s.last_page ?? null }
+  return { para: s.ending_para, page: s.ending_page ?? null }
 }
 
 function paraSize(para: number, totalPages: Record<number, number>): number {

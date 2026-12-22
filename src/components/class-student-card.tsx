@@ -39,7 +39,6 @@ export interface ClassSession {
   starting_para: number | null
   ending_para: number | null
   ending_page?: number | null
-  last_page?: number | null
   ending_line?: number | null
   ending_pointer_x?: number | null
   ending_pointer_y?: number | null
@@ -60,7 +59,7 @@ export function classPosition(rounds: QuranRound[], sessions: ClassSession[]) {
     return {
       activeRound,
       para: QAIDA_PARA,
-      page: qaidaSession?.ending_page ?? qaidaSession?.last_page ?? null,
+      page: qaidaSession?.ending_page ?? null,
       line: qaidaSession?.ending_line ?? null,
     }
   }
@@ -72,7 +71,7 @@ export function classPosition(rounds: QuranRound[], sessions: ClassSession[]) {
   return {
     activeRound,
     para,
-    page: latestSession?.ending_page ?? latestSession?.last_page ?? null,
+    page: latestSession?.ending_page ?? null,
     line: latestSession?.ending_line ?? null,
   }
 }

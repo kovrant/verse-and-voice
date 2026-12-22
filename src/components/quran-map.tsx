@@ -50,7 +50,7 @@ export function useStudentPositions() {
         supabase
           .from("class_sessions")
           .select(
-            "id, student_id, started_at, ended_at, duration_seconds, starting_para, ending_para, ending_page, last_page, ending_line, paras_covered, memorization_revised, notes",
+            "id, student_id, started_at, ended_at, duration_seconds, starting_para, ending_para, ending_page, ending_line, paras_covered, memorization_revised, notes",
           )
           .in("student_id", ids)
           .order("started_at", { ascending: false })

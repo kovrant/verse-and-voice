@@ -159,8 +159,10 @@ export default function StudentProgressPage() {
           <div className="space-y-3">
             {sorted.map((r) => {
               const isActive = !r.completed_at
-              const completedFromAsc = r.asc_completed > 0 ? r.asc_completed - 1 : 0
-              const roundTotal = r.type === "quran" ? r.desc_completed + completedFromAsc : 0
+              // Finished = 30, whatever counts an old row holds (30 + 30 read as 59/30).
+              const roundTotal = r.completed_at
+                ? 30
+                : computeProgress(r.desc_completed, r.asc_completed).total
               const roundPct = Math.min(100, Math.round((roundTotal / 30) * 100))
               const chronologicalNum = getChronologicalRoundNumber(rounds, r)
               // Active = sky (same colour as this page), finished = sage.

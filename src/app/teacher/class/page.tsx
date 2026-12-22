@@ -201,7 +201,6 @@ function ClassPageContent() {
       starting_page: data.startingPage,
       ending_para: data.endingPara,
       ending_page: data.endingPage,
-      last_page: data.endingPage,
       ending_line: data.endingLine ?? null,
       ending_pointer_x: data.endingPointerX ?? null,
       ending_pointer_y: data.endingPointerY ?? null,

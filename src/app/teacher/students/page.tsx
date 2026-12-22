@@ -181,8 +181,7 @@ export default function StudentsPage() {
     return matchesStatus && matchesSearch
   })
 
-  // Live Quran progress (from rounds), used for sorting the Quran column —
-  // students.asc_completed is stale legacy data written only at creation.
+  // Live Quran progress (from rounds), used for sorting the Quran column.
   function quranScore(studentId: string): number {
     const rs = roundsMap[studentId] || []
     const completedQuran = rs.filter((r) => r.type === "quran" && r.completed_at).length
