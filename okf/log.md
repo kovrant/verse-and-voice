@@ -49,6 +49,10 @@ tags:
 * **Scope:** `supabase/migration_fee_amounts.sql` adds `amount`/`currency` to `fee_payments`, stamped by a trigger on payment, so a fee change no longer rewrites past months. `feeAmountOf()` in `src/lib/exchange-rates.ts` is the one place that reads it. Adds CAD, AUD, EUR, AED, QAR, KWD, OMR.
 * **Updated:** `okf/domain/student-management.md`, `okf/database/schema-overview.md`, `okf/database/migration-pipeline.md`.
 
+### [2026-12-21] - Operations: database backups and migration record
+* **Scope:** `scripts/db-backup.sh` (database and uploaded files to `~/VersenVoice-backups/`, plus schema-only `supabase/baseline.sql`), because the Free plan has no restorable backups. The three 2026-12-21 migrations now insert themselves into `supabase_migrations.schema_migrations`; new migrations do the same.
+* **Updated:** `okf/database/migration-pipeline.md`, `okf/database/schema-drift-and-parity.md`.
+
 ### [2026-12-21] - Security: students can't be deleted by accident
 * **Scope:** `supabase/migration_guard_student_delete.sql` adds a trigger that blocks DELETE/TRUNCATE on `students` (dashboard and service role included) unless `app.allow_student_delete` is set for that transaction. The status field stays the archive; the app has no delete-student action.
 * **Updated:** `okf/database/schema-overview.md`, `okf/database/migration-pipeline.md`.

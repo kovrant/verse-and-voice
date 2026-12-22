@@ -68,3 +68,5 @@ To establish true parity:
 1. Run `supabase db pull` or export a full PostgreSQL pg_dump of the live database.
 2. Commit a consolidated baseline migration script (`baseline.sql`) into `supabase/`.
 3. Whenever a schema change is required in the future, commit the migration `.sql` file **and** apply it to the live Supabase SQL editor.
+
+*Status 2026-12-21:* steps 1–2 are `scripts/db-backup.sh` (writes `supabase/baseline.sql`); new migrations now record themselves in `supabase_migrations.schema_migrations`. See `migration-pipeline.md` → Recording What Ran.

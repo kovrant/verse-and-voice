@@ -49,3 +49,8 @@ DROP POLICY IF EXISTS "Allow delete history-attachments" ON storage.objects;
 DROP POLICY IF EXISTS "Allow upload media" ON storage.objects;
 DROP POLICY IF EXISTS "Allow update media" ON storage.objects;
 DROP POLICY IF EXISTS "Allow delete media" ON storage.objects;
+
+-- Record that this script ran (see okf/database/migration-pipeline.md).
+INSERT INTO supabase_migrations.schema_migrations (version, name)
+SELECT '20261221000002', 'lock_history_attachments'
+WHERE NOT EXISTS (SELECT 1 FROM supabase_migrations.schema_migrations WHERE version = '20261221000002');

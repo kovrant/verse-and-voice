@@ -97,6 +97,13 @@ Execute the SQL files strictly in this order:
 
 ---
 
+## 🧾 Recording What Ran, and Backups (2026-12-21)
+* **Every new migration ends by recording itself** in `supabase_migrations.schema_migrations` (version `YYYYMMDDhhmmss`, name = file name without `migration_`), guarded by `WHERE NOT EXISTS` so re-runs are safe. Copy the block from `migration_guard_student_delete.sql`. The live list (Supabase → Database → Migrations, or `select * from supabase_migrations.schema_migrations`) is then the truth for "has this run?". Steps 1–49 predate this and are not recorded; `supabase/baseline.sql` stands in for them.
+* **`supabase/baseline.sql`** is a schema-only `pg_dump` of the live `public` schema, written by `scripts/db-backup.sh`. Commit it whenever it changes: `git diff supabase/baseline.sql` after a migration shows exactly what reached live. It is a snapshot, not a script to run on top of an existing DB.
+* **Backups:** the project is on the Supabase **Free plan, which has no restorable backups**. `bash scripts/db-backup.sh` asks for the database password and saves the database (`public`, `auth`, `storage`, `supabase_migrations`) to `~/VersenVoice-backups/<date>/` and the uploaded files to `~/VersenVoice-backups/files/`, outside the repo because they hold children's data. Run it before every migration and at least weekly. Restore one table: `pg_restore -d "$URL" --data-only -t fee_payments full.dump`. Cron jobs and dashboard settings are not in it.
+
+---
+
 ## 🛠️ Data-Only Scripts (Do Not Run As Schema)
 * `backfill_old_fees_paid.sql`: One-time fee data repair.
 * `backfill_notification_copy.sql`: One-time copy migration.

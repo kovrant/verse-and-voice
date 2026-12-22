@@ -55,3 +55,8 @@ DROP POLICY IF EXISTS "student_story_progress_upsert"     ON public.student_stor
 -- Verify (expect zero rows):
 --   select tablename, policyname from pg_policies
 --   where schemaname = 'public' and 'public' = any(roles);
+
+-- Record that this script ran (see okf/database/migration-pipeline.md).
+INSERT INTO supabase_migrations.schema_migrations (version, name)
+SELECT '20261221000001', 'close_open_tables'
+WHERE NOT EXISTS (SELECT 1 FROM supabase_migrations.schema_migrations WHERE version = '20261221000001');

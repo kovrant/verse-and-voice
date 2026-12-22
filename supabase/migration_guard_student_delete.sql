@@ -44,3 +44,8 @@ DROP TRIGGER IF EXISTS students_guard_truncate ON public.students;
 CREATE TRIGGER students_guard_truncate
   BEFORE TRUNCATE ON public.students
   FOR EACH STATEMENT EXECUTE FUNCTION public.guard_student_delete();
+
+-- Record that this script ran (see okf/database/migration-pipeline.md).
+INSERT INTO supabase_migrations.schema_migrations (version, name)
+SELECT '20261221000003', 'guard_student_delete'
+WHERE NOT EXISTS (SELECT 1 FROM supabase_migrations.schema_migrations WHERE version = '20261221000003');
