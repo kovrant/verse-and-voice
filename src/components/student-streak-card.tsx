@@ -5,7 +5,7 @@ import { Check, Flame } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { DAY_LABELS } from "@/components/class-days-picker"
-import type { AttendanceMark } from "@/lib/attendance"
+import type { AttendanceMark, ClassSchedule } from "@/lib/attendance"
 import { formatClassTimeLocal } from "@/lib/class-time"
 import { kidToast } from "@/lib/kid-toast"
 import {
@@ -36,7 +36,7 @@ function weekDot(status: WeekDayStatus): string {
 
 export function useStreak(
   studentId: string,
-  classDays: number[] | null,
+  { class_days, class_time, country }: ClassSchedule,
 ): {
   info: StreakInfo | null
   loading: boolean
@@ -54,13 +54,20 @@ export function useStreak(
     ]).then(([sessions, marks]) => {
       if (!active) return
       const starts = ((sessions.data as { started_at: string }[]) || []).map((r) => r.started_at)
-      setInfo(computeStreak(classDays, starts, new Date(), (marks.data as AttendanceMark[]) || []))
+      setInfo(
+        computeStreak(
+          { class_days, class_time, country },
+          starts,
+          new Date(),
+          (marks.data as AttendanceMark[]) || [],
+        ),
+      )
       setLoading(false)
     })
     return () => {
       active = false
     }
-  }, [studentId, classDays])
+  }, [studentId, class_days, class_time, country])
 
   return { info, loading }
 }
@@ -101,25 +108,11 @@ function subline(info: StreakInfo, classTime: string | null, classDays: number[]
 export function StudentStreakPill() {
   const { student } = useStudent()
   if (!student) return null
-  return (
-    <StreakPillInner
-      studentId={student.id}
-      classDays={student.class_days}
-      classTime={student.class_time}
-    />
-  )
+  return <StreakPillInner studentId={student.id} schedule={student} />
 }
 
-function StreakPillInner({
-  studentId,
-  classDays,
-  classTime,
-}: {
-  studentId: string
-  classDays: number[] | null
-  classTime: string | null
-}) {
-  const { info } = useStreak(studentId, classDays)
+function StreakPillInner({ studentId, schedule }: { studentId: string; schedule: ClassSchedule }) {
+  const { info } = useStreak(studentId, schedule)
 
   useEffect(() => {
     if (info?.configured && info.current > 0) celebrateMilestones(studentId, info.current)
@@ -157,7 +150,7 @@ function StreakPillInner({
             {n > 0 ? `🔥 ${n} ${n === 1 ? "day" : "days"} in a row!` : "Start your streak"}
           </div>
           <p className="mt-0.5 text-[13px] font-semibold text-muted-foreground">
-            {subline(info, classTime, classDays)}
+            {subline(info, schedule.class_time, schedule.class_days)}
           </p>
           <div className="mt-4 flex justify-between">
             {info.week.map((status, i) => (

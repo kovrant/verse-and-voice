@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { computeStreak, nextMilestone, pendingMilestones } from "./streak"
 
 // Mon/Wed/Fri = 1, 3, 5
-const MWF = [1, 3, 5]
+const MWF = { class_days: [1, 3, 5], class_time: null, country: null }
 
 /** Noon in Pakistan (07:00 UTC) — streak days are PKT, whatever the test machine's zone. */
 function localNoon(y: number, m0: number, d: number): Date {
@@ -17,7 +17,11 @@ function sessionOn(y: number, m0: number, d: number): string {
 
 describe("computeStreak", () => {
   it("hides streak when class_days is not configured", () => {
-    const info = computeStreak(null, [sessionOn(2026, 6, 20)], localNoon(2026, 6, 20))
+    const info = computeStreak(
+      { ...MWF, class_days: null },
+      [sessionOn(2026, 6, 20)],
+      localNoon(2026, 6, 20),
+    )
     expect(info.configured).toBe(false)
     expect(info.current).toBe(0)
   })
@@ -135,6 +139,38 @@ describe("computeStreak with attendance marks", () => {
     // 23:30 PKT Wed 22 = 18:30 UTC — still Wednesday in Pakistan.
     const late = new Date(Date.UTC(2026, 6, 22, 18, 30)).toISOString()
     const info = computeStreak(MWF, [sessionOn(2026, 6, 20), late], localNoon(2026, 6, 23))
+    expect(info.current).toBe(2)
+  })
+})
+
+describe("computeStreak for a US student with an early-morning PKT class", () => {
+  // Mon/Wed/Thu evenings in the USA = Tue/Thu/Fri 6 AM in Pakistan.
+  const us = { class_days: [1, 3, 4], class_time: "6:00 AM PKT", country: "United States" }
+  // Tue 15, Thu 17, Fri 18 Dec 2026 at 6:30 AM PKT.
+  const sessions = ["2026-12-15T01:30:00Z", "2026-12-17T01:30:00Z", "2026-12-18T01:30:00Z"]
+
+  it("counts classes on the student's own weekdays", () => {
+    // Sun 20 Dec, noon in New York.
+    const info = computeStreak(us, sessions, new Date("2026-12-19T17:00:00Z"))
+    expect(info.current).toBe(3)
+    expect(info.week).toEqual(["off", "done", "off", "done", "done", "off", "off"])
+  })
+
+  it("treats the student's Monday evening as Monday, though it is Tuesday in Pakistan", () => {
+    const evening = new Date("2026-12-22T00:30:00Z") // Mon 7:30 PM New York
+    const before = computeStreak(us, sessions, evening)
+    expect(before.todayScheduled).toBe(true)
+    expect(before.todayDone).toBe(false)
+    expect(before.current).toBe(3)
+    const after = computeStreak(us, [...sessions, "2026-12-22T01:20:00Z"], evening)
+    expect(after.todayDone).toBe(true)
+    expect(after.current).toBe(4)
+  })
+
+  it("moves the teacher's marks to the student's day too", () => {
+    const info = computeStreak(us, [sessions[0], sessions[2]], new Date("2026-12-19T17:00:00Z"), [
+      { class_date: "2026-12-17", status: "teacher_absent" },
+    ])
     expect(info.current).toBe(2)
   })
 })

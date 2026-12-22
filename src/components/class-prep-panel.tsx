@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card"
 import {
   type AttendanceStatus,
   buildAttendanceDays,
+  pktClassDays,
   scheduledDates,
   summarizeAttendance,
 } from "@/lib/attendance"
@@ -93,7 +94,7 @@ export function ClassPrepPanel({
     buildAttendanceDays({
       scheduled: scheduledDates(
         { year, month },
-        student.class_days,
+        pktClassDays(student, today),
         student.started_at,
         null,
         today,

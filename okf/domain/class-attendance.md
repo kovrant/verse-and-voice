@@ -42,6 +42,10 @@ Labels live in `ATTENDANCE_LABELS` (`src/lib/attendance.ts`).
 
 `class_date` is a **PKT calendar date** (`Asia/Karachi`, UTC+5, no DST). Instants are converted with `pktDateKey()` from `src/lib/monthly-report.ts`; weekdays come from the date itself (`Date.UTC(...).getUTCDay()`), never the viewer's timezone. See [Timezone and Dates](../architecture/timezone-and-dates.md).
 
+**`class_days` are the student's own weekdays**, which differ from Pakistan's for a US student with an early-morning PKT class. Never compare them with a PKT date directly (`src/lib/attendance.ts`):
+* **Teacher screens** (Today, student calendar, Overview, class prep) keep PKT dates and convert the weekdays with `pktClassDays()`.
+* **Student screens** (My class days, streak) and the monthly report keep the weekdays and move PKT dates with `studentDayShift()`. "Today" there is `studentDateKey()`.
+
 ## Precedence
 
 `buildAttendanceDays()` returns one entry per date that is scheduled, has a session, or has a mark:
@@ -66,5 +70,5 @@ Standard blueprint ([RLS model](../architecture/rls-security-model.md)): teacher
 
 ## Wired
 
-* The [monthly report](monthly-parent-report.md) and the student portal's **My class days** page (`/student/attendance`) both use `scheduledDates` + `buildAttendanceDays` on PKT dates. The kid page shows ✅ Came to class / ⭐ Extra class / 🌙 Missed this one / 🌙 No class yet / 🌿 Teacher's day off / 🎉 Holiday / ⏳ Coming up, and its "X / Y class days" uses `attendanceTotals` (teacher-absent and holiday days don't count). The old device-timezone `buildMonthAttendance` was removed.
-* The student-portal **streak** (`computeStreak` in `src/lib/streak.ts`, used by `student-streak-card.tsx` and `/student/classes`) takes the marks: `teacher_absent` / `holiday` days are skipped like off days (never break the streak, shown as "off" in the week strip), a `present` mark counts like a session, and `student_absent` breaks it. Days are PKT.
+* The [monthly report](monthly-parent-report.md) and the student portal's **My class days** page (`/student/attendance`) both use `scheduledDates` + `buildAttendanceDays` on the student's own dates. The kid page shows ✅ Came to class / ⭐ Extra class / 🌙 Missed this one / 🌙 No class yet / 🌿 Teacher's day off / 🎉 Holiday / ⏳ Coming up, and its "X / Y class days" uses `attendanceTotals` (teacher-absent and holiday days don't count). The old device-timezone `buildMonthAttendance` was removed.
+* The student-portal **streak** (`computeStreak` in `src/lib/streak.ts`, used by `student-streak-card.tsx` and `/student/classes`) takes the marks: `teacher_absent` / `holiday` days are skipped like off days (never break the streak, shown as "off" in the week strip), a `present` mark counts like a session, and `student_absent` breaks it. Days are the student's own.

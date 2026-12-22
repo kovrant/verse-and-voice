@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  shiftDate,
-  studentDayShift,
   buildAttendanceDays,
   isScheduledDay,
   monthLabel,
+  pktClassDays,
   scheduledDates,
+  shiftDate,
   shiftMonth,
+  studentDateKey,
+  studentDayShift,
   summarizeAttendance,
 } from "./attendance"
 
@@ -147,6 +149,26 @@ describe("student-local class days", () => {
     expect(studentDayShift("10:15 PM PKT", "United Kingdom", "2026-11-10")).toBe(0)
     expect(studentDayShift("8:00 PM PKT", "Saudi Arabia", "2026-11-10")).toBe(0)
     expect(studentDayShift("6:00 AM PKT", "Canada", "2026-11-10")).toBe(0)
+  })
+
+  it("gives the teacher Pakistan weekdays, winter and summer", () => {
+    const us = { class_days: [1, 3, 4], class_time: "6:00 AM PKT", country: "United States" }
+    expect(pktClassDays(us, "2026-12-22")).toEqual([2, 4, 5])
+    expect(pktClassDays({ ...us, class_time: "5:00 AM PKT" }, "2026-06-09")).toEqual([2, 4, 5])
+    expect(pktClassDays({ ...us, class_days: [6] }, "2026-12-22")).toEqual([0]) // Sat → Sun
+  })
+
+  it("leaves everyone else's class days alone", () => {
+    const uk = { class_days: [1, 2, 4], class_time: "10:00 PM PKT", country: "United Kingdom" }
+    expect(pktClassDays(uk, "2026-12-22")).toEqual([1, 2, 4])
+    expect(pktClassDays({ ...uk, class_time: null }, "2026-12-22")).toEqual([1, 2, 4])
+    expect(pktClassDays({ ...uk, class_days: null }, "2026-12-22")).toBeNull()
+  })
+
+  it("dates an instant on the student's clock", () => {
+    const instant = new Date("2026-12-22T01:00:00Z") // Tue 6 AM PKT, Mon 8 PM New York
+    expect(studentDateKey(instant, "United States")).toBe("2026-12-21")
+    expect(studentDateKey(instant, "United Kingdom")).toBe("2026-12-22")
   })
 
   it("falls back to the PKT date without a known country or class time", () => {

@@ -132,6 +132,19 @@ export function shiftDate(date: string, days: number): string {
 }
 
 /**
+ * Calendar date of an instant on the student's own clock. Pakistan time, except
+ * for the countries in COUNTRY_TIME_ZONE.
+ */
+export function studentDateKey(instant: number | Date, country: string | null | undefined): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: (country && COUNTRY_TIME_ZONE[country]) || "Asia/Karachi",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(instant)
+}
+
+/**
  * Days from a class's Pakistan date to the student's own date for it, on a
  * given PKT date: -1 when an early-morning PKT class is the previous evening
  * for a US student, otherwise 0 (other countries, no class time).
@@ -142,17 +155,25 @@ export function studentDayShift(
   country: string | null | undefined,
   pktDate: string,
 ): number {
-  const zone = country ? COUNTRY_TIME_ZONE[country] : undefined
   const minutes = classTimeToMinutes(classTime ?? null)
-  if (!zone || minutes == null) return 0
+  if (minutes == null) return 0
   const [y, m, d] = pktDate.split("-").map(Number)
   const instant = Date.UTC(y, m - 1, d) + (minutes - 5 * 60) * 60_000
-  const local = new Intl.DateTimeFormat("en-CA", {
-    timeZone: zone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(instant)
-  const [ly, lm, ld] = local.split("-").map(Number)
+  const [ly, lm, ld] = studentDateKey(instant, country).split("-").map(Number)
   return Math.round((Date.UTC(ly, lm - 1, ld) - Date.UTC(y, m - 1, d)) / 86_400_000)
+}
+
+export interface ClassSchedule {
+  class_days: number[] | null
+  class_time: string | null
+  country: string | null
+}
+
+/**
+ * The student's class days as Pakistan weekdays, for the teacher's screens,
+ * whose dates are PKT: a US student's Monday evening is a Tuesday here.
+ */
+export function pktClassDays(student: ClassSchedule, pktDate: string): number[] | null {
+  const shift = studentDayShift(student.class_time, student.country, pktDate)
+  return student.class_days?.map((day) => (day - shift + 7) % 7) ?? null
 }

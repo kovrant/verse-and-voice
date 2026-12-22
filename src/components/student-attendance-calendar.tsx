@@ -13,8 +13,10 @@ import {
   ATTENDANCE_STATUSES,
   type AttendanceStatus,
   buildAttendanceDays,
+  type ClassSchedule,
   isScheduledDay,
   monthLabel,
+  pktClassDays,
   scheduledDates,
   shiftMonth,
   summarizeAttendance,
@@ -33,9 +35,8 @@ export function StudentAttendanceCalendar({
   student,
   sessionStarts,
 }: {
-  student: {
+  student: ClassSchedule & {
     id: string
-    class_days: number[] | null
     started_at: string | null
     ended_at: string | null
   }
@@ -75,14 +76,9 @@ export function StudentAttendanceCalendar({
     }
   }, [student.id, firstDate, lastDate])
 
+  const classDays = pktClassDays(student, today)
   const days = buildAttendanceDays({
-    scheduled: scheduledDates(
-      month,
-      student.class_days,
-      student.started_at,
-      student.ended_at,
-      today,
-    ),
+    scheduled: scheduledDates(month, classDays, student.started_at, student.ended_at, today),
     sessionDates: sessionStarts.map(pktDateKey).filter((d) => d.startsWith(prefix)),
     marks: Object.entries(marks).map(([class_date, status]) => ({ class_date, status })),
   })
@@ -185,7 +181,7 @@ export function StudentAttendanceCalendar({
             const date = prefix + pad2(i + 1)
             const entry = byDate.get(date)
             const future = date > today
-            const scheduled = entry?.scheduled ?? isScheduledDay(date, student.class_days)
+            const scheduled = entry?.scheduled ?? isScheduledDay(date, classDays)
             const tone = entry ? ATTENDANCE_TONE[entry.status] : null
             const Icon = tone?.icon
             return (

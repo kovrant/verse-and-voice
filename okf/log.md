@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-22] - Fix: class days abroad on every screen
+* **Scope:** `pktClassDays()` / `studentDateKey()` in `src/lib/attendance.ts`; Today, attendance calendar, Overview, class prep, My class days and the streak no longer read a US student's `class_days` as Pakistan weekdays.
+* **Updated:** `okf/domain/class-attendance.md`, `okf/operations/known-issues.md`.
+
 ### [2026-12-22] - Schema: leftovers
 * **Scope:** `supabase/migration_leftovers.sql` closes four trigger-only functions to API callers and drops the unused `student_para_days`. No app change.
 * **Updated:** `okf/database/migration-pipeline.md`.

@@ -14,7 +14,10 @@ import {
   buildAttendanceDays,
   monthLabel,
   scheduledDates,
+  shiftDate,
   shiftMonth,
+  studentDateKey,
+  studentDayShift,
 } from "@/lib/attendance"
 import { attendanceTotals, monthRange, pktDateKey } from "@/lib/monthly-report"
 import { supabase } from "@/lib/supabase"
@@ -109,9 +112,11 @@ function MonthArrow({
 
 export default function StudentAttendancePage() {
   const { student, loading } = useStudent()
-  // Months and days are Pakistan time (the academy's clock), not the device's,
-  // so a parent abroad sees each class on the day it was taught.
-  const todayKey = pktDateKey(new Date())
+  // Days are the student's own class days (same as the monthly report): Pakistan
+  // dates, moved back a day for a US student's early-morning PKT class.
+  const now = new Date()
+  const todayKey = studentDateKey(now, student?.country)
+  const shift = studentDayShift(student?.class_time, student?.country, pktDateKey(now))
   const [thisYear, thisMonth] = todayKey.split("-").map(Number)
   const [view, setView] = useState({ year: thisYear, month: thisMonth - 1 })
   const [sessions, setSessions] = useState<ClassSession[]>([])
@@ -123,33 +128,40 @@ export default function StudentAttendancePage() {
     let active = true
     setLoadingData(true)
 
-    const range = monthRange({ year: view.year, month: view.month + 1 })
+    const month = monthRange({ year: view.year, month: view.month + 1 })
+    const from = shiftDate(month.start.slice(0, 10), -shift)
+    const to = shiftDate(month.end.slice(0, 10), -shift)
 
     void Promise.all([
       supabase
         .from("class_sessions")
         .select(SESSION_SELECT)
         .eq("student_id", student.id)
-        .gte("started_at", range.start)
-        .lt("started_at", range.end)
+        .gte("started_at", `${from}T00:00:00+05:00`)
+        .lt("started_at", `${to}T00:00:00+05:00`)
         .order("started_at", { ascending: false }),
       supabase
         .from("class_attendance")
         .select("class_date, status")
         .eq("student_id", student.id)
-        .gte("class_date", range.start.slice(0, 10))
-        .lt("class_date", range.end.slice(0, 10)),
+        .gte("class_date", from)
+        .lt("class_date", to),
     ]).then(([sessionsRes, marksRes]) => {
       if (!active) return
       setSessions((sessionsRes.data as ClassSession[]) || [])
-      setMarks((marksRes.data as AttendanceMark[]) || [])
+      setMarks(
+        ((marksRes.data as AttendanceMark[]) || []).map((m) => ({
+          ...m,
+          class_date: shiftDate(m.class_date, shift),
+        })),
+      )
       setLoadingData(false)
     })
 
     return () => {
       active = false
     }
-  }, [student, view.year, view.month])
+  }, [student, view.year, view.month, shift])
 
   const summary = useMemo(() => {
     const classDays = student?.class_days ?? null
@@ -158,7 +170,7 @@ export default function StudentAttendancePage() {
     const all = scheduledDates(month, classDays, student?.started_at, null, "9999-12-31")
     const done = buildAttendanceDays({
       scheduled: all.filter((d) => d <= todayKey),
-      sessionDates: sessions.map((s) => pktDateKey(s.started_at)),
+      sessionDates: sessions.map((s) => shiftDate(pktDateKey(s.started_at), shift)),
       marks,
     })
     const upcoming = all
@@ -169,7 +181,16 @@ export default function StudentAttendancePage() {
       days: [...done, ...upcoming] as { date: string; scheduled: boolean; status: DayStatus }[],
       ...attendanceTotals(done),
     }
-  }, [student?.class_days, student?.started_at, sessions, marks, view.year, view.month, todayKey])
+  }, [
+    student?.class_days,
+    student?.started_at,
+    sessions,
+    marks,
+    view.year,
+    view.month,
+    todayKey,
+    shift,
+  ])
 
   const classDaysLabel = useMemo(() => {
     const days = student?.class_days ?? []
@@ -276,7 +297,9 @@ export default function StudentAttendancePage() {
               <div className="space-y-2.5">
                 {summary.days.map((day) => {
                   const meta = statusMeta(day.status, day.scheduled)
-                  const fullSession = sessions.find((s) => pktDateKey(s.started_at) === day.date)
+                  const fullSession = sessions.find(
+                    (s) => shiftDate(pktDateKey(s.started_at), shift) === day.date,
+                  )
                   const [y, m, d] = day.date.split("-").map(Number)
                   const weekday = format(new Date(y, m - 1, d), "EEE")
                   const paras = fullSession ? paraSummary(fullSession) : null

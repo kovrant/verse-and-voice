@@ -22,6 +22,7 @@ import {
   ATTENDANCE_STATUSES,
   type AttendanceStatus,
   isScheduledDay,
+  pktClassDays,
 } from "@/lib/attendance"
 import { compareByClassTime } from "@/lib/class-time"
 import { pktDateKey } from "@/lib/monthly-report"
@@ -87,7 +88,7 @@ export function ClassTodayAttendance({
 }) {
   const [today] = useState(() => pktDateKey(new Date()))
   const scheduled = students
-    .filter((s) => isScheduledDay(today, s.class_days))
+    .filter((s) => isScheduledDay(today, pktClassDays(s, today)))
     .sort(compareByClassTime)
   const ids = scheduled.map((s) => s.id)
   const idsKey = ids.join(",")

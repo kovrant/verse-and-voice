@@ -23,6 +23,7 @@ import { Card } from "@/components/ui/card"
 import {
   type AttendanceStatus,
   buildAttendanceDays,
+  pktClassDays,
   scheduledDates,
   summarizeAttendance,
 } from "@/lib/attendance"
@@ -144,7 +145,7 @@ export function StudentSnapshot({
     buildAttendanceDays({
       scheduled: scheduledDates(
         { year, month },
-        student.class_days,
+        pktClassDays(student, today),
         student.started_at,
         student.ended_at,
         today,

@@ -1,4 +1,10 @@
-import type { AttendanceMark } from "@/lib/attendance"
+import {
+  type AttendanceMark,
+  type ClassSchedule,
+  shiftDate,
+  studentDateKey,
+  studentDayShift,
+} from "@/lib/attendance"
 import { pktDateKey } from "@/lib/monthly-report"
 
 /** Milestone thresholds celebrated with a toast. */
@@ -13,9 +19,9 @@ export interface StreakInfo {
   best: number
   /** Today is a scheduled class day. */
   todayScheduled: boolean
-  /** Student already has a class today (PKT). */
+  /** Student already had today's class. */
   todayDone: boolean
-  /** Sun→Sat statuses for the current week (PKT). */
+  /** Sun→Sat statuses for the student's current week. */
   week: WeekDayStatus[]
 }
 
@@ -65,28 +71,31 @@ function previousScheduledDay(
  * Schedule-aware streak from classes (sessions, or days the teacher marked
  * present). Only scheduled class days can keep or break the streak. Days the
  * teacher marked teacher_absent or holiday are skipped like off days, so the
- * teacher's absence never breaks a child's streak. Days are PKT, the academy's
- * clock (okf/domain/class-attendance.md).
+ * teacher's absence never breaks a child's streak. Days are the student's own:
+ * PKT, except for a US student, whose 6 AM PKT Tuesday class is a Monday
+ * (okf/domain/class-attendance.md).
  */
 export function computeStreak(
-  classDays: number[] | null | undefined,
+  schedule: ClassSchedule,
   sessionStartedAts: string[],
   now: Date = new Date(),
   marks: AttendanceMark[] = [],
 ): StreakInfo {
-  const days = normalizeDays(classDays)
-  const todayKey = pktDateKey(now)
+  const days = normalizeDays(schedule.class_days)
+  const todayKey = studentDateKey(now, schedule.country)
+  const shift = studentDayShift(schedule.class_time, schedule.country, pktDateKey(now))
+  const ownDate = (pktDate: string) => shiftDate(pktDate, shift)
   const scheduled = new Set(days)
   const daysOff = new Set(
     marks
       .filter((m) => m.status === "teacher_absent" || m.status === "holiday")
-      .map((m) => m.class_date),
+      .map((m) => ownDate(m.class_date)),
   )
   const isClassDay = (key: string) => scheduled.has(dayOfWeek(key)) && !daysOff.has(key)
 
   const attended = new Set([
-    ...sessionStartedAts.map((iso) => pktDateKey(iso)),
-    ...marks.filter((m) => m.status === "present").map((m) => m.class_date),
+    ...sessionStartedAts.map((iso) => ownDate(pktDateKey(iso))),
+    ...marks.filter((m) => m.status === "present").map((m) => ownDate(m.class_date)),
   ])
 
   const emptyWeek = (): WeekDayStatus[] => Array.from({ length: 7 }, () => "off" as WeekDayStatus)
@@ -150,7 +159,7 @@ export function computeStreak(
   }
   if (current > best) best = current
 
-  // Week strip: Sun→Sat of the current PKT week. Days off read as "off".
+  // Week strip: Sun→Sat of the student's current week. Days off read as "off".
   const weekStart = addDays(todayKey, -dayOfWeek(todayKey))
   const week: WeekDayStatus[] = []
   for (let i = 0; i < 7; i++) {
