@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Pagination } from "@/components/ui/pagination"
 import { SortableHeader, type SortDirection } from "@/components/ui/sortable-header"
-import type { FeePayment } from "@/lib/utils"
+import { CURRENCY_SYMBOLS, type FeePayment } from "@/lib/utils"
 
 export function FeeHistoryTable({
   fees,
@@ -108,6 +108,12 @@ export function FeeHistoryTable({
                     </th>
                     <th
                       scope="col"
+                      className="px-5 py-3 text-left text-xs font-medium uppercase text-text-tertiary"
+                    >
+                      Amount paid
+                    </th>
+                    <th
+                      scope="col"
                       className="px-5 py-3 text-right text-xs font-medium uppercase text-text-tertiary"
                     >
                       Action
@@ -130,6 +136,11 @@ export function FeeHistoryTable({
                       </td>
                       <td className="px-5 py-3.5 text-sm text-text-secondary">
                         {fee.paid_at ? format(new Date(fee.paid_at), "MMM d, yyyy h:mm a") : "--"}
+                      </td>
+                      <td className="px-5 py-3.5 text-sm text-text-secondary">
+                        {fee.amount != null && fee.currency
+                          ? `${CURRENCY_SYMBOLS[fee.currency] ?? ""}${fee.amount.toLocaleString()} ${fee.currency}`
+                          : "--"}
                       </td>
                       <td className="px-5 py-3.5 text-right">
                         <Button

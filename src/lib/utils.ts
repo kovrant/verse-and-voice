@@ -88,12 +88,20 @@ export function formatSessionDuration(seconds: number): string {
   return m > 0 ? `${h}h ${m}m` : `${h}h`
 }
 
+/** Fee currencies. Keep in step with students_fee_currency_check (migration_fee_amounts.sql). */
 export const CURRENCY_SYMBOLS: Record<string, string> = {
   PKR: "Rs",
   USD: "$",
   GBP: "£",
   SAR: "﷼",
   BHD: "BD",
+  CAD: "C$",
+  AUD: "A$",
+  EUR: "€",
+  AED: "Dh",
+  QAR: "QR",
+  KWD: "KD",
+  OMR: "RO",
 }
 
 export const COUNTRIES = [
@@ -171,6 +179,9 @@ export interface FeePayment {
   year: number
   is_paid: boolean
   paid_at: string | null
+  /** What was paid, stamped by the DB when marked paid. Null: unpaid, or paid before 2026-12-22. */
+  amount?: number | null
+  currency?: string | null
 }
 
 /** Fee row with the joined student fields used by dashboard / fees admin. */

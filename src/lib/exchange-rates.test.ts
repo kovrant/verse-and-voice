@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { feeCurrencyBreakdown, sumFeesPKR } from "./exchange-rates"
+import { feeAmountOf, feeCurrencyBreakdown, sumFeesPKR } from "./exchange-rates"
 import type { FeePaymentWithStudent } from "./utils"
 
 // Rates are quoted FROM PKR (1 PKR = 0.0027 GBP), so converting TO PKR divides.
@@ -17,6 +17,21 @@ function fee(amount: number, currency: string): FeePaymentWithStudent {
     students: { name: "A", fee: amount, fee_currency: currency, status: "Reading" },
   }
 }
+
+describe("feeAmountOf", () => {
+  it("keeps the recorded amount after the student's fee changes", () => {
+    const paid = { ...fee(40, "USD"), amount: 30, currency: "GBP" }
+    expect(feeAmountOf(paid)).toEqual({ amount: 30, currency: "GBP" })
+    expect(feeCurrencyBreakdown([paid])).toEqual({ GBP: 30 })
+  })
+
+  it("falls back to the current fee when no amount was recorded", () => {
+    expect(feeAmountOf({ ...fee(40, "USD"), amount: null, currency: null })).toEqual({
+      amount: 40,
+      currency: "USD",
+    })
+  })
+})
 
 describe("sumFeesPKR", () => {
   it("adds PKR fees as-is and converts foreign ones", () => {

@@ -21,7 +21,7 @@ import {
 import { toInputTime, toPktClassTime } from "@/lib/class-time"
 import { supabase } from "@/lib/supabase"
 import { toast } from "@/lib/toast"
-import { COUNTRIES, formatLocalDate, type StudentGender } from "@/lib/utils"
+import { COUNTRIES, CURRENCY_SYMBOLS, formatLocalDate, type StudentGender } from "@/lib/utils"
 
 export default function NewStudentPage() {
   const router = useRouter()
@@ -265,11 +265,11 @@ export default function NewStudentPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="GBP">GBP (£)</SelectItem>
-                      <SelectItem value="USD">USD ($)</SelectItem>
-                      <SelectItem value="PKR">PKR (Rs)</SelectItem>
-                      <SelectItem value="SAR">SAR (﷼)</SelectItem>
-                      <SelectItem value="BHD">BHD (BD)</SelectItem>
+                      {Object.entries(CURRENCY_SYMBOLS).map(([code, symbol]) => (
+                        <SelectItem key={code} value={code}>
+                          {code} ({symbol})
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>

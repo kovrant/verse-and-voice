@@ -43,7 +43,7 @@ erDiagram
 * **`quran_rounds`:** Khatm and reading stages; stores `desc_completed` (countdown from 30) and `asc_completed`.
 * **`student_para_progress`:** Real-time bookmarking for paras `0..30` (page, line, $(X,Y)$ pointer).
 * **`class_sessions`:** Historic records of conducted 1-on-1 classes.
-* **`fee_payments`:** Monthly tuition status ledger.
+* **`fee_payments`:** Monthly tuition status ledger. `amount` + `currency` record what was paid, stamped by a trigger when a month is marked paid (`migration_fee_amounts.sql`); NULL on paid months from before 2026-12-22 means "not recorded".
 * **`monthly_report_extras`:** One row per (student, year, month) of teacher edits to the monthly report's Memorization & Revision section: `extra_memorized` (jsonb), `extra_revisions`, `hidden_items`. `edited_html` / `edited_at` are retired and unused.
 * **`media_library`:** Uploaded Quran and Qaida PDFs.
 * **`memorization_catalog` & `chunks`:** Structured Hifz curriculum and sub-parts.

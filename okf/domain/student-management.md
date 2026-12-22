@@ -37,7 +37,7 @@ Students are stored in the `students` table:
 
 ## 💳 Tuition Fees & Currencies
 
-* **Currencies Supported:** `PKR` (Rs), `USD` ($), `GBP` (£), `SAR` (﷼), `BHD` (BD).
+* **Currencies Supported:** `PKR` (Rs), `USD` ($), `GBP` (£), `SAR` (﷼), `BHD` (BD), `CAD`, `AUD`, `EUR`, `AED`, `QAR`, `KWD`, `OMR`. The list lives in `CURRENCY_SYMBOLS` (`src/lib/utils.ts`) and the DB check `students_fee_currency_check`; change both.
 * **Ledger Table (`fee_payments`):**
   * Tracks payments on a monthly cadence: `student_id`, `month`, `year`, `is_paid`, `paid_at`.
   * Allows backfills and historic audit tracking.

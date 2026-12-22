@@ -379,8 +379,14 @@ export default function StudentDetailPage() {
     const newPaid = !fee.is_paid
     const paidAt = newPaid ? new Date().toISOString() : null
 
+    // Same amount the DB trigger stamps (migration_fee_amounts.sql).
+    const amount = newPaid ? (student?.fee ?? null) : null
+    const currency = newPaid ? (student?.fee_currency ?? null) : null
+
     setFees((prev) =>
-      prev.map((f) => (f.id === fee.id ? { ...f, is_paid: newPaid, paid_at: paidAt } : f)),
+      prev.map((f) =>
+        f.id === fee.id ? { ...f, is_paid: newPaid, paid_at: paidAt, amount, currency } : f,
+      ),
     )
 
     const { error } = await supabase
@@ -390,11 +396,7 @@ export default function StudentDetailPage() {
 
     if (error) {
       // Roll back so the money screen doesn't diverge from the DB.
-      setFees((prev) =>
-        prev.map((f) =>
-          f.id === fee.id ? { ...f, is_paid: fee.is_paid, paid_at: fee.paid_at } : f,
-        ),
-      )
+      setFees((prev) => prev.map((f) => (f.id === fee.id ? fee : f)))
       toast.error(`Couldn't update payment: ${error.message}`)
       return
     }

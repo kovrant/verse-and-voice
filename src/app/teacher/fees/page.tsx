@@ -18,7 +18,12 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { SortableHeader, type SortDirection, toggleSort } from "@/components/ui/sortable-header"
-import { feeCurrencyBreakdown, sumFeesPKR, useExchangeRates } from "@/lib/exchange-rates"
+import {
+  feeAmountOf,
+  feeCurrencyBreakdown,
+  sumFeesPKR,
+  useExchangeRates,
+} from "@/lib/exchange-rates"
 import { supabase } from "@/lib/supabase"
 import { toast } from "@/lib/toast"
 import { CURRENCY_SYMBOLS, type FeePaymentWithStudent } from "@/lib/utils"
@@ -29,7 +34,7 @@ function getFeeValue(
   key: string,
 ): string | number | boolean | null | undefined {
   if (key === "student_name") return fee.students?.name
-  if (key === "fee_amount") return fee.students?.fee
+  if (key === "fee_amount") return feeAmountOf(fee).amount
   if (key === "is_paid") return fee.is_paid ? 1 : 0
   if (key === "paid_at") return fee.paid_at || ""
   return (fee as unknown as Record<string, string | number | boolean | null | undefined>)[key]
@@ -88,9 +93,14 @@ export default function FeesPage() {
     const newPaid = !fee.is_paid
     const paidAt = newPaid ? new Date().toISOString() : null
 
-    // Optimistic update — only update the changed row
+    // Optimistic update — only update the changed row. The DB stamps the amount
+    // from the current fee, which is what a null amount shows until reload.
     setFees((prev) =>
-      prev.map((f) => (f.id === fee.id ? { ...f, is_paid: newPaid, paid_at: paidAt } : f)),
+      prev.map((f) =>
+        f.id === fee.id
+          ? { ...f, is_paid: newPaid, paid_at: paidAt, amount: null, currency: null }
+          : f,
+      ),
     )
 
     const { error } = await supabase
@@ -100,11 +110,7 @@ export default function FeesPage() {
 
     if (error) {
       // Roll back the optimistic change so the UI doesn't diverge from the DB.
-      setFees((prev) =>
-        prev.map((f) =>
-          f.id === fee.id ? { ...f, is_paid: fee.is_paid, paid_at: fee.paid_at } : f,
-        ),
-      )
+      setFees((prev) => prev.map((f) => (f.id === fee.id ? fee : f)))
       toast.error(`Couldn't update payment: ${error.message}`)
       return
     }
@@ -335,11 +341,7 @@ export default function FeesPage() {
                           {fee.students?.name}
                         </p>
                         <div className="flex items-center gap-2 mt-1">
-                          <FeeDisplay
-                            amount={fee.students?.fee || 0}
-                            currency={fee.students?.fee_currency || "PKR"}
-                            rates={rates}
-                          />
+                          <FeeDisplay {...feeAmountOf(fee)} rates={rates} />
                           <Badge variant={fee.is_paid ? "success" : "warning"}>
                             {fee.is_paid ? "Paid" : "Unpaid"}
                           </Badge>
@@ -437,11 +439,7 @@ export default function FeesPage() {
                         </div>
                       </td>
                       <td className="px-5 py-4">
-                        <FeeDisplay
-                          amount={fee.students?.fee || 0}
-                          currency={fee.students?.fee_currency || "PKR"}
-                          rates={rates}
-                        />
+                        <FeeDisplay {...feeAmountOf(fee)} rates={rates} />
                       </td>
                       <td className="px-5 py-4">
                         <Badge variant={fee.is_paid ? "success" : "warning"}>

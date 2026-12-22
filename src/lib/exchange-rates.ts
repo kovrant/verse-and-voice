@@ -34,7 +34,20 @@ async function fetchRates(): Promise<Rates> {
   }
 
   // Fallback rates (approximate) if API fails
-  return { GBP: 0.0027, USD: 0.0036, SAR: 0.0133, BHD: 0.0014, PKR: 1 }
+  return {
+    GBP: 0.0027,
+    USD: 0.0036,
+    SAR: 0.0133,
+    BHD: 0.0014,
+    PKR: 1,
+    CAD: 0.005,
+    AUD: 0.0055,
+    EUR: 0.0031,
+    AED: 0.0132,
+    QAR: 0.0131,
+    KWD: 0.0011,
+    OMR: 0.0014,
+  }
 }
 
 export function convertToPKR(
@@ -63,14 +76,22 @@ export function useExchangeRates() {
 }
 
 /**
+ * What a fee row is worth: the amount recorded when it was paid, else the
+ * student's current fee (unpaid months, and payments older than the record).
+ */
+export function feeAmountOf(f: FeePaymentWithStudent): { amount: number; currency: string } {
+  if (f.amount != null && f.currency) return { amount: f.amount, currency: f.currency }
+  return { amount: f.students?.fee || 0, currency: f.students?.fee_currency || "PKR" }
+}
+
+/**
  * Sum joined student fees in PKR. Rows that can't convert yet (rates still
  * loading / unknown currency) are skipped rather than added as raw PKR —
  * otherwise £35 would be counted as Rs 35.
  */
 export function sumFeesPKR(items: FeePaymentWithStudent[], rates: Rates | null): number {
   return items.reduce((sum, f) => {
-    const amount = f.students?.fee || 0
-    const currency = f.students?.fee_currency || "PKR"
+    const { amount, currency } = feeAmountOf(f)
     const pkr = currency === "PKR" ? amount : convertToPKR(amount, currency, rates)
     return pkr == null ? sum : sum + pkr
   }, 0)
@@ -80,8 +101,8 @@ export function sumFeesPKR(items: FeePaymentWithStudent[], rates: Rates | null):
 export function feeCurrencyBreakdown(items: FeePaymentWithStudent[]): Record<string, number> {
   const map: Record<string, number> = {}
   for (const f of items) {
-    const c = f.students?.fee_currency || "PKR"
-    map[c] = (map[c] || 0) + (f.students?.fee || 0)
+    const { amount, currency } = feeAmountOf(f)
+    map[currency] = (map[currency] || 0) + amount
   }
   return map
 }
