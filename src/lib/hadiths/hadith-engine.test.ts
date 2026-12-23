@@ -5,6 +5,7 @@ import {
   getEligibleHadithBadgeSlugs,
   getHadithNextMilestone,
   HADITH_TOPICS,
+  pickTodaysHadith,
   splitArabicWords,
 } from "./hadith-engine"
 import { HADITH_BADGE_SLUGS, type HadithWithProgress } from "./types"
@@ -180,5 +181,21 @@ describe("Hadith Engine", () => {
     expect(HADITH_TOPICS.manners.label).toBeDefined()
     expect(HADITH_TOPICS.cleanliness.urduLabel).toBeDefined()
     expect(HADITH_TOPICS.knowledge.icon).toBeDefined()
+  })
+
+  describe("pickTodaysHadith", () => {
+    const h = (id: string, learnt: boolean) =>
+      ({ id, progress: learnt ? { status: "memorized" } : null }) as HadithWithProgress
+
+    it("skips learnt hadiths and moves on each day", () => {
+      const list = [h("a", true), h("b", false), h("c", false)]
+      const picks = [1, 2].map((d) => pickTodaysHadith(list, new Date(2026, 11, d))?.id)
+      expect([...picks].sort()).toEqual(["b", "c"])
+    })
+
+    it("falls back to all when everything is learnt, and to nothing when empty", () => {
+      expect(pickTodaysHadith([h("a", true)], new Date())?.id).toBe("a")
+      expect(pickTodaysHadith([], new Date())).toBeUndefined()
+    })
   })
 })

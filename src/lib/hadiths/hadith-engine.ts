@@ -249,6 +249,20 @@ export function calculateHadithStats(hadiths: HadithWithProgress[]): HadithStats
 }
 
 /**
+ * The hadith offered when the teacher has not assigned one: a different one each day,
+ * from those not learnt yet (from all of them once every one is learnt).
+ */
+export function pickTodaysHadith<T extends HadithWithProgress>(
+  hadiths: T[],
+  now: Date,
+): T | undefined {
+  const fresh = hadiths.filter((h) => h.progress?.status !== "memorized")
+  const pool = fresh.length ? fresh : hadiths
+  const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000)
+  return pool[day % pool.length]
+}
+
+/**
  * Splits Arabic text into individual word tokens for the interactive Memory Peek game.
  */
 export function splitArabicWords(arabicText: string): string[] {

@@ -20,6 +20,10 @@ sources:
   - "supabase/migration_namaz_audio.sql"
   - "src/app/namaz/audio/page.tsx"
   - "src/components/namaz-audio-row.tsx"
+  - "src/app/student/hadiths/page.tsx"
+  - "src/components/hadith-book.tsx"
+  - "src/components/hadith-reader.tsx"
+  - "src/components/hadith-scene.tsx"
 tags:
   - domain
   - namaz
@@ -67,3 +71,15 @@ The Namaz module teaches children prayer postures, steps (Takbeer, Qiyam, Ruku, 
 
 * The per-student tables (`student_namaz`, `student_namaz_steps`, `student_namaz_parts`) were dropped by `migration_namaz_open_access.sql`; their unlock/revision helpers are gone from `src/lib/namaz.ts`.
 * The `namaz_complete` ("Namaz Master") badge and its certificate were removed (`migration_namaz_remove_badge.sql`, 2026-10-07). There is no `namaz` domain on the Trophies page.
+
+---
+
+## Hadiths: the student page
+
+`/student/hadiths` loads the data; `HadithBook` draws it.
+
+* **Top card:** the newest assignment that is not completed; with none, `pickTodaysHadith()` offers a different unlearnt hadith each day, so the page is never empty.
+* **Topics:** `sceneFor()` maps the 11 stored topics onto 7 drawn scenes (`public/hadith-scenes/*.svg`). `cleanliness` and `purity` share one tile.
+* **One hadith:** opens at `?hadith=<number>` (`HadithReader`): Arabic, meaning, Urdu, today's action, word-hiding game, Back / Next through the cards in view. Closing returns to the tapped card.
+* **Read-only:** only the teacher marks a hadith memorized. The game saves nothing.
+* **Scenes hold no people and nothing small in the sky** (a star can read as a dot on the Arabic). `art` in `HADITH_SCENES` keeps text above the drawing; a long hadith makes the card taller.

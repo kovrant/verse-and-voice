@@ -13,6 +13,9 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-23] - Student hadiths page redesign
+* **Scope:** Drawn scene per topic, picture gallery, single-hadith view at `?hadith=<number>`, a hadith for today when none is assigned. No database or teacher-page change. See `okf/domain/namaz-and-learning.md`.
+
 ### [2026-12-22] - Website: Pinterest site claim
 * **Scope:** `p:domain_verify` meta tag in the root layout's `verification` metadata.
 
