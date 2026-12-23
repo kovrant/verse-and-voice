@@ -2,16 +2,21 @@ import { describe, expect, it } from "vitest"
 
 import {
   activeWordIndex,
+  arabicWords,
   evenWordTimings,
   findStop,
   flattenNamaz,
   namazAudioPath,
   namazAudioType,
+  namazPieces,
   type NamazStep,
   type NamazStepPart,
+  nextQuestion,
   partsForStep,
+  sayQuestion,
   stepSlug,
   stopKey,
+  stopLabel,
   validWordTimings,
   wordChips,
 } from "./namaz"
@@ -130,5 +135,90 @@ describe("namaz audio", () => {
     expect(validWordTimings([0, 0.9, 0.4], 3)).toBe(false)
     expect(validWordTimings([0, 0.4], 3)).toBe(false)
     expect(validWordTimings(null, 3)).toBe(false)
+  })
+})
+
+const lines = (arabic: string) => {
+  const words = arabicWords(arabic)
+  return namazPieces(words).map((p) => words.slice(p.start, p.end).join(" "))
+}
+
+describe("namazPieces", () => {
+  it("cuts a surah at each ayah and nowhere else", () => {
+    const fatiha =
+      "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ"
+    expect(lines(fatiha)).toHaveLength(7)
+    expect(lines(fatiha)[6]).toContain("وَلَا الضَّالِّينَ")
+    expect(lines(fatiha).join(" ")).toBe(fatiha)
+  })
+
+  it("cuts Attahiyat into five lines, unchanged", () => {
+    const tashahhud =
+      "التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ"
+    expect(lines(tashahhud)).toHaveLength(5)
+    expect(lines(tashahhud)[4]).toMatch(/^وَأَشْهَدُ/)
+    expect(lines(tashahhud).join(" ")).toBe(tashahhud)
+  })
+
+  it("cuts one blessing of Durood into its three lines", () => {
+    expect(
+      lines(
+        "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+      ),
+    ).toHaveLength(3)
+  })
+
+  it("keeps a short part whole", () => {
+    expect(lines("سُبْحَانَ رَبِّيَ الْعَظِيمِ")).toHaveLength(1)
+  })
+})
+
+describe("lesson questions", () => {
+  const titles = ["Takbir", "Qiyam", "Ruku", "Sujood", "Jalsa", "Second Sujood", "Salam"]
+  const said = ["akbar", "", "azeem", "ala", "ighfir", "ala", "salam"]
+  const qSteps = titles.map((t, i) => step(t, t, i))
+  const qParts = [
+    ...titles
+      .map((t, i) => ({ ...part(`${t}-p`, t, 0), arabic_text: said[i] }))
+      .filter((p) => p.step_id !== "Qiyam"),
+    { ...part("Sana", "Qiyam", 0), arabic_text: "sana" },
+    { ...part("Al-Fatiha", "Qiyam", 1), arabic_text: "fatiha" },
+  ]
+  const stops = flattenNamaz(qSteps, qParts)
+  const at = (label: string) => stops.findIndex((s) => stopLabel(s) === label)
+
+  it("always offers the right answer, once, with two wrong ones", () => {
+    for (let i = 0; i < stops.length; i++) {
+      for (const q of [sayQuestion(stops, i), nextQuestion(stops, i)]) {
+        if (!q) continue
+        expect(q.options.filter((o) => o === q.answer)).toHaveLength(1)
+        expect(new Set(q.options).size).toBe(3)
+      }
+    }
+  })
+
+  it("never offers a wrong option that could be right", () => {
+    // Said in both sujood; "Allahu Akbar" is said going into every step.
+    expect(sayQuestion(stops, at("Second Sujood"))?.options.filter((o) => o === "ala")).toEqual([
+      "ala",
+    ])
+    expect(sayQuestion(stops, at("Ruku"))?.options).not.toContain("akbar")
+    expect(nextQuestion(stops, at("Jalsa"))?.options).not.toContain("Sujood")
+  })
+
+  it("knows a surah by its own first ayah, not by Bismillah", () => {
+    const surah = "بِسْمِ اللَّهِ ۝ الْحَمْدُ لِلَّهِ ۝ الرَّحِيمِ"
+    const withSurah = flattenNamaz(
+      qSteps,
+      qParts.map((p) => (p.id === "Al-Fatiha" ? { ...p, arabic_text: surah } : p)),
+    )
+    expect(sayQuestion(withSurah, at("Al-Fatiha"))?.answer).toBe("الْحَمْدُ لِلَّهِ")
+    expect(sayQuestion(withSurah, at("Ruku"))?.options.join()).not.toContain("بِسْمِ")
+  })
+
+  it("asks about the part inside Qiyam, and nothing comes after Salam", () => {
+    expect(sayQuestion(stops, at("Sana"))?.text).toBe("Which one is Sana?")
+    expect(nextQuestion(stops, at("Al-Fatiha"))?.answer).toBe("Ruku")
+    expect(nextQuestion(stops, at("Salam"))).toBeNull()
   })
 })

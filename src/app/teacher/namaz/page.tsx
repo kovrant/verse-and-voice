@@ -6,12 +6,14 @@ import { ChevronDown, ChevronUp, ImagePlus, Loader2, Mic, Moon, Plus, Trash2 } f
 import { useEffect, useRef, useState } from "react"
 
 import { NamazStepCard } from "@/components/namaz-step-card"
+import { NamazStudentsCard } from "@/components/namaz-teacher"
 import { PageLoading } from "@/components/page-loading"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { safeUploadExtension } from "@/lib/media-upload"
 import {
+  flattenNamaz,
   NAMAZ_CARD_COLORS,
   NAMAZ_PART_SELECT,
   NAMAZ_STEP_SELECT,
@@ -160,11 +162,10 @@ export default function NamazAdminPage() {
         <div>
           <h1 className="mb-1 text-[28px] font-medium leading-8 text-text-primary flex items-center gap-2">
             <Moon className="h-7 w-7 text-icon-secondary" />
-            Namaz Steps
+            Namaz
           </h1>
           <p className="text-sm leading-5 text-text-tertiary">
-            Manage step cards and duas inside each step. All students can view and practice these
-            steps in their portal.
+            See which part each student is on, and edit the steps they learn from.
           </p>
         </div>
         <Button asChild variant="outline">
@@ -176,6 +177,8 @@ export default function NamazAdminPage() {
           </a>
         </Button>
       </div>
+
+      <NamazStudentsCard stops={flattenNamaz(steps, parts)} />
 
       <Card>
         <CardContent className="space-y-3 p-4">

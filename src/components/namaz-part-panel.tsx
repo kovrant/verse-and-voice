@@ -13,11 +13,27 @@ import {
 import { cn } from "@/lib/utils"
 
 /** Arabic size by total length, so "Allahu Akbar" is big and Al-Fatiha still reads comfortably. */
-function arabicSize(text: string) {
+export function arabicSize(text: string) {
   const n = text.length
   if (n <= 40) return "text-[40px] sm:text-[54px]"
   if (n <= 120) return "text-[30px] sm:text-[40px]"
   return "text-[26px] sm:text-[32px]"
+}
+
+/** Arabic with its ayah signs (۝) drawn small: at full size they outweigh the words. */
+export function ArabicWord({ text }: { text: string }) {
+  return text.split(/(۝)/).map((bit, i) =>
+    bit === "۝" ? (
+      <span
+        key={i}
+        className="align-middle text-[min(0.65em,20px)] leading-none text-muted-foreground"
+      >
+        {bit}
+      </span>
+    ) : (
+      bit
+    ),
+  )
 }
 
 const REPEAT_GAP_MS = 700
@@ -27,7 +43,7 @@ const REPEAT_GAP_MS = 700
  * single word when timings exist. Reports the word playing for the karaoke
  * highlight; timings fall back to an even spread over the clip.
  */
-function usePartAudio(
+export function usePartAudio(
   src: string | null,
   timings: number[] | null,
   wordCount: number,
@@ -184,12 +200,12 @@ export function NamazPartPanel({
                     arabicSize(part?.arabic_text ?? ""),
                   )}
                 >
-                  {chip.ar}
+                  <ArabicWord text={chip.ar} />
                 </span>
                 <span
                   dir="ltr"
                   lang="en"
-                  className="text-[13px] font-bold leading-tight sm:text-[14px]"
+                  className="font-[family-name:var(--font-body)] text-[13px] font-bold leading-tight sm:text-[14px]"
                 >
                   {chip.tr}
                 </span>
@@ -274,7 +290,7 @@ export function NamazPartPanel({
   )
 }
 
-function AudioButton({
+export function AudioButton({
   onClick,
   label,
   aria,

@@ -29,7 +29,7 @@ erDiagram
     students ||--o{ fee_payments : "billed"
     students ||--o{ student_memorization : "memorizes"
     students ||--o{ student_para_progress : "bookmarks"
-    students ||--o{ student_namaz : "studies"
+    students ||--o| student_namaz_mat : "weaves"
     students ||--o{ student_achievements : "earns"
     students }o--o| media_library : "assigned qaida"
     memorization_catalog ||--o{ memorization_chunks : "subdivided into"
@@ -48,6 +48,7 @@ erDiagram
 * **`media_library`:** Uploaded Quran and Qaida PDFs.
 * **`memorization_catalog` & `chunks`:** Structured Hifz curriculum and sub-parts.
 * **`namaz_steps` & `parts`:** Prayer postures and Arabic text.
+* **`student_namaz_mat`:** One row per child: the prayer mat's colours and which parts they have woven. Written by the child; the teacher can mark a part learnt or send it back.
 * **`achievements` & `student_achievements`:** Gamification badges and milestone awards.
 * **`activity_logs`:** High-resolution student portal audit stream. Kept for 15 days (daily pg_cron job `purge-old-activity-logs`), so never build reports or progress on it.
 

@@ -6,6 +6,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   type LucideIcon,
+  Moon,
   Trophy,
   UserRound,
   Video,
@@ -14,7 +15,7 @@ import {
 import { cn } from "@/lib/utils"
 
 export type StudentView =
-  "overview" | "learning" | "profile" | "sessions" | "trophies" | "report" | "account"
+  "overview" | "learning" | "namaz" | "profile" | "sessions" | "trophies" | "report" | "account"
 
 export interface StudentNavItem {
   id: StudentView
@@ -103,6 +104,12 @@ export function studentNavItems(signals: {
       label: "Learning",
       description: "Reading, memorization, hadith & quizzes",
       icon: GraduationCap,
+    },
+    {
+      id: "namaz",
+      label: "Namaz",
+      description: "Prayer mat & the part they are on",
+      icon: Moon,
     },
     {
       id: "profile",

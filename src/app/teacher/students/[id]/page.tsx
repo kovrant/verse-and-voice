@@ -21,7 +21,7 @@ import {
   Tablet,
 } from "lucide-react"
 import Link from "next/link"
-import { useParams, useRouter } from "next/navigation"
+import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
 
 import {
@@ -31,6 +31,7 @@ import {
   setChunkMemorized,
 } from "@/components/memorization-chunks"
 import { StudentMonthlyReport } from "@/components/monthly-report-sheet"
+import { StudentNamazPanel } from "@/components/namaz-teacher"
 import { OnlineDot } from "@/components/online-dot"
 import { PageLoading } from "@/components/page-loading"
 import { QuranJourney } from "@/components/quran-journey"
@@ -122,7 +123,9 @@ export default function StudentDetailPage() {
   const [activityLoaded, setActivityLoaded] = useState(false)
   const [achievementCount, setAchievementCount] = useState(0)
 
-  const [activeTab, setActiveTab] = useState<StudentView>("overview")
+  const [activeTab, setActiveTab] = useState<StudentView>(
+    useSearchParams().get("tab") === "namaz" ? "namaz" : "overview",
+  )
   const [assignOpen, setAssignOpen] = useState(false)
   const [assignRefreshKey, setAssignRefreshKey] = useState(0)
   const [historySection, setHistorySection] = useState<HistorySection>("sessions")
@@ -993,6 +996,8 @@ export default function StudentDetailPage() {
               )}
             </div>
           )}
+
+          {activeTab === "namaz" && <StudentNamazPanel studentId={student.id} />}
 
           {activeTab === "trophies" && (
             <div className="animate-fade-in-up">

@@ -12,7 +12,11 @@ sources:
   - "supabase/migration_namaz_translation.sql"
   - "supabase/migration_namaz_open_access.sql"
   - "src/app/student/namaz/page.tsx"
-  - "src/components/namaz-journey.tsx"
+  - "src/components/namaz-teacher.tsx"
+  - "src/components/namaz-mat.tsx"
+  - "src/components/namaz-lesson.tsx"
+  - "src/lib/namaz-mat.ts"
+  - "supabase/migration_namaz_mat.sql"
   - "src/components/namaz-part-panel.tsx"
   - "src/lib/namaz-progress.ts"
   - "supabase/migration_namaz_remove_badge.sql"
@@ -52,12 +56,19 @@ The Namaz module teaches children prayer postures, steps (Takbeer, Qiyam, Ruku, 
    * Every student automatically has unlocked access to `/student/namaz` and all `namaz_steps` / `namaz_step_parts` via open authenticated `SELECT` RLS policies.
    * Memorization and revision of individual Namaz parts is managed through the unified **Memorization & Revision** module (`memorization_catalog` with `category = 'Namaz'`), replacing the legacy `student_namaz`, `student_namaz_steps`, and `student_namaz_parts` tables.
 
-### Student guide (`/student/namaz`)
-* **Grid** (`page.tsx`): **Continue** (last position) and **Start from the beginning**, and the 9 step cards with a Done tick once every part of the step was viewed. Learn mode only: there is no Pray Along or Challenge mode (dropped 2026-10-07).
-* **Learn journey** (`namaz-journey.tsx`): the URL is the state, `?step=<slug>&part=<1-based>`. Opening from the grid **pushes** one history entry; Back/Next/segment taps **replace** it; "All steps" pops it (or replaces when the child arrived by deep link), so browser Back always returns to the grid. `?done=1` shows the "You learned the whole prayer!" screen (Start again / Back to steps). Next names its destination ("Next: Qawmah") and becomes Finish on Salam. Swipe left/right, ←/→ keys, Esc for the grid.
-* **Layout:** normal page flow inside the student shell (no full-screen overlay, no nested scroll): progress bar (one tappable segment per step: sage done, accent current, grey upcoming), picture, title + "Say it N times", "What to do" box, word chips, meaning, audio controls, then a **sticky** Back/Next bar that sits above the phone tab bar (`bottom-[6.5rem]`, `lg:bottom-4`).
-* **Part panel** (`namaz-part-panel.tsx`): Arabic shown as word chips (`wordChips`), transliteration under each word, RTL. With `audio_url`: Listen · Slow (0.75×) · ×N (`repeat_count`, 700 ms gap), karaoke highlight in `accent` from `word_timings` (even spread when missing), tap a word to hear just that word (only when timed). No audio → no controls.
-* **Progress is local only** (`src/lib/namaz-progress.ts`, `localStorage`, keyed by student id): viewed screens (2 s on screen or audio finished) and the last position. Namaz is an open guide, so nothing is stored server-side.
+### Student page: My Prayer Mat (`/student/namaz`)
+* **The mat** (`NamazMatHome` in `namaz-mat.tsx`): a prayer mat with 14 patterns, one woven per part learnt, in one of four colour sets the child picks. The next part pulses. Tapping a pattern, or its button under "Every part", opens that lesson; **nothing is locked**, so a teacher can open any part in class. Artwork is fixed SVG markup in `src/lib/namaz-mat.ts`. **No Arabic and no living things on the mat** (people stand on them), and no points, races or silly sounds.
+* **If the number of parts changes**, `partOfPattern()` spreads the 14 patterns over them.
+* **A lesson** (`namaz-lesson.tsx`), at `?step=<slug>&part=<1-based>`: See (picture, `action_text` as a checklist, one line per sentence) → Listen (`NamazPartPanel`; called Read until the part has a recording) → Say → Play → Weave. Any stage except Weave can be opened from the bar. Opening from the mat **pushes** one history entry and "My mat" pops it, so browser Back returns to the mat.
+* **Say:** a short part is said three times, with some words hidden, then all. A long part goes line by line, twice each. `namazPieces()` decides the lines: each ayah (`۝`) of a surah, otherwise at `،` or before a `LINE_OPENERS` word. It never changes the Arabic.
+* **Play:** `sayQuestion`, words in order, `nextQuestion`. Wrong options must never be arguably right: "Allahu Akbar" is never one, Bismillah never stands for a surah, and "Sujood" is not offered when the answer is "Second Sujood".
+* **Surah text follows the students' own mushaf** (the Para PDFs in `media_library`), e.g. مٰلِكِ, لَّهٗ, not the common Arabic spelling. Check new surahs against the PDF page.
+* **Position pictures** are one matching set in `public/namaz/*.jpg` (same boy on the app's own mat; the first and second sujood share one). **He stands at the back end with the arch in front of him**, never mid-mat, so his forehead reaches the arch in sujood. `namaz_steps.image_url` points to them, so a teacher's upload still replaces one.
+* **Saved in `student_namaz_mat`** (`src/lib/namaz-progress.ts`): one row per child (`palette`, `woven` part ids). The browser keeps a copy plus the `unsaved` ids that haven't reached the account; loading adds **only those** to the account's list and sends them. Never join the whole local copy: it would bring back a part the teacher sent back for practice.
+### Teacher: who is on which part (`src/components/namaz-teacher.tsx`)
+* **`/teacher/namaz`, Students card:** every `Reading` student with parts learnt and the part they are on, linking to `/teacher/students/<id>?tab=namaz`.
+* **Student page, Namaz tab:** the child's mat, and per part **Mark learnt** / **Practise again** (`setPartWoven`). The child sees the change the next time their Namaz page loads.
+
 ### Teacher audio and review (`/namaz/audio`)
 * Linked from the teacher Namaz page ("Audio & review"). Lists every part in prayer order with its Arabic, word chips and action text; a **Needs review** filter shows only `needs_review` parts, each with its `review_note` and an **Approve** button (clears both).
 * **Record** (MediaRecorder; the microphone is only ever requested here, and middleware keeps students out of non-`/student` routes), **Re-record**, **Upload file** (mp3 / m4a / webm) and **Delete**. Clips go to the public `namaz-audio` bucket (`migration_namaz_audio.sql`: teacher-only write via `is_teacher()`, audio MIME types only, 10 MB). A new clip clears `word_timings` and removes the old file. `namazAudioType` / `namazAudioPath` in `src/lib/namaz.ts`.
@@ -69,7 +80,7 @@ The Namaz module teaches children prayer postures, steps (Takbeer, Qiyam, Ruku, 
 
 ## 🚫 No assignment, no awards
 
-`/student/namaz` is a plain guide: any signed-in student opens it and reads. Nothing is assigned by the teacher, nothing is tracked per student, and nothing is awarded.
+Any signed-in student opens `/student/namaz`. Nothing is assigned by the teacher and nothing is awarded. The one thing stored per child is their prayer mat (`student_namaz_mat`), which the child writes by finishing lessons and the teacher can correct.
 
 * The per-student tables (`student_namaz`, `student_namaz_steps`, `student_namaz_parts`) were dropped by `migration_namaz_open_access.sql`; their unlock/revision helpers are gone from `src/lib/namaz.ts`.
 * The `namaz_complete` ("Namaz Master") badge and its certificate were removed (`migration_namaz_remove_badge.sql`, 2026-10-07). There is no `namaz` domain on the Trophies page.

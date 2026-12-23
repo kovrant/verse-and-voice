@@ -117,13 +117,126 @@ const AYAH_MARK = "۝"
  */
 export function wordChips(arabic: string | null, tr: string[] | null): WordChip[] | null {
   if (!arabic || !tr?.length) return null
+  const words = arabicWords(arabic)
+  if (words.length !== tr.length) return null
+  return words.map((ar, i) => ({ ar, tr: tr[i] }))
+}
+
+/** The stored Arabic split on spaces, with an ayah marker kept on the word before it. */
+export function arabicWords(arabic: string): string[] {
   const words: string[] = []
   for (const token of arabic.split(" ")) {
     if (token === AYAH_MARK && words.length > 0) words[words.length - 1] += ` ${token}`
     else words.push(token)
   }
-  if (words.length !== tr.length) return null
-  return words.map((ar, i) => ({ ar, tr: tr[i] }))
+  return words
+}
+
+/** A run of words the child learns in one go: `[start, end)` in the part's words. */
+export interface NamazPiece {
+  start: number
+  end: number
+}
+
+/** Words that open a new line in Attahiyat, Durood and the last dua, without their vowel marks. */
+const LINE_OPENERS = ["كما", "إنك", "وأشهد", "ولا"]
+const bare = (word: string) => word.replace(/[\u064B-\u065F\u0670]/g, "")
+
+/**
+ * Cut a part into pieces small enough to learn: one ayah each for a surah,
+ * otherwise a line each (at a comma, or before a `LINE_OPENERS` word). Only
+ * where to stop is decided here; the words themselves are never changed.
+ */
+export function namazPieces(words: string[]): NamazPiece[] {
+  const surah = words.some((w) => w.includes(AYAH_MARK))
+  const starts = words.flatMap((word, i) => {
+    if (i === 0) return [0]
+    const before = words[i - 1]
+    if (surah) return before.includes(AYAH_MARK) ? [i] : []
+    return before.endsWith("،") || LINE_OPENERS.includes(bare(word)) ? [i] : []
+  })
+  return starts.map((start, k) => ({ start, end: starts[k + 1] ?? words.length }))
+}
+
+/** What a child calls this screen: the part's name in Qiyam ("Sana"), else the step's ("Ruku"). */
+export function stopLabel(stop: NamazStop): string {
+  return stop.part && stop.partCount > 1 ? stop.part.title : stop.step.title
+}
+
+export interface NamazQuestion {
+  text: string
+  options: string[]
+  answer: string
+  arabic: boolean
+}
+
+/** The part's opening line, enough to recognise it by. */
+function openingLine(stop: NamazStop): string | null {
+  if (!stop.part?.arabic_text) return null
+  const words = arabicWords(stop.part.arabic_text)
+  const pieces = namazPieces(words)
+  // Bismillah opens every surah, so Al-Fatiha is known by the ayah after it.
+  const first = (bare(words[0]) === "بسم" && pieces[1]) || pieces[0]
+  return words
+    .slice(first.start, first.end)
+    .join(" ")
+    .replace(/[\s،۝]+$/, "")
+}
+
+/** The two values closest to `index` in prayer order, skipping what `skip` refuses. */
+function nearest(values: (string | null)[], index: number, skip: (v: string) => boolean) {
+  const picked: string[] = []
+  const byDistance = values.map((v, i) => ({ v, d: Math.abs(i - index) })).sort((a, b) => a.d - b.d)
+  for (const { v } of byDistance) {
+    if (picked.length < 2 && v && !skip(v) && !picked.includes(v)) picked.push(v)
+  }
+  return picked
+}
+
+/** Put the answer at `slot` among the wrong options, so it isn't always in the same place. */
+const withAnswer = (wrong: string[], answer: string, slot: number) => {
+  const at = slot % (wrong.length + 1)
+  return [...wrong.slice(0, at), answer, ...wrong.slice(at)]
+}
+
+/** "What do we say in Ruku?" Null when the part has no Arabic or nothing to compare it with. */
+export function sayQuestion(stops: NamazStop[], index: number): NamazQuestion | null {
+  const stop = stops[index]
+  const lines = stops.map(openingLine)
+  const answer = lines[index]
+  if (!answer) return null
+  // "Allahu Akbar" is said going into almost every step, so it is never a wrong answer.
+  const wrong = nearest(lines, index, (l) => l === answer || l === lines[0])
+  if (wrong.length === 0) return null
+  return {
+    text:
+      stop.partCount > 1
+        ? `Which one is ${stopLabel(stop)}?`
+        : `What do we say in ${stop.step.title}?`,
+    options: withAnswer(wrong, answer, index),
+    answer,
+    arabic: true,
+  }
+}
+
+/** "What comes after Ruku?" Null on the last part. */
+export function nextQuestion(stops: NamazStop[], index: number): NamazQuestion | null {
+  if (index + 1 >= stops.length) return null
+  const labels = stops.map(stopLabel)
+  const answer = labels[index + 1]
+  // "Sujood" would also be a fair answer when the next step is "Second Sujood".
+  const wrong = nearest(
+    labels,
+    index + 1,
+    (l) => l === labels[index] || l.includes(answer) || answer.includes(l),
+  )
+  if (wrong.length === 0) return null
+  return {
+    text: `What comes after ${labels[index]}?`,
+    options: withAnswer(wrong, answer, index + 1),
+    answer,
+    arabic: false,
+  }
 }
 
 /** Start second of each word when the teacher hasn't timed them: spread evenly over the audio. */
