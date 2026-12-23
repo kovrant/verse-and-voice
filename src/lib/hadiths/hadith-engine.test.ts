@@ -193,6 +193,17 @@ describe("Hadith Engine", () => {
       expect([...picks].sort()).toEqual(["b", "c"])
     })
 
+    it("never offers the hadiths still being checked", () => {
+      const list = Array.from({ length: 50 }, (_, i) => ({
+        ...h(String(i + 1), false),
+        hadith_number: i + 1,
+      }))
+      const days = Array.from({ length: 60 }, (_, d) => new Date(2026, 11, 1 + d))
+      const seen = new Set(days.map((d) => pickTodaysHadith(list, d)?.hadith_number))
+      expect(seen.size).toBe(47)
+      expect([9, 11, 31].some((n) => seen.has(n))).toBe(false)
+    })
+
     it("falls back to all when everything is learnt, and to nothing when empty", () => {
       expect(pickTodaysHadith([h("a", true)], new Date())?.id).toBe("a")
       expect(pickTodaysHadith([], new Date())).toBeUndefined()

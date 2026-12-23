@@ -249,6 +249,12 @@ export function calculateHadithStats(hadiths: HadithWithProgress[]): HadithStats
 }
 
 /**
+ * Hadith numbers whose wording the teacher is still checking: never offered as the
+ * hadith for today. They stay in the list and can be assigned. Remove a number once checked.
+ */
+const NOT_FOR_TODAY = [9, 11, 31]
+
+/**
  * The hadith offered when the teacher has not assigned one: a different one each day,
  * from those not learnt yet (from all of them once every one is learnt).
  */
@@ -256,8 +262,9 @@ export function pickTodaysHadith<T extends HadithWithProgress>(
   hadiths: T[],
   now: Date,
 ): T | undefined {
-  const fresh = hadiths.filter((h) => h.progress?.status !== "memorized")
-  const pool = fresh.length ? fresh : hadiths
+  const offered = hadiths.filter((h) => !NOT_FOR_TODAY.includes(h.hadith_number))
+  const fresh = offered.filter((h) => h.progress?.status !== "memorized")
+  const pool = fresh.length ? fresh : offered
   const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000)
   return pool[day % pool.length]
 }

@@ -13,6 +13,9 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-23] - Hadith for today skips 9, 11 and 31
+* **Scope:** `NOT_FOR_TODAY` in `src/lib/hadiths/hadith-engine.ts`, until the teacher has checked their wording.
+
 ### [2026-12-23] - Teacher hadiths page: topic colours, and drops land where aimed
 * **Scope:** Stat boxes became one line; topics use the 7 student scenes (one Cleanliness filter). Fix: dropping a hadith to assign it could mark it memorized instead. See `okf/domain/namaz-and-learning.md`.
 

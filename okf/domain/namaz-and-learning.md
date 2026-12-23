@@ -80,7 +80,7 @@ The Namaz module teaches children prayer postures, steps (Takbeer, Qiyam, Ruku, 
 
 `/student/hadiths` loads the data; `HadithBook` draws it.
 
-* **Top card:** the newest assignment that is not completed; with none, `pickTodaysHadith()` offers a different unlearnt hadith each day, so the page is never empty.
+* **Top card:** the newest assignment that is not completed; with none, `pickTodaysHadith()` offers a different unlearnt hadith each day, so the page is never empty. Numbers in `NOT_FOR_TODAY` (9, 11, 31: wording being checked) are never offered there; they stay in the list.
 * **Topics:** `sceneFor()` maps the 11 stored topics onto 7 drawn scenes (`public/hadith-scenes/*.svg`). `cleanliness` and `purity` share one tile.
 * **One hadith:** opens at `?hadith=<number>` (`HadithReader`): Arabic, meaning, Urdu, today's action, word-hiding game, Back / Next through the cards in view. Closing returns to the tapped card.
 * **Read-only:** only the teacher marks a hadith memorized. The game saves nothing.
