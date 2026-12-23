@@ -22,6 +22,22 @@ const FIELD =
 const FOCUS =
   "has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-[#A9552B]"
 
+const toDataUrl = (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
+
+function download(file: File) {
+  const link = document.createElement("a")
+  link.href = URL.createObjectURL(file)
+  link.download = file.name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000)
+}
+
 /** The body font file as a data URL: an SVG drawn as a picture can't use the page's fonts. */
 async function bodyFontFace(family: string) {
   const first = family.split(",")[0].replace(/["']/g, "").trim()
@@ -38,12 +54,7 @@ async function bodyFontFace(family: string) {
       const name = rule.style.getPropertyValue("font-family").replace(/["']/g, "").trim()
       if (!url || name !== first) continue
       const blob = await (await fetch(new URL(url, sheet.href ?? location.href))).blob()
-      const data = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(String(reader.result))
-        reader.onerror = () => reject(reader.error)
-        reader.readAsDataURL(blob)
-      })
+      const data = await toDataUrl(blob)
       return `@font-face{font-family:Chart;src:url(${data});font-weight:400 700}`
     }
   }
@@ -77,7 +88,10 @@ export function ChartMaker() {
   const [measure, setMeasure] = useState<Measure>(() => roughMeasure)
   const [message, setMessage] = useState("")
   const [saving, setSaving] = useState(false)
+  const [shot, setShot] = useState<{ file: File; url: string; canShare: boolean } | null>(null)
+  const sheet = useRef<HTMLDialogElement>(null)
   const chart = useRef<HTMLDivElement>(null)
+  const look = useRef<HTMLDivElement>(null)
 
   // Real text widths once the font has loaded; the server render uses rough ones.
   useEffect(() => {
@@ -110,6 +124,14 @@ export function ChartMaker() {
     ) as Record<DesignName, string>
   }, [theme, name, picked, own, measure])
 
+  /** After a design or color tap: if most of the chart is off screen, bring it up under the pickers. */
+  function showChart() {
+    const box = chart.current?.getBoundingClientRect()
+    if (!box || window.innerHeight - box.top > box.height * 0.6) return
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches
+    look.current?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" })
+  }
+
   async function save() {
     if (!chart.current || saving) return
     setSaving(true)
@@ -117,35 +139,47 @@ export function ChartMaker() {
     try {
       const blob = await chartPng(svgs[design], getComputedStyle(chart.current).fontFamily)
       const file = new File([blob], "ramadan-chart.png", { type: "image/png" })
-      // Phones: the share sheet offers Save Image, WhatsApp and Print.
-      if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file] })
+      if (matchMedia("(pointer: coarse)").matches) {
+        // Phones: a file download is easy to lose, and sharing needs a fresh tap. So show the
+        // real picture to press and hold, which works in every browser, in-app ones included.
+        setShot({
+          file,
+          url: await toDataUrl(blob),
+          canShare: !!navigator.canShare?.({ files: [file] }),
+        })
+        sheet.current?.showModal()
       } else {
-        const link = document.createElement("a")
-        link.href = URL.createObjectURL(blob)
-        link.download = file.name
-        link.click()
-        setTimeout(() => URL.revokeObjectURL(link.href), 10_000)
+        download(file)
         setMessage("Saved as ramadan-chart.png. Look in your downloads.")
       }
-    } catch (e) {
-      // Closing the share sheet is not a problem worth reporting.
-      if (!(e instanceof DOMException && e.name === "AbortError")) {
-        setMessage(
-          "The picture couldn't be saved here. Open this page in Chrome or Safari and try again.",
-        )
-      }
+    } catch {
+      setMessage(
+        "The picture couldn't be made here. Open this page in Chrome or Safari and try again.",
+      )
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <div className="chart-maker flex flex-col gap-7 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14">
-      <form
-        className="space-y-8 print:hidden lg:col-start-1 lg:row-start-1"
-        onSubmit={(e) => e.preventDefault()}
-      >
+    // Phones: the chart comes right after the design and color, so a tap shows what it changed.
+    <div className="chart-maker flex flex-col gap-7 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:grid-rows-[auto_auto_auto_1fr] lg:gap-x-14 lg:gap-y-8">
+      <div className="print:hidden lg:col-start-1">
+        <label htmlFor="chart-name" className={LEGEND}>
+          Child&apos;s name
+        </label>
+        <input
+          id="chart-name"
+          type="text"
+          maxLength={18}
+          autoComplete="off"
+          placeholder="For example, Maryam"
+          className={FIELD}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </div>
+      <div ref={look} className="scroll-mt-24 space-y-5 print:hidden lg:col-start-1 lg:space-y-8">
         <fieldset className="min-w-0">
           <legend className={LEGEND}>Design</legend>
           <div className="grid grid-cols-4 gap-2.5 sm:gap-3.5">
@@ -160,7 +194,10 @@ export function ChartMaker() {
                   className="absolute opacity-0"
                   aria-label={d}
                   checked={design === d}
-                  onChange={() => setDesign(d)}
+                  onChange={() => {
+                    setDesign(d)
+                    showChart()
+                  }}
                 />
                 <svg
                   viewBox="0 0 800 1080"
@@ -173,23 +210,44 @@ export function ChartMaker() {
             ))}
           </div>
         </fieldset>
-
-        <div>
-          <label htmlFor="chart-name" className={LEGEND}>
-            Child&apos;s name
-          </label>
-          <input
-            id="chart-name"
-            type="text"
-            maxLength={18}
-            autoComplete="off"
-            placeholder="For example, Maryam"
-            className={FIELD}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </div>
-
+        <fieldset className="flex min-w-0 items-center gap-5 lg:block">
+          <legend className={`${LEGEND} float-left !mb-0 lg:float-none lg:!mb-3`}>Color</legend>
+          <div className="flex flex-wrap gap-5">
+            {(Object.keys(THEMES) as ThemeName[]).map((t) => (
+              <label
+                key={t}
+                className={`relative cursor-pointer rounded-lg text-center font-semibold ${FOCUS}`}
+              >
+                <input
+                  type="radio"
+                  name="color"
+                  className="absolute opacity-0"
+                  checked={theme === t}
+                  onChange={() => {
+                    setTheme(t)
+                    showChart()
+                  }}
+                />
+                <span
+                  className={`mx-auto block h-11 w-11 lg:mb-1.5 lg:h-14 lg:w-14 rounded-full border-4 border-[#FEF7EC] ${theme === t ? "ring-[3px] ring-[#2E3A2F]" : ""}`}
+                  style={{ background: THEMES[t].mid }}
+                />
+                <span className="sr-only lg:not-sr-only">{t}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+      <div ref={chart} className="lg:col-start-2 lg:row-span-4 lg:row-start-1">
+        <svg
+          viewBox="0 0 800 1080"
+          role="img"
+          aria-label={`Preview: ${chartTitle(name)}, ${design} design, 30 days with ${total} daily goals`}
+          className="chart-sheet block h-auto w-full lg:sticky lg:top-24 shadow-[0_10px_34px_rgba(46,58,47,0.16)]"
+          dangerouslySetInnerHTML={{ __html: svgs[design] }}
+        />
+      </div>
+      <div className="print:hidden lg:col-start-1">
         <fieldset className="min-w-0">
           <legend className={LEGEND}>Daily goals</legend>
           <p className="mb-3 text-[#55634F]" aria-live="polite">
@@ -253,44 +311,8 @@ export function ChartMaker() {
             onChange={(e) => setOwn(e.target.value)}
           />
         </fieldset>
-
-        <fieldset className="min-w-0">
-          <legend className={LEGEND}>Color</legend>
-          <div className="flex flex-wrap gap-5">
-            {(Object.keys(THEMES) as ThemeName[]).map((t) => (
-              <label
-                key={t}
-                className={`relative cursor-pointer rounded-lg text-center font-semibold ${FOCUS}`}
-              >
-                <input
-                  type="radio"
-                  name="color"
-                  className="absolute opacity-0"
-                  checked={theme === t}
-                  onChange={() => setTheme(t)}
-                />
-                <span
-                  className={`mx-auto mb-1.5 block h-14 w-14 rounded-full border-4 border-[#FEF7EC] ${theme === t ? "ring-[3px] ring-[#2E3A2F]" : ""}`}
-                  style={{ background: THEMES[t].mid }}
-                />
-                {t}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      </form>
-
-      <div ref={chart} className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <svg
-          viewBox="0 0 800 1080"
-          role="img"
-          aria-label={`Preview: ${chartTitle(name)}, ${design} design, 30 days with ${total} daily goals`}
-          className="chart-sheet block h-auto w-full lg:sticky lg:top-24 shadow-[0_10px_34px_rgba(46,58,47,0.16)]"
-          dangerouslySetInnerHTML={{ __html: svgs[design] }}
-        />
       </div>
-
-      <div className="print:hidden lg:col-start-1 lg:row-start-2">
+      <div className="print:hidden lg:col-start-1 lg:row-start-4">
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
@@ -312,6 +334,55 @@ export function ChartMaker() {
           {message || "Fits one A4 or US Letter page. The name stays on your device."}
         </p>
       </div>
+      <dialog
+        ref={sheet}
+        aria-labelledby="chart-ready"
+        onClose={() => setShot(null)}
+        className="m-auto !outline-none max-h-[100dvh] w-[min(440px,calc(100vw-24px))] overflow-y-auto rounded-3xl bg-[#FEF7EC] p-5 text-center text-[#2E3A2F] backdrop:bg-[#2E3A2F]/60 print:hidden"
+      >
+        {shot && (
+          <>
+            <h2 id="chart-ready" className="!pt-0">
+              Your chart is ready
+            </h2>
+            <p className="mt-1 text-[#55634F]">
+              Press and hold the picture, then choose to save it to your photos.
+            </p>
+            {/* eslint-disable-next-line @next/next/no-img-element -- made in the browser */}
+            <img
+              src={shot.url}
+              alt={`${chartTitle(name)} chart`}
+              className="mx-auto my-4 block h-auto max-h-[56dvh] w-auto max-w-full select-auto shadow-[0_6px_22px_rgba(46,58,47,0.18)] [-webkit-touch-callout:default]"
+            />
+            <div className="flex flex-wrap gap-2.5">
+              {shot.canShare && (
+                <button
+                  type="button"
+                  // Closing the share menu rejects; the picture is still here to save.
+                  onClick={() => navigator.share({ files: [shot.file] }).catch(() => {})}
+                  className="h-12 flex-1 rounded-full bg-[#2E3A2F] px-5 font-bold text-white"
+                >
+                  Share
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => download(shot.file)}
+                className="h-12 flex-1 rounded-full border-2 border-[#2E3A2F] px-5 font-bold"
+              >
+                Download
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => sheet.current?.close()}
+              className="mt-2 h-11 px-6 font-bold text-[#55634F]"
+            >
+              Close
+            </button>
+          </>
+        )}
+      </dialog>
     </div>
   )
 }

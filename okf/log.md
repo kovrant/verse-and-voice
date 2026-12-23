@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-23] - Ramadan chart maker: chart next to the pickers on phones
+* **Scope:** `chart-maker.tsx` order is name, design, color, chart, goals, buttons; picking a design or color scrolls the chart into view when it is mostly off screen.
+* **Saving on phones:** opens the finished PNG in a dialog to press and hold, with Share (when supported) and Download buttons; computers still download directly.
+
 ### [2026-12-23] - Website: free Ramadan chart maker
 * **Scope:** `src/app/(site)/ramadan-chart-for-kids/` and `src/lib/ramadan-chart.ts` (new); added to the sitemap, middleware, theme, first-paint script, footer and llms.txt. No database change.
 * **Updated:** `okf/architecture/seo-and-public-pages.md`.
