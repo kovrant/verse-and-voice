@@ -19,7 +19,7 @@ export const SITE = {
   sameAs: [CONTACT.instagram, CONTACT.facebook],
   // Priority markets: North America (teacher's morning = their evening) and the Gulf (strong currencies).
   areaServed: ["US", "CA", "BH", "KW", "QA", "AE", "OM", "SA", "GB"],
-  updated: "2026-12-08",
+  updated: "2026-12-23",
 } as const
 
 /** Public, indexable pages. The sitemap is built from this list. */
@@ -29,6 +29,7 @@ export const PUBLIC_PAGES = [
   { path: "/noorani-qaida", priority: 0.8 },
   { path: "/noorani-qaida-lessons", priority: 0.7 },
   { path: "/quran-practice-at-home", priority: 0.7 },
+  { path: "/ramadan-chart-for-kids", priority: 0.8 },
   { path: "/tajweed-for-kids", priority: 0.8 },
   { path: "/online-quran-classes-usa", priority: 0.8 },
   { path: "/online-quran-classes-canada", priority: 0.8 },

@@ -14,6 +14,7 @@ const PUBLIC_PATHS = [
   "/noorani-qaida",
   "/noorani-qaida-lessons",
   "/quran-practice-at-home",
+  "/ramadan-chart-for-kids",
   "/tajweed-for-kids",
   "/online-quran-classes-usa",
   "/online-quran-classes-canada",

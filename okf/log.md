@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-23] - Website: free Ramadan chart maker
+* **Scope:** `src/app/(site)/ramadan-chart-for-kids/` and `src/lib/ramadan-chart.ts` (new); added to the sitemap, middleware, theme, first-paint script, footer and llms.txt. No database change.
+* **Updated:** `okf/architecture/seo-and-public-pages.md`.
+
 ### [2026-12-23] - Hadith for today skips 9, 11 and 31
 * **Scope:** `NOT_FOR_TODAY` in `src/lib/hadiths/hadith-engine.ts`, until the teacher has checked their wording.
 

@@ -359,6 +359,9 @@ export function SiteFooter({ contact }: { contact: string }) {
         <a href="/quran-practice-at-home" className="gold" style={footLink}>
           Practice at home
         </a>
+        <a href="/ramadan-chart-for-kids" className="gold" style={footLink}>
+          Ramadan chart
+        </a>
         <a href="/tajweed-for-kids" className="gold" style={footLink}>
           Tajweed
         </a>
