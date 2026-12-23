@@ -46,6 +46,29 @@ export function sceneFor(topic: string | null | undefined): SceneKey {
   return TOPIC_SCENE[topic as HadithTopic] ?? "knowledge"
 }
 
+/** Hadith number on its topic's colour: the same colours the children see. */
+export function HadithNumber({
+  hadith,
+  className,
+}: {
+  hadith: { hadith_number: number; topic: string }
+  className?: string
+}) {
+  const { ink, sky, label } = HADITH_SCENES[sceneFor(hadith.topic)]
+  return (
+    <span
+      title={label}
+      className={cn(
+        "inline-grid h-7 min-w-7 shrink-0 place-items-center rounded-lg px-1.5 text-xs font-semibold tabular-nums",
+        className,
+      )}
+      style={{ backgroundColor: sky, color: ink }}
+    >
+      {hadith.hadith_number}
+    </span>
+  )
+}
+
 export const sceneUrl = (key: SceneKey) => `url(/hadith-scenes/${key}.svg)`
 
 /**

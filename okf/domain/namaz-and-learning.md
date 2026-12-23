@@ -24,6 +24,8 @@ sources:
   - "src/components/hadith-book.tsx"
   - "src/components/hadith-reader.tsx"
   - "src/components/hadith-scene.tsx"
+  - "src/app/teacher/hadiths/page.tsx"
+  - "src/components/hadith-board.tsx"
 tags:
   - domain
   - namaz
@@ -83,3 +85,9 @@ The Namaz module teaches children prayer postures, steps (Takbeer, Qiyam, Ruku, 
 * **One hadith:** opens at `?hadith=<number>` (`HadithReader`): Arabic, meaning, Urdu, today's action, word-hiding game, Back / Next through the cards in view. Closing returns to the tapped card.
 * **Read-only:** only the teacher marks a hadith memorized. The game saves nothing.
 * **Scenes hold no people and nothing small in the sky** (a star can read as a dot on the Arabic). `art` in `HADITH_SCENES` keeps text above the drawing; a long hadith makes the card taller.
+
+## Hadiths: the teacher page
+
+`/teacher/hadiths` filters by the same 7 scenes, and `HadithNumber` puts each hadith's number on its topic colour, so a topic looks the same to teacher and child. Opening a hadith shows the child's card.
+
+* **Drops land under the pointer** (`dropUnderPointer` in `hadith-board.tsx`). dnd-kit's default compares the dragged card's box, which hangs below the pointer: a drop on "Drop a hadith here" could mark the hadith memorized.

@@ -2,12 +2,15 @@
 
 import {
   type Active,
+  type CollisionDetection,
   DndContext,
   type DragEndEvent,
   DragOverlay,
   type DragStartEvent,
   KeyboardSensor,
   PointerSensor,
+  pointerWithin,
+  rectIntersection,
   TouchSensor,
   useDndContext,
   useDraggable,
@@ -33,18 +36,35 @@ import {
 } from "lucide-react"
 import { createContext, type ReactNode, useContext, useMemo, useState } from "react"
 
+import {
+  HADITH_SCENES,
+  HadithArabic,
+  HadithNumber,
+  HadithScene,
+  SCENE_KEYS,
+  sceneFor,
+  type SceneKey,
+} from "@/components/hadith-scene"
 import { PanelHeader } from "@/components/panel-header"
 import { StudentAvatar } from "@/components/student-avatar"
 import { Card } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { getHadithNextMilestone, HADITH_TOPICS } from "@/lib/hadiths/hadith-engine"
+import { getHadithNextMilestone } from "@/lib/hadiths/hadith-engine"
 import type { Hadith, HadithAssignment, StudentHadithProgress } from "@/lib/hadiths/types"
 import { supabase } from "@/lib/supabase"
 import { toast } from "@/lib/toast"
 import { cn, COUNTRY_FLAGS, safeFormatDate, type Student } from "@/lib/utils"
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+
+/**
+ * Land where the pointer is. The default compares the dragged card's box, which hangs
+ * below the pointer: a drop on "Drop a hadith here" went to the Memorized row under it.
+ * The keyboard has no pointer, so it keeps the default.
+ */
+const dropUnderPointer: CollisionDetection = (args) =>
+  args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args)
 
 /** What is being dragged: a library hadith, or a student's current assignment. */
 type DragItem =
@@ -81,7 +101,7 @@ export function HadithBoard({
   onAssignTo: (hadith: Hadith) => void
 }) {
   const [search, setSearch] = useState("")
-  const [topic, setTopic] = useState("all")
+  const [topic, setTopic] = useState<SceneKey | "all">("all")
   const [onlyNeeds, setOnlyNeeds] = useState(false)
   const [dragging, setDragging] = useState<DragItem | null>(null)
   const [viewing, setViewing] = useState<Hadith | null>(null)
@@ -115,7 +135,7 @@ export function HadithBoard({
   )
 
   const filteredHadiths = hadiths.filter((h) => {
-    if (topic !== "all" && h.topic !== topic) return false
+    if (topic !== "all" && sceneFor(h.topic) !== topic) return false
     const q = search.trim().toLowerCase()
     if (!q) return true
     return (
@@ -285,6 +305,7 @@ export function HadithBoard({
   return (
     <DndContext
       sensors={sensors}
+      collisionDetection={dropUnderPointer}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       onDragCancel={() => setDragging(null)}
@@ -309,13 +330,18 @@ export function HadithBoard({
                   className="h-9 pl-9"
                 />
               </div>
-              <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4">
+              <div className="flex flex-wrap gap-1.5">
                 <TopicChip active={topic === "all"} onClick={() => setTopic("all")}>
                   All
                 </TopicChip>
-                {Object.values(HADITH_TOPICS).map((t) => (
-                  <TopicChip key={t.key} active={topic === t.key} onClick={() => setTopic(t.key)}>
-                    {t.icon} {t.label}
+                {SCENE_KEYS.map((key) => (
+                  <TopicChip
+                    key={key}
+                    scene={key}
+                    active={topic === key}
+                    onClick={() => setTopic(key)}
+                  >
+                    {HADITH_SCENES[key].label}
                   </TopicChip>
                 ))}
               </div>
@@ -445,18 +471,28 @@ function LibraryColumn({ children }: { children: ReactNode }) {
 }
 
 function TopicChip({
+  scene,
   active,
   onClick,
   children,
 }: {
+  scene?: SceneKey
   active: boolean
   onClick: () => void
   children: ReactNode
 }) {
+  const colours = scene && HADITH_SCENES[scene]
   return (
     <button
       type="button"
+      aria-pressed={active}
       onClick={onClick}
+      style={
+        colours &&
+        (active
+          ? { backgroundColor: colours.ink, color: "#fff" }
+          : { backgroundColor: colours.sky, color: colours.ink })
+      }
       className={cn(
         "flex-shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
         active
@@ -484,7 +520,6 @@ function LibraryCard({
     id: `lib:${hadith.id}`,
     data: { kind: "library", hadith } satisfies DragItem,
   })
-  const topic = HADITH_TOPICS[hadith.topic] ?? HADITH_TOPICS.general
   return (
     <div
       ref={setNodeRef}
@@ -502,16 +537,9 @@ function LibraryCard({
       >
         <GripVertical className="h-4 w-4" />
       </button>
+      <HadithNumber hadith={hadith} />
       <button type="button" onClick={onView} className="min-w-0 flex-1 text-left">
-        <span className="flex items-center gap-1.5">
-          <span className="text-xs font-semibold tabular-nums text-primary">
-            #{hadith.hadith_number}
-          </span>
-          <span className="truncate text-[11px] text-text-tertiary">
-            {topic.icon} {topic.label}
-          </span>
-        </span>
-        <span className="mt-0.5 line-clamp-2 text-sm text-text-primary">{hadith.english_text}</span>
+        <span className="line-clamp-2 text-sm text-text-primary">{hadith.english_text}</span>
         {learningCount > 0 && (
           <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-text-tertiary">
             <Users className="h-3 w-3" /> {learningCount} learning
@@ -534,10 +562,8 @@ function DragCard({ hadith }: { hadith: Hadith }) {
   return (
     <div className="flex w-[300px] cursor-grabbing items-start gap-2 rounded-xl border border-primary/40 bg-card-background p-2.5 shadow-3xl rotate-[-2deg]">
       <GripVertical className="mt-0.5 h-4 w-4 text-primary" />
-      <div className="min-w-0">
-        <p className="text-xs font-semibold text-primary">#{hadith.hadith_number}</p>
-        <p className="line-clamp-2 text-sm text-text-primary">{hadith.english_text}</p>
-      </div>
+      <HadithNumber hadith={hadith} />
+      <p className="line-clamp-2 min-w-0 text-sm text-text-primary">{hadith.english_text}</p>
     </div>
   )
 }
@@ -746,9 +772,9 @@ function StudentLane({
                       type="button"
                       onClick={() => onView(h)}
                       title={h.english_text}
-                      className="rounded-full bg-card-background px-2.5 py-1 text-xs font-medium text-text-secondary ring-1 ring-border-primary transition-colors hover:text-primary"
+                      className="rounded-lg transition-transform hover:-translate-y-0.5"
                     >
-                      #{h.hadith_number}
+                      <HadithNumber hadith={h} />
                     </button>
                   )
                 })}
@@ -808,9 +834,7 @@ function AssignmentCard({
         onClick={onView}
         className="flex min-w-0 flex-1 items-center gap-2 text-left"
       >
-        <span className="flex-shrink-0 text-xs font-semibold tabular-nums text-primary">
-          #{hadith.hadith_number}
-        </span>
+        <HadithNumber hadith={hadith} />
         <span className="truncate text-sm text-text-primary">{hadith.english_text}</span>
       </button>
       {due && (
@@ -924,7 +948,7 @@ function HadithDetail({
   onAssignTo: (h: Hadith) => void
 }) {
   if (!hadith) return null
-  const topic = HADITH_TOPICS[hadith.topic] ?? HADITH_TOPICS.general
+  const scene = sceneFor(hadith.topic)
   const nameOf = (id: string) => students.find((s) => s.id === id)?.name
   const learners = learning
     .filter((a) => a.hadith_id === hadith.id)
@@ -939,21 +963,15 @@ function HadithDetail({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
         <div className="flex items-center gap-2 pr-6">
-          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
-            #{hadith.hadith_number}
-          </span>
-          <span className="text-xs text-text-tertiary">
-            {topic.icon} {topic.label}
-          </span>
+          <HadithNumber hadith={hadith} />
+          <span className="text-xs text-text-tertiary">{HADITH_SCENES[scene].label}</span>
         </div>
         <DialogTitle className="sr-only">Hadith {hadith.hadith_number}</DialogTitle>
 
-        <p
-          dir="rtl"
-          className="rounded-xl bg-background-gray-primary p-5 text-center font-hadith text-2xl leading-loose text-text-primary sm:text-3xl"
-        >
-          {hadith.arabic_text}
-        </p>
+        {/* The card as the child sees it. */}
+        <HadithScene scene={scene} className="rounded-xl before:pb-[60%]">
+          <HadithArabic text={hadith.arabic_text} />
+        </HadithScene>
         <div>
           <p className="text-xs font-medium uppercase text-text-tertiary">Meaning</p>
           <p className="mt-1 text-sm italic text-text-primary">

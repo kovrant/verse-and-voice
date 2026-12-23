@@ -1,10 +1,8 @@
 "use client"
 
 import {
-  Award,
   BookOpen,
   Check,
-  Clock,
   Edit2,
   LayoutGrid,
   Loader2,
@@ -13,11 +11,17 @@ import {
   Send,
   Sparkles,
   Trash2,
-  Users,
 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { HadithBoard } from "@/components/hadith-board"
+import {
+  HADITH_SCENES,
+  HadithNumber,
+  SCENE_KEYS,
+  sceneFor,
+  type SceneKey,
+} from "@/components/hadith-scene"
 import { PageLoading } from "@/components/page-loading"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -61,7 +65,7 @@ export default function TeacherHadithsPage() {
 
   // Tabs & Filters
   const [activeTab, setActiveTab] = useState<"board" | "library">("board")
-  const [selectedTopic, setSelectedTopic] = useState<string>("all")
+  const [selectedTopic, setSelectedTopic] = useState<SceneKey | "all">("all")
   const [searchQuery, setSearchQuery] = useState<string>("")
 
   // Assignment Modal
@@ -170,7 +174,7 @@ export default function TeacherHadithsPage() {
   // Filtered Hadiths Library
   const filteredHadiths = useMemo(() => {
     return hadiths.filter((h) => {
-      if (selectedTopic !== "all" && h.topic !== selectedTopic) return false
+      if (selectedTopic !== "all" && sceneFor(h.topic) !== selectedTopic) return false
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase()
         const matchEng = (h.english_text || "").toLowerCase().includes(q)
@@ -360,9 +364,22 @@ export default function TeacherHadithsPage() {
           <h1 className="mb-1 text-[28px] font-medium leading-8 text-text-primary">
             Hadiths Studio
           </h1>
-          <p className="text-sm leading-5 text-text-tertiary">
-            Browse {hadiths.length} authentic Hadiths, assign weekly learning goals to your
-            students, and monitor their memorization milestones.
+          <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-text-tertiary">
+            {(
+              [
+                [stats.totalHadiths, "in the library"],
+                [stats.activeAssignments, "being learned"],
+                [stats.totalMemorizations, "memorized"],
+                [
+                  stats.needsHadith,
+                  `${stats.needsHadith === 1 ? "student needs" : "students need"} a hadith`,
+                ],
+              ] as const
+            ).map(([n, label]) => (
+              <span key={label}>
+                <span className="font-semibold tabular-nums text-text-primary">{n}</span> {label}
+              </span>
+            ))}
           </p>
         </div>
 
@@ -372,65 +389,6 @@ export default function TeacherHadithsPage() {
             <span>Add Custom Hadith</span>
           </Button>
         </div>
-      </div>
-
-      {/* 2. Stats Grid */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Card>
-          <CardContent className="p-5">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-[rgba(87,80,241,0.10)] text-[#5750F1]">
-              <BookOpen className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="mb-1 mt-6 text-2xl font-semibold leading-8 tabular-nums text-text-primary">
-                {stats.totalHadiths}
-              </p>
-              <p className="text-sm font-medium text-text-tertiary">In the library</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-5">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-[rgba(59,130,246,0.10)] text-[#3B82F6]">
-              <Users className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="mb-1 mt-6 text-2xl font-semibold leading-8 tabular-nums text-text-primary">
-                {stats.needsHadith}
-              </p>
-              <p className="text-sm font-medium text-text-tertiary">Need a hadith</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-5">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-[rgba(34,197,94,0.10)] text-[#22C55E]">
-              <Award className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="mb-1 mt-6 text-2xl font-semibold leading-8 tabular-nums text-text-primary">
-                {stats.totalMemorizations}
-              </p>
-              <p className="text-sm font-medium text-text-tertiary">Memorized</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-5">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-[rgba(249,115,22,0.10)] text-[#F97316]">
-              <Clock className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="mb-1 mt-6 text-2xl font-semibold leading-8 tabular-nums text-text-primary">
-                {stats.activeAssignments}
-              </p>
-              <p className="text-sm font-medium text-text-tertiary">Learning now</p>
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
       {/* 3. Navigation Tabs */}
@@ -480,14 +438,15 @@ export default function TeacherHadithsPage() {
             <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
               <select
                 value={selectedTopic}
-                onChange={(e) => setSelectedTopic(e.target.value)}
+                onChange={(e) => setSelectedTopic(e.target.value as SceneKey | "all")}
                 aria-label="Filter by Topic"
                 className="h-10 rounded-lg border border-card-border bg-card-background px-3 text-xs font-medium text-text-primary shadow-xs focus:outline-none focus:ring-2 focus:ring-primary/30"
               >
                 <option value="all">All Topics ({hadiths.length})</option>
-                {Object.entries(HADITH_TOPICS).map(([key, topic]) => (
+                {SCENE_KEYS.map((key) => (
                   <option key={key} value={key}>
-                    {topic.icon} {topic.label}
+                    {HADITH_SCENES[key].label} (
+                    {hadiths.filter((h) => sceneFor(h.topic) === key).length})
                   </option>
                 ))}
               </select>
@@ -497,7 +456,7 @@ export default function TeacherHadithsPage() {
           {/* Hadith Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredHadiths.map((hadith) => {
-              const topicInfo = HADITH_TOPICS[hadith.topic] || HADITH_TOPICS.general
+              const { label, sky, ink } = HADITH_SCENES[sceneFor(hadith.topic)]
               const assignedCount = assignments.filter(
                 (a) => a.hadith_id === hadith.id && a.status === "pending",
               ).length
@@ -510,16 +469,8 @@ export default function TeacherHadithsPage() {
                   <div>
                     <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border-primary px-4 py-3">
                       <div className="flex items-center gap-2">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-background-gray-secondary text-xs font-semibold text-text-primary">
-                          {hadith.hadith_number}
-                        </span>
-                        <Badge
-                          variant="outline"
-                          className={cn("text-[11px] font-medium border", topicInfo.bgColor)}
-                        >
-                          <span>{topicInfo.icon}</span>
-                          <span className="ml-1">{topicInfo.label}</span>
-                        </Badge>
+                        <HadithNumber hadith={hadith} />
+                        <span className="text-xs font-medium text-text-secondary">{label}</span>
                       </div>
 
                       <div className="flex items-center gap-2 text-xs text-text-tertiary">
@@ -530,9 +481,12 @@ export default function TeacherHadithsPage() {
 
                     <CardContent className="space-y-3 p-4">
                       {/* Arabic Text in Calligraphic Hadith Font */}
-                      <div className="rounded-lg bg-background-gray-primary p-4 text-center">
+                      <div
+                        className="rounded-lg p-4 text-center"
+                        style={{ backgroundColor: sky, color: ink }}
+                      >
                         <p
-                          className="font-hadith text-2xl sm:text-3xl text-foreground font-medium select-text"
+                          className="font-hadith text-2xl sm:text-3xl font-medium select-text"
                           dir="rtl"
                         >
                           {hadith.arabic_text}
@@ -842,11 +796,14 @@ export default function TeacherHadithsPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {Object.entries(HADITH_TOPICS).map(([key, info]) => (
-                      <SelectItem key={key} value={key} className="text-xs">
-                        {info.icon} {info.label}
-                      </SelectItem>
-                    ))}
+                    {/* `cleanliness` is a twin of `purity`: offered only if already chosen. */}
+                    {Object.entries(HADITH_TOPICS)
+                      .filter(([key]) => key !== "cleanliness" || customTopic === key)
+                      .map(([key, info]) => (
+                        <SelectItem key={key} value={key} className="text-xs">
+                          {info.icon} {info.label}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
               </div>

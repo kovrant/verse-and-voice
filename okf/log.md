@@ -13,6 +13,9 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-23] - Teacher hadiths page: topic colours, and drops land where aimed
+* **Scope:** Stat boxes became one line; topics use the 7 student scenes (one Cleanliness filter). Fix: dropping a hadith to assign it could mark it memorized instead. See `okf/domain/namaz-and-learning.md`.
+
 ### [2026-12-23] - Student hadiths page redesign
 * **Scope:** Drawn scene per topic, picture gallery, single-hadith view at `?hadith=<number>`, a hadith for today when none is assigned. No database or teacher-page change. See `okf/domain/namaz-and-learning.md`.
 
