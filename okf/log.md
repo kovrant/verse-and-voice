@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-24] - Book logo in the browser tab, home screen and link preview
+* **Scope:** the old orange "V" was still used by `icon.tsx`, `apple-icon.tsx` (also the structured-data logo) and `opengraph-image.tsx`; all three now draw `brandMark()` from `src/lib/brand-mark.ts`.
+* **Fix:** the link-preview card listed "Hifz", which is not offered; it now says "Short surahs".
+
 ### [2026-12-23] - Ramadan chart maker: chart next to the pickers on phones
 * **Scope:** `chart-maker.tsx` order is name, design, color, chart, goals, buttons; picking a design or color scrolls the chart into view when it is mostly off screen.
 * **Saving on phones:** opens the finished PNG in a dialog to press and hold, with Share (when supported) and Download buttons; computers still download directly.

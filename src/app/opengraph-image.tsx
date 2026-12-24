@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og"
 
+import { brandMark } from "@/lib/brand-mark"
 import { SITE } from "@/lib/site"
 
 export const alt = `${SITE.name} · ${SITE.title}`
@@ -23,22 +24,8 @@ export default function OpengraphImage() {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
-        <div
-          style={{
-            width: 84,
-            height: 84,
-            borderRadius: 22,
-            background: "linear-gradient(140deg, #F6A94C, #F26B4E 55%, #7CB8E8)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color: "white",
-            fontSize: 52,
-            fontWeight: 800,
-          }}
-        >
-          V
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={brandMark()} width={96} height={96} alt="" />
         <div style={{ fontSize: 44, fontWeight: 800 }}>Verse &amp; Voice</div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -46,7 +33,7 @@ export default function OpengraphImage() {
           Online Quran classes for kids &amp; teens
         </div>
         <div style={{ fontSize: 34, color: "#55634F" }}>
-          One-to-one, by voice · Qaida · Tajweed · Hifz · Namaz
+          One-to-one, by voice · Qaida · Tajweed · Short surahs · Namaz
         </div>
       </div>
       <div style={{ display: "flex", gap: 16, fontSize: 28 }}>
