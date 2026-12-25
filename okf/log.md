@@ -13,6 +13,11 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-25] - Canada page rewritten, wrong winter times fixed
+* **Fix:** BC, Alberta and Manitoba stopped changing their clocks in 2026, so the winter times shown for Vancouver, Calgary, Edmonton and Winnipeg were an hour early.
+* **Scope:** `(site)/online-quran-classes-canada/page.tsx` now leads with Canada-only content (times by province including Newfoundland, who still changes clocks, Ramadan 2027 sunsets, winter, weekend school) so it no longer reads like the USA page. `llms.txt` updated.
+* **Updated:** `okf/architecture/seo-and-public-pages.md`.
+
 ### [2026-12-24] - Book logo in the browser tab, home screen and link preview
 * **Scope:** the old orange "V" was still used by `icon.tsx`, `apple-icon.tsx` (also the structured-data logo) and `opengraph-image.tsx`; all three now draw `brandMark()` from `src/lib/brand-mark.ts`.
 * **Fix:** the link-preview card listed "Hifz", which is not offered; it now says "Short surahs".

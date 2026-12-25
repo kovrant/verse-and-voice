@@ -19,7 +19,7 @@ export const SITE = {
   sameAs: [CONTACT.instagram, CONTACT.facebook],
   // Priority markets: North America (teacher's morning = their evening) and the Gulf (strong currencies).
   areaServed: ["US", "CA", "BH", "KW", "QA", "AE", "OM", "SA", "GB"],
-  updated: "2026-12-23",
+  updated: "2026-12-25",
 } as const
 
 /** Public, indexable pages. The sitemap is built from this list. */

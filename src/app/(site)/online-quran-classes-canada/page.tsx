@@ -6,7 +6,7 @@ import { type Course, CoursePage } from "../course-page"
 
 export const metadata: Metadata = pageMetadata(
   "Online Quran Classes for Kids in Canada: One-to-One",
-  "Live one-to-one online Quran classes for kids in Canada, after school, Vancouver to Halifax: Noorani Qaida, tajweed, short surahs and namaz. Free trial.",
+  "Live one-to-one online Quran classes for kids in Canada, after school in every province: Noorani Qaida, tajweed, short surahs and namaz. Free trial.",
   "/online-quran-classes-canada",
   {
     url: "/images/og-tajweed-quran-page-portal.jpg",
@@ -15,17 +15,20 @@ export const metadata: Metadata = pageMetadata(
 )
 
 // Times below are for a class at 5:00 am PKT (a real North American slot). PKT has no daylight saving.
+// Checked 2026-12-25: BC, Alberta and Manitoba kept summer time for good on 1 Nov 2026 (UTC-7, -6, -5).
+// Quebec has said it may stop changing in 2027: recheck this page before each March and November.
+// ponytail: the Ramadan section is for 2027 (8 Feb, by calculation); redo the sunsets each year or drop it.
 const COURSE: Course = {
   path: "/online-quran-classes-canada",
   title: "Online Quran classes for kids in Canada",
   intro:
-    "One-to-one Quran lessons at home, live and by voice, at an after-school time in your Canadian time zone. Your child reads to the same Hafiz every class, from Noorani Qaida to the whole Quran.",
+    "Live one-to-one Quran lessons for children from Vancouver to St. John's, after school and at home. Here is what the class time looks like in your province, what happens in winter and in Ramadan, and how to start with a free class.",
   courseName: "Online Quran Classes for Kids (Canada)",
   whatsappText:
     "Assalamu Alaikum! We live in Canada and I'd like to book a free trial Quran class with Verse & Voice for my child.",
   region: { country: "CA", currency: "CAD" },
   description:
-    "One-to-one online Quran classes for children in Canada: Noorani Qaida, Quran reading with tajweed, short surahs, duas and namaz, at after-school times in Canadian time zones.",
+    "One-to-one online Quran classes for children in Canada: Noorani Qaida, Quran reading with tajweed, short surahs, duas and namaz, at after-school times in every Canadian time zone.",
   image: {
     src: "/images/tajweed-quran-page-portal.webp",
     alt: "Surah An-Naba open in the Verse & Voice kids' portal, with the line being recited highlighted",
@@ -35,61 +38,67 @@ const COURSE: Course = {
   },
   sections: [
     {
-      heading: "A Quran teacher at home, after school",
-      body: "Our teacher is in Pakistan, so the teacher's early morning is your evening. Instead of a busy group class, your child has the teacher's full attention for the whole lesson, at home on a phone, tablet or computer. You choose the days and the time, and the kids' portal shows every class in your local time.",
-    },
-    {
-      heading: "Class times in your time zone",
-      body: "There are no fixed slots: the class goes at whatever time suits your child, on any day. As an example, here is a class that starts at 5:00 am in Pakistan.",
+      heading: "What time is class in your province?",
+      body: "The teacher is in Pakistan, where it is early morning when Canadian children finish school. You pick the days and the time; there are no fixed slots. To show how the hours line up, this is one class, starting at 5:00 am in Pakistan, on clocks across Canada.",
       table: {
-        caption: "Start time of the same class across Canada",
-        head: ["Time zone", "Winter", "Summer"],
+        caption: "The same class, coast to coast",
+        head: ["Where you live", "Winter", "Summer"],
         rows: [
-          ["Pacific\nVancouver, Surrey", "4:00 pm", "5:00 pm"],
-          ["Mountain\nCalgary, Edmonton", "5:00 pm", "6:00 pm"],
-          ["Saskatchewan\nSaskatoon, Regina", "6:00 pm", "6:00 pm"],
-          ["Central\nWinnipeg", "6:00 pm", "7:00 pm"],
-          ["Eastern\nToronto, Mississauga, Ottawa, Montreal", "7:00 pm", "8:00 pm"],
-          ["Atlantic\nHalifax", "8:00 pm", "9:00 pm"],
+          ["British Columbia\nVancouver, Surrey, Burnaby", "5:00 pm", "5:00 pm"],
+          ["Alberta\nCalgary, Edmonton", "6:00 pm", "6:00 pm"],
+          ["Saskatchewan\nRegina, Saskatoon", "6:00 pm", "6:00 pm"],
+          ["Manitoba\nWinnipeg", "7:00 pm", "7:00 pm"],
+          ["Ontario and Quebec\nToronto, Mississauga, Ottawa, Montreal", "7:00 pm", "8:00 pm"],
+          ["Maritimes\nHalifax, Moncton, Charlottetown", "8:00 pm", "9:00 pm"],
+          ["Newfoundland\nSt. John's", "8:30 pm", "9:30 pm"],
         ],
       },
     },
     {
-      heading: "When the clocks change",
-      body: "Pakistan does not change its clocks, but most of Canada does. On the second Sunday in March, when your clocks go forward, the class moves one hour later on your clock, and on the first Sunday in November it moves back. Saskatchewan does not change, so the time stays the same there all year. The kids' portal always shows the right local time, and if the new time does not suit your family, tell us and the class moves to a time that does.",
-    },
-    {
-      heading: "Courses for every stage",
+      heading: "Which provinces still change their clocks",
+      body: "This changed in 2026, so older timetables may be wrong for you. Pakistan never changes its clocks, which means your class time only moves if your own clock does.",
       points: [
-        "Noorani Qaida: Arabic letters, sounds, joining and harakat for beginners from about age 5",
-        "Quran reading with tajweed: reading from the mushaf, corrected line by line",
-        "Short surahs and duas to memorise, with each one tracked until it is learned",
-        "Namaz for kids: how to pray, with pictures and audio for every part",
+        "British Columbia, Alberta and Manitoba stopped changing in 2026 and now stay on summer time. Saskatchewan already kept one time all year. In these provinces your class stays at the same hour in every season.",
+        "Most of Ontario and Quebec, and all of Atlantic Canada, still change. When clocks go forward on March 14, 2027, a 7:00 pm class in Toronto becomes 8:00 pm.",
+        "If the later hour is too close to bedtime, tell us before March and we will agree on an earlier one.",
+        "A few border and northern communities follow their own rules. The kids' portal shows the next class in the time on your own device.",
       ],
     },
     {
-      heading: "Why families in Canada choose one-to-one classes",
-      points: [
-        "No driving to weekend Islamic school through the winter: your child learns at home",
-        "30 minutes, one teacher and one child, never a group",
-        "By voice, with no camera needed",
-        "Mistakes are corrected the moment they happen, so they do not become habits",
-      ],
+      heading: "Classes in Ramadan 2027",
+      body: "Ramadan is expected to begin around February 8, 2027, depending on the moon. In much of Canada, sunset then falls right in the after-school hours, so it helps to plan class around iftar. Follow your own masjid for the exact time.",
+      table: {
+        caption: "Approximate sunset, to help you choose a class time",
+        head: ["City", "Feb 8", "March 8"],
+        rows: [
+          ["Vancouver", "6:20 pm", "7:05 pm"],
+          ["Calgary", "6:40 pm", "7:30 pm"],
+          ["Winnipeg", "6:35 pm", "7:20 pm"],
+          ["Toronto", "5:35 pm", "6:15 pm"],
+          ["Montreal", "5:10 pm", "5:50 pm"],
+          ["Halifax", "5:30 pm", "6:10 pm"],
+        ],
+      },
     },
     {
-      heading: "Progress you can see",
-      points: [
-        "Every class logged with the date and the page your child reached",
-        "Progress through the Quran shown para by para",
-        "A monthly report for parents with attendance and where your child is",
-      ],
+      heading: "No winter drive to class",
+      body: "On a dark January evening, nobody has to scrape the car or cross town in the snow. Your child opens the kids' portal on a phone, tablet or computer and reads to the teacher for 30 minutes. It works the same on a snow day, in the March break or at the cottage, as long as the internet is steady. Classes are by voice, so no camera is needed.",
     },
     {
-      heading: "Your child's teacher",
-      body: "Every class is taught by Hafiz Yasir Amjad, who has taught the Quran since 2016. Nearly 25 students have finished the whole Quran in these classes, each at least twice. Your child keeps the same teacher from start to finish.",
+      heading: "Alongside weekend Islamic school",
+      body: "If your child reads the Quran once a week in a full classroom, a weekday class adds time to read aloud to one teacher, who stops at a mistake and fixes it there. You can keep weekend school for friends and Islamic studies and use our class for reading, or learn with us alone.",
+    },
+    {
+      heading: "Who teaches, and what",
+      body: "Hafiz Yasir Amjad teaches every class himself and has taught the Quran since 2016. Beginners start with the letters in Noorani Qaida, readers work on the Quran with tajweed, and everyone learns short surahs, duas and namaz along the way. After each class the lesson is logged, and once a month you get a report on attendance and progress.",
     },
   ],
   related: [
+    {
+      href: "/ramadan-chart-for-kids",
+      label: "Free Ramadan chart",
+      text: "add your child's name and goals, then print it or save it",
+    },
     {
       href: "/quran-practice-at-home",
       label: "Quran practice at home",
@@ -108,33 +117,33 @@ const COURSE: Course = {
     {
       href: "/online-quran-classes-usa",
       label: "Online Quran classes in the USA",
-      text: "class times for US time zones",
+      text: "class times for American time zones",
     },
   ],
   faqs: [
     {
-      q: "Do you teach children in Canada?",
-      a: "Yes. There are no fixed slots: the class is set at whatever time suits your child in your Canadian time zone, usually after school, and the kids' portal shows each class in your local time.",
+      q: "Do class times change in BC, Alberta or Manitoba in winter?",
+      a: "No. Since 2026 these provinces stay on the same time all year, as Saskatchewan already did, and Pakistan does not change its clocks either. A 6:00 pm class in Calgary stays at 6:00 pm in every season.",
     },
     {
-      q: "What happens to the class time when the clocks change?",
-      a: "Pakistan does not use daylight saving time, so in summer the class is one hour later on a Canadian clock than in winter, except in Saskatchewan. The kids' portal always shows the correct local time, and if the summer time does not suit you, the class moves to a time that does.",
+      q: "We are in Ontario. Will our class move in March?",
+      a: "In most of Ontario, yes: your clocks go forward on March 14, 2027, so the same class is one hour later for you until November. If that is too late for your child, we can agree on an earlier time.",
+    },
+    {
+      q: "Is 8:30 pm too late for a young child in Newfoundland or the Maritimes?",
+      a: "It can be. The 5:00 am Pakistan class in our table is only an example. Tell us your child's bedtime on WhatsApp and we will look for an earlier time that works for you both.",
     },
     {
       q: "Can I pay in Canadian dollars?",
-      a: "Yes. Fees are paid monthly in Canadian dollars and depend on how many classes a week your child takes. Message us for the current fees; the first class is a free trial.",
+      a: "Yes. Fees are monthly, in Canadian dollars, and depend on how many classes a week your child takes. Message us for the current fees. The first class is a free trial.",
     },
     {
-      q: "Is one-to-one better than a group class at the masjid?",
-      a: "Both have a place. In a one-to-one class the teacher listens to every line your child reads and corrects it straight away, so children who are shy or who have fallen behind in a group often move faster.",
+      q: "Can my child keep going to weekend Islamic school?",
+      a: "Yes. A short weekday lesson adds reading practice between weekends, so the two work well together. Tell the teacher what your child is reading at weekend school.",
     },
     {
-      q: "What age can my child start?",
-      a: "Children start from about 4 or 5 years old with Noorani Qaida. Older children and teens join at their own level, from Qaida to reading the Quran with tajweed.",
-    },
-    {
-      q: "Do you teach hifz?",
-      a: "No, we do not offer full hifz. Children memorise short surahs and everyday duas as part of their classes, and the teacher tracks each one until it is learned.",
+      q: "Which grade should my child be in to start?",
+      a: "There is no grade to wait for. Children can begin the Arabic letters at about 4 or 5, around the time they start kindergarten, and older children and teens join at their own reading level.",
     },
   ],
 }
