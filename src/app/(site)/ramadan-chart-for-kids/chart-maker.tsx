@@ -80,7 +80,7 @@ async function chartPng(inner: string, family: string) {
 
 /** Name, goals, design and color in; a chart to print or save out. Nothing is stored or sent. */
 export function ChartMaker() {
-  const [design, setDesign] = useState<DesignName>("Moonlight")
+  const [design, setDesign] = useState<DesignName>("Lantern")
   const [theme, setTheme] = useState<ThemeName>("Lilac")
   const [name, setName] = useState("")
   const [picked, setPicked] = useState([0, 1, 2, 3])
@@ -116,13 +116,22 @@ export function ChartMaker() {
 
   const total = picked.length + (own.trim() ? 1 : 0)
   const full = total >= MAX_GOALS
-  const svgs = useMemo(() => {
-    const goals = picked.map((i) => GOALS[i])
-    if (own.trim()) goals.push({ label: own.trim(), color: OWN_GOAL_COLOR })
-    return Object.fromEntries(
-      DESIGNS.map((d) => [d, chartSvg(d, theme, name, goals, measure)]),
-    ) as Record<DesignName, string>
-  }, [theme, name, picked, own, measure])
+  const goals = useMemo(() => {
+    const list = picked.map((i) => GOALS[i])
+    if (own.trim()) list.push({ label: own.trim(), color: OWN_GOAL_COLOR })
+    return list
+  }, [picked, own])
+  const thumbs = useMemo(
+    () => DESIGNS.map((d) => chartSvg(d, theme, name, goals, measure, `t-${d}`)),
+    [theme, name, goals, measure],
+  )
+  // Its own ids: the thumbnails are hidden in print, and hidden gradients don't draw.
+  const svg = useMemo(
+    () => chartSvg(design, theme, name, goals, measure, "chart"),
+    [design, theme, name, goals, measure],
+  )
+  const at = DESIGNS.indexOf(design)
+  const touch = useRef(0)
 
   /** After a design or color tap: if most of the chart is off screen, bring it up under the pickers. */
   function showChart() {
@@ -132,12 +141,17 @@ export function ChartMaker() {
     look.current?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" })
   }
 
+  function choose(i: number) {
+    setDesign(DESIGNS[(i + DESIGNS.length) % DESIGNS.length])
+    showChart()
+  }
+
   async function save() {
     if (!chart.current || saving) return
     setSaving(true)
     setMessage("")
     try {
-      const blob = await chartPng(svgs[design], getComputedStyle(chart.current).fontFamily)
+      const blob = await chartPng(svg, getComputedStyle(chart.current).fontFamily)
       const file = new File([blob], "ramadan-chart.png", { type: "image/png" })
       if (matchMedia("(pointer: coarse)").matches) {
         // Phones: a file download is easy to lose, and sharing needs a fresh tap. So show the
@@ -182,32 +196,74 @@ export function ChartMaker() {
       <div ref={look} className="scroll-mt-24 space-y-5 print:hidden lg:col-start-1 lg:space-y-8">
         <fieldset className="min-w-0">
           <legend className={LEGEND}>Design</legend>
-          <div className="grid grid-cols-4 gap-2.5 sm:gap-3.5">
-            {DESIGNS.map((d) => (
-              <label
-                key={d}
-                className={`relative cursor-pointer text-center text-sm font-semibold leading-tight sm:text-base ${FOCUS}`}
-              >
-                <input
-                  type="radio"
-                  name="design"
-                  className="absolute opacity-0"
-                  aria-label={d}
-                  checked={design === d}
-                  onChange={() => {
-                    setDesign(d)
-                    showChart()
+          {/* The charts stand in a ring: the chosen one faces you, the others turn away. */}
+          <div
+            className="relative h-[196px] touch-pan-y overflow-x-clip [perspective:900px] sm:h-[250px]"
+            onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              const moved = e.changedTouches[0].clientX - touch.current
+              if (Math.abs(moved) > 40) choose(at + (moved < 0 ? 1 : -1))
+            }}
+          >
+            {DESIGNS.map((d, i) => {
+              const n = DESIGNS.length
+              const half = Math.floor(n / 2)
+              const away = ((i - at + half + n) % n) - half
+              const far = Math.abs(away)
+              return (
+                <label
+                  key={d}
+                  className={`absolute left-1/2 top-2 -ml-[66px] w-[132px] cursor-pointer rounded-md transition-[transform,filter] duration-500 ease-out motion-reduce:transition-none sm:-ml-[86px] sm:w-[172px] ${FOCUS}`}
+                  style={{
+                    transform: `translateX(${Math.sign(away) * (far ? 28 + far * 44 : 0)}%) translateZ(${far * -110}px) rotateY(${Math.sign(away) * -38}deg)`,
+                    zIndex: 10 - far,
+                    filter: far ? `brightness(${1 - far * 0.05})` : undefined,
                   }}
-                />
+                >
+                  <input
+                    type="radio"
+                    name="design"
+                    className="absolute opacity-0"
+                    aria-label={d}
+                    checked={design === d}
+                    onChange={() => choose(i)}
+                  />
+                  <svg
+                    viewBox="0 0 800 1080"
+                    aria-hidden="true"
+                    className={`block h-auto w-full rounded-md ${far ? "shadow-[0_6px_14px_rgba(46,58,47,0.22)]" : "shadow-[0_2px_4px_rgba(46,58,47,0.18),0_16px_26px_-6px_rgba(46,58,47,0.42)]"}`}
+                    dangerouslySetInnerHTML={{ __html: thumbs[i] }}
+                  />
+                </label>
+              )
+            })}
+          </div>
+          <div className="mt-1 flex items-center justify-center gap-3">
+            {([-1, 1] as const).map((step) => (
+              <button
+                key={step}
+                type="button"
+                aria-label={step < 0 ? "Previous design" : "Next design"}
+                onClick={() => choose(at + step)}
+                className={`grid h-11 w-11 place-items-center rounded-full bg-white text-[#2E3A2F] shadow-[0_1px_2px_rgba(46,58,47,0.2),0_5px_12px_-3px_rgba(46,58,47,0.3)] ${step > 0 ? "order-2" : ""}`}
+              >
                 <svg
-                  viewBox="0 0 800 1080"
+                  viewBox="0 0 24 24"
                   aria-hidden="true"
-                  className={`mb-2 block h-auto w-full border border-[#DCD0B4] ${design === d ? "outline outline-[3px] outline-offset-1 outline-[#2E3A2F]" : ""}`}
-                  dangerouslySetInnerHTML={{ __html: svgs[d] }}
-                />
-                {d}
-              </label>
+                  className="h-5 w-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d={step < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+                </svg>
+              </button>
             ))}
+            <span className="order-1 w-32 text-center text-lg font-bold" aria-live="polite">
+              {design}
+            </span>
           </div>
         </fieldset>
         <fieldset className="flex min-w-0 items-center gap-5 lg:block">
@@ -230,7 +286,9 @@ export function ChartMaker() {
                 />
                 <span
                   className={`mx-auto block h-11 w-11 lg:mb-1.5 lg:h-14 lg:w-14 rounded-full border-4 border-[#FEF7EC] ${theme === t ? "ring-[3px] ring-[#2E3A2F]" : ""}`}
-                  style={{ background: THEMES[t].mid }}
+                  style={{
+                    background: `radial-gradient(circle at 34% 28%, #fff, ${THEMES[t].soft} 34%, ${THEMES[t].mid} 100%)`,
+                  }}
                 />
                 <span className="sr-only lg:not-sr-only">{t}</span>
               </label>
@@ -243,8 +301,8 @@ export function ChartMaker() {
           viewBox="0 0 800 1080"
           role="img"
           aria-label={`Preview: ${chartTitle(name)}, ${design} design, 30 days with ${total} daily goals`}
-          className="chart-sheet block h-auto w-full lg:sticky lg:top-24 shadow-[0_10px_34px_rgba(46,58,47,0.16)]"
-          dangerouslySetInnerHTML={{ __html: svgs[design] }}
+          className="chart-sheet block h-auto w-full lg:sticky lg:top-24 rounded-lg shadow-[0_1px_3px_rgba(46,58,47,0.16),0_12px_24px_-8px_rgba(46,58,47,0.24),0_40px_60px_-24px_rgba(46,58,47,0.38)]"
+          dangerouslySetInnerHTML={{ __html: svg }}
         />
       </div>
       <div className="print:hidden lg:col-start-1">

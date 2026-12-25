@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-25] - Ramadan chart maker: lantern design, soft 3D charts, carousel picker
+* **Scope:** `src/lib/ramadan-chart.ts` gains the Lantern design (now the default) and soft shading on the other four; `chart-maker.tsx` shows the designs as a 3D carousel (tap, swipe, arrows or keyboard). `hero.tsx` has the same soft depth, with two lanterns on wide screens.
+* **Updated:** `okf/architecture/seo-and-public-pages.md`.
+
 ### [2026-12-25] - Canada page rewritten, wrong winter times fixed
 * **Fix:** BC, Alberta and Manitoba stopped changing their clocks in 2026, so the winter times shown for Vancouver, Calgary, Edmonton and Winnipeg were an hour early.
 * **Scope:** `(site)/online-quran-classes-canada/page.tsx` now leads with Canada-only content (times by province including Newfoundland, who still changes clocks, Ramadan 2027 sunsets, winter, weekend school) so it no longer reads like the USA page. `llms.txt` updated.
