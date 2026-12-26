@@ -13,6 +13,9 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-26] - Teacher header date and namaz step cards
+* **Scope:** `topbar.tsx` works out the Islamic date in the browser (prerendered pages carried the build day, a hydration error on every teacher page); `namaz-step-card.tsx` shows its picture in full colour.
+
 ### [2026-12-25] - Ramadan chart maker: lantern design, soft 3D charts, carousel picker
 * **Scope:** `src/lib/ramadan-chart.ts` gains the Lantern design (now the default) and soft shading on the other four; `chart-maker.tsx` shows the designs as a 3D carousel (tap, swipe, arrows or keyboard). `hero.tsx` has the same soft depth, with two lanterns on wide screens.
 * **Updated:** `okf/architecture/seo-and-public-pages.md`.

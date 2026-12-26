@@ -3,7 +3,7 @@
 import * as Popover from "@radix-ui/react-popover"
 import { CalendarDays, ChevronDown, LogOut, Menu } from "lucide-react"
 import Link from "next/link"
-import type { ReactNode } from "react"
+import { type ReactNode, useEffect, useState } from "react"
 
 import { Brand } from "@/components/brand"
 import { BrandLogo } from "@/components/brand-logo"
@@ -11,7 +11,7 @@ import { NotificationBell } from "@/components/notification-bell"
 import { NotificationCompose } from "@/components/notification-compose"
 import { useSidebarVisibility } from "@/components/sidebar-visibility"
 import { ThemeSwitch } from "@/components/theme-switch"
-import { getHijriToday, ordinalDay } from "@/lib/hijri"
+import { getHijriToday, type HijriDate, ordinalDay } from "@/lib/hijri"
 import { useCurrentUser } from "@/lib/use-current-user"
 
 const avatarStyle = { background: "hsl(var(--primary))" }
@@ -33,7 +33,9 @@ function PortalTopBar({
   actions?: ReactNode
   onMenuClick: () => void
 }) {
-  const hijri = getHijriToday()
+  // Pages are prerendered, so a date worked out while rendering is the build day's.
+  const [hijri, setHijri] = useState<HijriDate | null>(null)
+  useEffect(() => setHijri(getHijriToday()), [])
   return (
     <header className="sticky top-0 z-30 flex h-[72px] shrink-0 items-center justify-between gap-2.5 border-b-[0.5px] border-card-border bg-card-surface-area px-3 lg:px-5">
       {/* Below lg: menu button + logo (the sidebar is a drawer there) */}
@@ -65,7 +67,7 @@ function PortalTopBar({
         </span>
         <span className="min-w-0">
           <span className="block whitespace-nowrap text-sm font-semibold leading-5 text-text-primary">
-            {ordinalDay(hijri.day)} {hijri.monthInfo.name} {hijri.year} AH
+            {hijri ? `${ordinalDay(hijri.day)} ${hijri.monthInfo.name} ${hijri.year} AH` : "\u00a0"}
           </span>
           <span className="block text-xs leading-4 text-text-tertiary">Islamic date</span>
         </span>

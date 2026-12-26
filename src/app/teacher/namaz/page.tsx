@@ -240,7 +240,6 @@ export default function NamazAdminPage() {
                 title={step.title}
                 imageUrl={step.image_url}
                 cardColor={step.card_color}
-                clickable={false}
               />
               <div className="flex flex-wrap gap-1">
                 <Button
