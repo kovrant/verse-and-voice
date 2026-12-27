@@ -13,6 +13,11 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-27] - Ramadan chart counter
+* **Scope:** `/ramadan-chart-for-kids` counts prints, saves and shares through the public route `/api/chart-count`; totals show in a "Ramadan chart" card on the teacher's Today page. Counts only on the production deployment, once per button and design per page visit. Privacy page updated.
+* **Limits:** the route needs no login, so taps can be faked; it takes only same-origin requests and a row stops at 2000 a day.
+* **Updated:** `okf/database/schema-overview.md`, `okf/database/migration-pipeline.md`.
+
 ### [2026-12-27] - Teaching languages, trial length and qalqala example
 * **Facts from the owner:** lessons are explained in English or Urdu; the free trial lasts 1 or 2 days and needs no card. Added to the homepage, FAQ, terms, USA and Canada pages, `llms.txt` and `availableLanguage`.
 * **Fix:** the qalqala example in the Qaida lessons guide is now الْفَلَقْ (stopping on it), chosen by the owner instead of اَحْمَد.

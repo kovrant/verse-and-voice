@@ -18,7 +18,7 @@ export default function PrivacyPage() {
     <SitePage
       title="Privacy Policy"
       intro="We teach children, so we keep as little information as we can and look after it carefully. This page explains what we collect, why, and the choices you have."
-      updated="20 October 2026"
+      updated="27 December 2026"
     >
       <h2>Who we are</h2>
       <p>
@@ -63,6 +63,10 @@ export default function PrivacyPage() {
           <strong>Website visits</strong>: anonymous, cookie-free statistics (pages viewed, country,
           device type and the site that referred you) through Vercel Web Analytics. These cannot be
           used to identify you.
+        </li>
+        <li>
+          <strong>Ramadan chart</strong>: we count how many times charts are printed, saved or
+          shared, and which design was used. Your child&apos;s name and goals stay on your device.
         </li>
       </ul>
 

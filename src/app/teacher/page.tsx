@@ -6,6 +6,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
 
+import { ChartCountsCard } from "@/components/chart-counts-card"
 import { type ClassStudent } from "@/components/class-student-card"
 import { ClassTodayAttendance } from "@/components/class-today-attendance"
 import { FeeDisplay } from "@/components/fee-display"
@@ -176,6 +177,8 @@ export default function TodayPage() {
               </Link>
             )}
           </Card>
+
+          <ChartCountsCard />
         </div>
       </div>
     </div>

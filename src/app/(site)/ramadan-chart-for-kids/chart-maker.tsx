@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 
+import { type ChartAction } from "@/lib/chart-counts"
 import {
   chartSvg,
   chartTitle,
@@ -78,7 +79,7 @@ async function chartPng(inner: string, family: string) {
   )
 }
 
-/** Name, goals, design and color in; a chart to print or save out. Nothing is stored or sent. */
+/** Name, goals, design and color in; a chart to print or save out. Only the tapped button and design are counted. */
 export function ChartMaker() {
   const [design, setDesign] = useState<DesignName>("Lantern")
   const [theme, setTheme] = useState<ThemeName>("Lilac")
@@ -132,6 +133,19 @@ export function ChartMaker() {
   )
   const at = DESIGNS.indexOf(design)
   const touch = useRef(0)
+  const counted = useRef(new Set<string>())
+
+  /** Adds 1 to the teacher's daily number, once per button and design. Never the name or goals. */
+  function count(action: ChartAction) {
+    const key = `${action} ${design}`
+    if (counted.current.has(key)) return
+    counted.current.add(key)
+    fetch("/api/chart-count", {
+      method: "POST",
+      body: JSON.stringify({ action, design }),
+      keepalive: true,
+    }).catch(() => {})
+  }
 
   /** After a design or color tap: if most of the chart is off screen, bring it up under the pickers. */
   function showChart() {
@@ -166,6 +180,7 @@ export function ChartMaker() {
         download(file)
         setMessage("Saved as ramadan-chart.png. Look in your downloads.")
       }
+      count("saved")
     } catch {
       setMessage(
         "The picture couldn't be made here. Open this page in Chrome or Safari and try again.",
@@ -374,7 +389,10 @@ export function ChartMaker() {
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={() => {
+              count("printed")
+              window.print()
+            }}
             className="h-14 flex-auto rounded-full border-2 border-[#2E3A2F] bg-[#2E3A2F] px-7 text-lg font-bold text-white"
           >
             Print the chart
@@ -417,7 +435,12 @@ export function ChartMaker() {
                 <button
                   type="button"
                   // Closing the share menu rejects; the picture is still here to save.
-                  onClick={() => navigator.share({ files: [shot.file] }).catch(() => {})}
+                  onClick={() =>
+                    navigator
+                      .share({ files: [shot.file] })
+                      .then(() => count("shared"))
+                      .catch(() => {})
+                  }
                   className="h-12 flex-1 rounded-full bg-[#2E3A2F] px-5 font-bold text-white"
                 >
                   Share
