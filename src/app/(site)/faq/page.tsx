@@ -34,6 +34,10 @@ const FAQS: { q: string; a: string }[] = [
     a: "Each class is one teacher and one child, by voice. The child opens the kids' portal and sees the same Qaida or Quran page as the teacher. When the teacher turns the page or points to a line, the child's screen follows, so the child always knows where to read.",
   },
   {
+    q: "How long is each class, and how many days a week?",
+    a: "Each class is 30 minutes, 3 to 5 days a week, at a time that suits your time zone.",
+  },
+  {
     q: "Does my child need a camera?",
     a: "No. Classes are taught by voice, so your child only needs a phone, tablet or computer with a speaker, a microphone and a steady internet connection.",
   },
@@ -158,7 +162,11 @@ export default function FaqPage() {
           <Link href="/online-quran-classes-canada" className="!text-[#E3B04B]">
             Canada
           </Link>
-          .
+          . Getting ready for Ramadan? Make a{" "}
+          <Link href="/ramadan-chart-for-kids" className="!text-[#E3B04B]">
+            free Ramadan chart
+          </Link>{" "}
+          for your child.
         </p>
       </div>
     </SitePage>

@@ -157,6 +157,11 @@ export default function QuranPracticeAtHomePage() {
           short day
         </li>
       </ul>
+      <p>
+        In Ramadan, a chart on the fridge helps. You can make a{" "}
+        <Link href="/ramadan-chart-for-kids">free Ramadan chart with your child&apos;s name</Link>{" "}
+        and let them check off each day they read.
+      </p>
 
       <h2>What to practice, and what not to</h2>
       <p>

@@ -72,7 +72,7 @@ const COURSE: Course = {
       points: [
         "No driving to weekend school: your child learns at home on weekday evenings",
         "The teacher hears every letter your child reads and corrects it straight away, which a busy group class cannot do",
-        "By voice, with no camera needed",
+        "30 minutes a class, 3 to 5 days a week, by voice, with no camera needed",
         "The same teacher every class, from the first letter to the last para",
       ],
     },
@@ -109,6 +109,11 @@ const COURSE: Course = {
       href: "/online-quran-classes-canada",
       label: "Online Quran classes in Canada",
       text: "class times for Canadian time zones",
+    },
+    {
+      href: "/ramadan-chart-for-kids",
+      label: "Free Ramadan chart",
+      text: "add your child's name, choose their goals and print it",
     },
   ],
   faqs: [

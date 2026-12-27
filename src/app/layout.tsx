@@ -29,10 +29,14 @@ const body = localFont({
   display: "swap",
 })
 
+// Only the two fonts above are preloaded. The rest (about 760 KB) load when a page
+// actually uses them; preloading all 13 files made every page slow on phones.
+
 // Inter — teacher portal UI (NextAdmin's face). Variable weight, Latin subset.
 const inter = localFont({
   src: "./fonts/inter.woff2",
   variable: "--font-inter",
+  preload: false,
   weight: "100 900",
   display: "swap",
 })
@@ -46,6 +50,7 @@ const scheherazade = localFont({
     { path: "./fonts/scheherazade-new-arabic-700.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-scheherazade",
+  preload: false,
   display: "swap",
 })
 
@@ -57,6 +62,7 @@ const naskh = localFont({
     { path: "./fonts/noto-naskh-arabic-700.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-naskh",
+  preload: false,
   display: "swap",
 })
 
@@ -69,6 +75,7 @@ const arabic = localFont({
     { path: "./fonts/amiri-arabic-700.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-arabic",
+  preload: false,
   display: "swap",
 })
 

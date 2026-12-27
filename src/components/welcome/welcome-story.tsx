@@ -72,6 +72,7 @@ body{background:transparent!important;color:#2E3A2F}
 .vvw .hilal{width:92px;height:92px}.vvw .wa-float{width:60px;height:60px}
 .vvw .juz{min-width:88px;min-height:64px;padding:10px 16px 8px}
 @media (min-width:761px){.vvw .progress{display:none}}
+@media (min-width:761px) and (max-width:900px){.vvw .wordmark{display:none}}
 @media (max-width:760px){.vvw .only-wide{display:none}.vvw .only-phone{display:block;margin:2px 0 6px}.vvw .topbar .cta{display:none!important}.vvw .sidenav{display:none!important}.vvw .hilal{width:64px;height:64px}.vvw .wa-float{width:52px;height:52px}}
 @media (max-width:480px){.vvw .phones{flex-direction:column;align-items:center;gap:16px!important}.vvw .phone{width:min(100%,270px);max-width:270px!important;flex:0 0 auto!important;transform-origin:center bottom!important}.vvw .mushaf-line{font-size:15px!important}.vvw .juz{min-width:66px;min-height:56px;padding:8px 10px 6px}.vvw .juz .nm{font-size:16px!important}}
 @keyframes vvWrite{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
@@ -1344,8 +1345,8 @@ export function WelcomeStory({ defaultAge = "little" }: { defaultAge?: AgeBand }
                 } as CSSProperties
               }
             >
-              Live one-to-one classes by voice, from the first Arabic letter to the last para, with
-              a teacher who listens.
+              Live one-to-one classes by voice for children in the USA, Canada, the Gulf and beyond,
+              from the first Arabic letter to the last para, with a teacher who listens.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
               <SunrisePill href="#ch10" label="Book a free trial" delay=".8s" />
@@ -1560,8 +1561,9 @@ export function WelcomeStory({ defaultAge = "little" }: { defaultAge?: AgeBand }
               The first letters
             </h2>
             <p style={{ ...para(), color: "#2E3A2F" }}>
-              We begin with Norani Qaida. Every letter has a sound, every sound has a shape. Your
-              teacher listens, corrects gently, and celebrates the first time you get it right.
+              We begin with <a href="/noorani-qaida">Noorani Qaida</a>. Every letter has a sound,
+              every sound has a shape. Your teacher listens, corrects gently, and celebrates the
+              first time you get it right.
             </p>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 28, alignItems: "center" }}>
@@ -2487,7 +2489,7 @@ export function WelcomeStory({ defaultAge = "little" }: { defaultAge?: AgeBand }
                   >
                     Certificate
                   </span>
-                  <span style={f(700, "20px", "1.15", HEAD)}>Norani Qaida, completed</span>
+                  <span style={f(700, "20px", "1.15", HEAD)}>Noorani Qaida, completed</span>
                   <span style={f(400, "14px", "1.3", BODY)}>
                     Awarded to your child · Verse &amp; Voice
                   </span>
@@ -2808,6 +2810,13 @@ export function WelcomeStory({ defaultAge = "little" }: { defaultAge?: AgeBand }
               <p style={para()}>
                 See every class, every para, every quiz. A one-page report each month. Times in your
                 own timezone.
+              </p>
+              <p style={para()}>
+                Classes are 30 minutes, 3 to 5 days a week. See class times for families in{" "}
+                <a href="/online-quran-classes-usa">the USA</a> and{" "}
+                <a href="/online-quran-classes-canada">Canada</a>, how we teach{" "}
+                <a href="/tajweed-for-kids">tajweed</a>, or make a{" "}
+                <a href="/ramadan-chart-for-kids">free Ramadan chart</a> for your child.
               </p>
             </div>
             <div style={col(12)}>

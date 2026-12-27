@@ -9,11 +9,12 @@ import { ChartMaker } from "./chart-maker"
 import { RamadanHero } from "./hero"
 
 const PATH = "/ramadan-chart-for-kids"
+// ponytail: the year is typed here, in the title, intro, FAQ and llms.txt; change all of them for 2028.
 const DESCRIPTION =
-  "Make a free printable Ramadan chart with your child's name and daily goals: fasting, salah, Quran and duas. Pick a calm design and print it. No sign-up."
+  "Free printable Ramadan 2027 chart: add your child's name and daily goals (fasting, salah, Quran, duas), then print it or save it as a picture. No sign-up."
 
 export const metadata: Metadata = pageMetadata(
-  "Free Printable Ramadan Chart for Kids",
+  "Free Printable Ramadan Chart for Kids 2027",
   DESCRIPTION,
   PATH,
   {
@@ -23,6 +24,10 @@ export const metadata: Metadata = pageMetadata(
 )
 
 const FAQS = [
+  {
+    q: "When does Ramadan 2027 start?",
+    a: "Ramadan 2027 is expected to begin around February 8, depending on the moon. The days on the chart are numbered 1 to 30, not dated, so it works whichever day your family starts.",
+  },
   {
     q: "Is the Ramadan chart really free?",
     a: "Yes. There is nothing to pay and no sign-up. Make as many charts as you like, one for each child.",
@@ -88,7 +93,7 @@ export default function RamadanChartPage() {
       hero={
         <RamadanHero
           title="Make a free Ramadan chart for your child"
-          intro="Add a name, choose the goals, and print it for the fridge. There's nothing to sign up for."
+          intro="Add a name, choose the goals, and print it for the fridge, ready for Ramadan 2027. There's nothing to sign up for."
         />
       }
       bodyClassName="chart-prose"

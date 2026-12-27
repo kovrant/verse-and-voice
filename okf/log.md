@@ -16,6 +16,12 @@ tags:
 ### [2026-12-26] - Teacher header date and namaz step cards
 * **Scope:** `topbar.tsx` works out the Islamic date in the browser (prerendered pages carried the build day, a hydration error on every teacher page); `namaz-step-card.tsx` shows its picture in full colour.
 
+### [2026-12-26] - Quick fixes from the SEO audit
+* **Speed:** `app/layout.tsx` preloads 2 fonts instead of 13; the others load when used.
+* **Wording and links:** homepage says which countries it serves, gives the class length and links to the Qaida, tajweed, USA, Canada and Ramadan chart pages; class length added to the FAQ, USA page and `llms.txt`; the chart page says 2027 and is linked from home, FAQ, USA and practice-at-home.
+* **Fix:** the homepage "Free trial" button was cut off between 761 and about 860px; the wordmark now hides up to 900px.
+* **Updated:** `okf/architecture/seo-and-public-pages.md`.
+
 ### [2026-12-25] - Ramadan chart maker: lantern design, soft 3D charts, carousel picker
 * **Scope:** `src/lib/ramadan-chart.ts` gains the Lantern design (now the default) and soft shading on the other four; `chart-maker.tsx` shows the designs as a 3D carousel (tap, swipe, arrows or keyboard). `hero.tsx` has the same soft depth, with two lanterns on wide screens.
 * **Updated:** `okf/architecture/seo-and-public-pages.md`.
