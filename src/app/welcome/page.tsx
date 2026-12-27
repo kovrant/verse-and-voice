@@ -33,7 +33,7 @@ const STRUCTURED_DATA = {
         "@type": "ContactPoint",
         contactType: "admissions",
         telephone: SITE.phone,
-        availableLanguage: ["English"],
+        availableLanguage: ["English", "Urdu"],
       },
     },
     {

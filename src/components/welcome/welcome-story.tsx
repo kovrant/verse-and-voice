@@ -2812,8 +2812,8 @@ export function WelcomeStory({ defaultAge = "little" }: { defaultAge?: AgeBand }
                 own timezone.
               </p>
               <p style={para()}>
-                Classes are 30 minutes, 3 to 5 days a week. See class times for families in{" "}
-                <a href="/online-quran-classes-usa">the USA</a> and{" "}
+                Classes are 30 minutes, 3 to 5 days a week, explained in English or Urdu. See class
+                times for families in <a href="/online-quran-classes-usa">the USA</a> and{" "}
                 <a href="/online-quran-classes-canada">Canada</a>, how we teach{" "}
                 <a href="/tajweed-for-kids">tajweed</a>, or make a{" "}
                 <a href="/ramadan-chart-for-kids">free Ramadan chart</a> for your child.

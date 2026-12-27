@@ -74,6 +74,7 @@ const COURSE: Course = {
         "The teacher hears every letter your child reads and corrects it straight away, which a busy group class cannot do",
         "30 minutes a class, 3 to 5 days a week, by voice, with no camera needed",
         "The same teacher every class, from the first letter to the last para",
+        "Lessons explained in English or Urdu",
       ],
     },
     {

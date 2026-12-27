@@ -34,6 +34,10 @@ const FAQS: { q: string; a: string }[] = [
     a: "Each class is one teacher and one child, by voice. The child opens the kids' portal and sees the same Qaida or Quran page as the teacher. When the teacher turns the page or points to a line, the child's screen follows, so the child always knows where to read.",
   },
   {
+    q: "What language are the classes taught in?",
+    a: "The teacher explains the lessons in English or Urdu, whichever your child understands better. The reading itself is in Arabic, and your child does not need to know any Arabic to start.",
+  },
+  {
     q: "How long is each class, and how many days a week?",
     a: "Each class is 30 minutes, 3 to 5 days a week, at a time that suits your time zone.",
   },
@@ -47,7 +51,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Is there a free trial class?",
-    a: "Yes. The first class is a free trial with no obligation, so your child can meet the teacher and you can see how the lesson works before deciding.",
+    a: "Yes. The free trial lasts 1 or 2 days. There is no obligation and no card is needed, so your child can meet the teacher and you can see how the lesson works before deciding.",
   },
   {
     q: "My child is a complete beginner. Where do they start?",

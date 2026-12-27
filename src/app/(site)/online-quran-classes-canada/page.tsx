@@ -90,7 +90,7 @@ const COURSE: Course = {
     },
     {
       heading: "Who teaches, and what",
-      body: "Hafiz Yasir Amjad teaches every class himself and has taught the Quran since 2016. Beginners start with the letters in Noorani Qaida, readers work on the Quran with tajweed, and everyone learns short surahs, duas and namaz along the way. After each class the lesson is logged, and once a month you get a report on attendance and progress.",
+      body: "Hafiz Yasir Amjad teaches every class himself and has taught the Quran since 2016. Lessons are explained in English or Urdu. Beginners start with the letters in Noorani Qaida, readers work on the Quran with tajweed, and everyone learns short surahs, duas and namaz along the way. After each class the lesson is logged, and once a month you get a report on attendance and progress.",
     },
   ],
   related: [

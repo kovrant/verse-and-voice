@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-27] - Teaching languages, trial length and qalqala example
+* **Facts from the owner:** lessons are explained in English or Urdu; the free trial lasts 1 or 2 days and needs no card. Added to the homepage, FAQ, terms, USA and Canada pages, `llms.txt` and `availableLanguage`.
+* **Fix:** the qalqala example in the Qaida lessons guide is now الْفَلَقْ (stopping on it), chosen by the owner instead of اَحْمَد.
+
 ### [2026-12-27] - Fixes from the AI search check
 * **Wording:** one start age everywhere (join from about 4, most start the Qaida at about 5; confirmed by the owner); fuller "Does my child need a camera?" answer; both parent guides show when they were last updated.
 * **Structured data:** `TEACHER` in `site.ts` is one shared `Person` (founder on the homepage, author on the guides); `sameAs` adds Pinterest and the Ummah directory listing.

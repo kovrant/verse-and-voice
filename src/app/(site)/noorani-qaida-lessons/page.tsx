@@ -63,7 +63,7 @@ const LESSONS: [string, string, string][] = [
   [
     "Sukoon\nJazm",
     "A letter with no vowel that closes the sound, and the bounce of qalqala",
-    "اَحْمَد",
+    "الْفَلَقْ",
   ],
   ["Shaddah\nTashdeed", "A doubled letter, pressed and then read again", "رَبِّ"],
   [
@@ -100,7 +100,7 @@ const STRUCTURED_DATA = [
     description: DESCRIPTION,
     url: `${SITE.url}${PATH}`,
     image: `${SITE.url}/images/qaida-letter-card-baa.webp`,
-    dateModified: "2026-12-08",
+    dateModified: "2026-12-27",
     author: TEACHER,
     publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
   },
@@ -119,7 +119,7 @@ export default function NooraniQaidaLessonsPage() {
   return (
     <SitePage
       title={TITLE}
-      updated="December 8, 2026"
+      updated="December 27, 2026"
       intro="A guide for parents: what your child learns in each lesson of the Noorani Qaida, what it looks like on the page, and where children usually get stuck."
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(STRUCTURED_DATA)} />
@@ -211,9 +211,11 @@ export default function NooraniQaidaLessonsPage() {
 
       <h2>Sukoon and shaddah</h2>
       <p>
-        Sukoon (jazm) closes a sound with no vowel, as in اَحْمَد. Shaddah doubles a letter: your
-        child presses it once and reads it again, as in رَبِّ. The last lessons combine them in real
-        Quranic words, so by the end your child is reading the way the Quran is written.
+        Sukoon (jazm) closes a sound with no vowel. Some letters also bounce a little: when your
+        child stops at the end of the first verse of Surah Al-Falaq, the ق in الْفَلَقْ bounces.
+        This is called qalqala. Shaddah doubles a letter: your child presses it once and reads it
+        again, as in رَبِّ. The last lessons combine them in real Quranic words, so by the end your
+        child is reading the way the Quran is written.
       </p>
 
       <h2>How long each part takes</h2>
