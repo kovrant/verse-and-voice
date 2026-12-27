@@ -16,10 +16,23 @@ export const SITE = {
   phone: "+923310438768",
   // ponytail: no public mailbox yet; policy pages point to WhatsApp until one exists.
   email: "",
-  sameAs: [CONTACT.instagram, CONTACT.facebook],
+  sameAs: [
+    CONTACT.instagram,
+    CONTACT.facebook,
+    "https://www.pinterest.com/versenvoice/",
+    "https://theummah.io/resources/businesses/?biz=verse-voice",
+  ],
   // Priority markets: North America (teacher's morning = their evening) and the Gulf (strong currencies).
   areaServed: ["US", "CA", "BH", "KW", "QA", "AE", "OM", "SA", "GB"],
-  updated: "2026-12-26",
+  updated: "2026-12-27",
+} as const
+
+/** The teacher, as structured data. The shared @id tells search engines it is one person on every page. */
+export const TEACHER = {
+  "@type": "Person",
+  "@id": `${SITE.url}/#teacher`,
+  name: "Hafiz Yasir Amjad",
+  jobTitle: "Quran teacher",
 } as const
 
 /** Public, indexable pages. The sitemap is built from this list. */

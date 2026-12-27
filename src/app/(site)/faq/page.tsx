@@ -27,7 +27,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What ages are the classes for?",
-    a: "Children from about 4 years old up to teenagers. Little Readers (4 to 8) start with the Arabic letters, Young Reciters (9 to 13) read and memorise surahs, and Teens (14+) work at their own pace on reading and tajweed.",
+    a: "Children can join from about 4 years old, and we teach up to the teenage years. Most start the Noorani Qaida at about 5. Little Readers (4 to 8) start with the Arabic letters, Young Reciters (9 to 13) read and memorise surahs, and Teens (14+) work at their own pace on reading and tajweed.",
   },
   {
     q: "How do online Quran classes work?",
@@ -39,7 +39,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Does my child need a camera?",
-    a: "No. Classes are taught by voice, so your child only needs a phone, tablet or computer with a speaker, a microphone and a steady internet connection.",
+    a: "No. Every class at Verse & Voice is voice only, so your child is never on camera. They need a phone, tablet or computer with a speaker and a microphone, a steady internet connection and a quiet place to read. The child and the teacher see the same Qaida or Quran page on their screens. Your child reads aloud, and the teacher listens and corrects each sound straight away.",
   },
   {
     q: "Can you teach in US, Canadian or Gulf time zones?",

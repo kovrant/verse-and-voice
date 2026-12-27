@@ -13,6 +13,11 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-27] - Fixes from the AI search check
+* **Wording:** one start age everywhere (join from about 4, most start the Qaida at about 5; confirmed by the owner); fuller "Does my child need a camera?" answer; both parent guides show when they were last updated.
+* **Structured data:** `TEACHER` in `site.ts` is one shared `Person` (founder on the homepage, author on the guides); `sameAs` adds Pinterest and the Ummah directory listing.
+* **Updated:** `okf/architecture/seo-and-public-pages.md`.
+
 ### [2026-12-26] - Teacher header date and namaz step cards
 * **Scope:** `topbar.tsx` works out the Islamic date in the browser (prerendered pages carried the build day, a hydration error on every teacher page); `namaz-step-card.tsx` shows its picture in full colour.
 

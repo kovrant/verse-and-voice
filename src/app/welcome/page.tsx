@@ -2,7 +2,7 @@ import { Analytics } from "@vercel/analytics/next"
 import type { Metadata } from "next"
 
 import { WelcomeStory } from "@/components/welcome/welcome-story"
-import { COURSES, jsonLd, SITE } from "@/lib/site"
+import { COURSES, jsonLd, SITE, TEACHER } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE.title} | ${SITE.name}` },
@@ -27,6 +27,7 @@ const STRUCTURED_DATA = {
       description: SITE.description,
       telephone: SITE.phone,
       sameAs: SITE.sameAs,
+      founder: TEACHER,
       areaServed: SITE.areaServed,
       contactPoint: {
         "@type": "ContactPoint",

@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { WhatsAppButton } from "@/components/welcome/whatsapp-button"
-import { jsonLd, pageMetadata, SITE } from "@/lib/site"
+import { jsonLd, pageMetadata, SITE, TEACHER } from "@/lib/site"
 
 import { SiteFigure, SitePage } from "../prose"
 
@@ -67,12 +67,8 @@ const STRUCTURED_DATA = [
     description: DESCRIPTION,
     url: `${SITE.url}${PATH}`,
     image: `${SITE.url}/images/noorani-qaida-lesson-portal.webp`,
-    dateModified: "2026-12-09",
-    author: {
-      "@type": "Person",
-      name: "Hafiz Yasir Amjad",
-      jobTitle: "Quran teacher",
-    },
+    dateModified: "2026-12-27",
+    author: TEACHER,
     publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
   },
   {
@@ -90,6 +86,7 @@ export default function QuranPracticeAtHomePage() {
   return (
     <SitePage
       title={TITLE}
+      updated="December 27, 2026"
       intro="A few minutes a day between classes makes more difference than anything else. Here is how to make it happen, even if you can't read Arabic yourself."
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(STRUCTURED_DATA)} />

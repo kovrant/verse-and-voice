@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { WhatsAppButton } from "@/components/welcome/whatsapp-button"
-import { jsonLd, pageMetadata, SITE } from "@/lib/site"
+import { jsonLd, pageMetadata, SITE, TEACHER } from "@/lib/site"
 
 import { SiteFigure, SitePage } from "../prose"
 
@@ -101,11 +101,7 @@ const STRUCTURED_DATA = [
     url: `${SITE.url}${PATH}`,
     image: `${SITE.url}/images/qaida-letter-card-baa.webp`,
     dateModified: "2026-12-08",
-    author: {
-      "@type": "Person",
-      name: "Hafiz Yasir Amjad",
-      jobTitle: "Quran teacher",
-    },
+    author: TEACHER,
     publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
   },
   {
@@ -123,6 +119,7 @@ export default function NooraniQaidaLessonsPage() {
   return (
     <SitePage
       title={TITLE}
+      updated="December 8, 2026"
       intro="A guide for parents: what your child learns in each lesson of the Noorani Qaida, what it looks like on the page, and where children usually get stuck."
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(STRUCTURED_DATA)} />
