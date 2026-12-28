@@ -997,7 +997,9 @@ export default function StudentDetailPage() {
             </div>
           )}
 
-          {activeTab === "namaz" && <StudentNamazPanel studentId={student.id} />}
+          {activeTab === "namaz" && (
+            <StudentNamazPanel studentId={student.id} name={student.name} />
+          )}
 
           {activeTab === "trophies" && (
             <div className="animate-fade-in-up">

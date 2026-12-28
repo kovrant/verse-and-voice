@@ -27,9 +27,9 @@ import {
   wordChips,
 } from "@/lib/namaz"
 import { type MatPalette, partOfPattern, PATTERN_NAMES } from "@/lib/namaz-mat"
+import { type NamazSpot, type NamazStage, stageNames } from "@/lib/namaz-place"
 import { cn } from "@/lib/utils"
 
-type Stage = 0 | 1 | 2 | 3 | 4
 const PEEK_MS = 1800
 const PRAISE_MS = 1100
 const noop = () => {}
@@ -37,13 +37,17 @@ const noop = () => {}
 /**
  * One part of the prayer: see the position, listen, say it with fewer and fewer
  * words showing, play three quick questions, weave its pattern into the mat.
- * The parent keys this by part, so every lesson starts fresh.
+ * The parent holds the spot (slide and line), so it can be saved, and moved by
+ * the teacher. Without `onExit` it is the teacher's copy inside the student page.
  */
 export function NamazLesson({
   stops,
   index,
   palette,
   woven,
+  spot,
+  onSpot,
+  known = [],
   onWoven,
   onOpen,
   onExit,
@@ -52,25 +56,32 @@ export function NamazLesson({
   index: number
   palette: MatPalette
   woven: Set<string>
+  spot: NamazSpot
+  onSpot: (spot: NamazSpot) => void
+  /** Lines the teacher marked as known. */
+  known?: number[]
   onWoven: (key: string) => void
   onOpen: (index: number) => void
-  onExit: () => void
+  onExit?: () => void
 }) {
-  const [stage, setStage] = useState<Stage>(0)
   const stop = stops[index]
   // Until the teacher records a part there is nothing to hear, only words to read.
   const recorded = !!stop.part?.audio_url
-  const stages = ["See", recorded ? "Listen" : "Read", "Say", "Play", "Weave"]
+  const stages = stageNames(stop)
   const words = useMemo(
     () => (stop.part?.arabic_text ? arabicWords(stop.part.arabic_text) : []),
     [stop],
   )
+  // A part whose words were taken away has nothing to say.
+  const stage = spot.stage === 2 && !words.length ? 3 : spot.stage
+  const setStage = (next: NamazStage) => onSpot({ stage: next, line: spot.line })
   const top = useRef<HTMLDivElement>(null)
 
   // New screen: back to its top (the portal scrolls inside <main>).
+  const embedded = !onExit
   useEffect(() => {
-    top.current?.closest("main")?.scrollTo({ top: 0 })
-  }, [stage])
+    if (!embedded) top.current?.closest("main")?.scrollTo({ top: 0 })
+  }, [stage, embedded])
 
   const weave = () => {
     onWoven(stopKey(stop))
@@ -80,14 +91,16 @@ export function NamazLesson({
   return (
     <div ref={top} className="mx-auto flex w-full max-w-2xl flex-col gap-4 pb-6">
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onExit}
-          className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full border-[1.5px] border-border bg-card/90 px-4 text-[15px] font-bold text-foreground shadow-soft transition-transform hover:-translate-y-0.5 active:scale-[0.99]"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          My mat
-        </button>
+        {onExit && (
+          <button
+            type="button"
+            onClick={onExit}
+            className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full border-[1.5px] border-border bg-card/90 px-4 text-[15px] font-bold text-foreground shadow-soft transition-transform hover:-translate-y-0.5 active:scale-[0.99]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            My mat
+          </button>
+        )}
         {/* Any stage can be opened, so a teacher can say "go to Listen". Weave is earned by playing. */}
         <nav aria-label="Lesson stages" className="flex min-w-0 flex-1 gap-1.5">
           {stages.map((name, i) => (
@@ -95,7 +108,7 @@ export function NamazLesson({
               key={name}
               type="button"
               disabled={i === 4}
-              onClick={() => setStage(i as Stage)}
+              onClick={() => setStage(i as NamazStage)}
               aria-current={i === stage ? "step" : undefined}
               className="flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1"
             >
@@ -143,7 +156,16 @@ export function NamazLesson({
               </KidButton>
             </>
           )}
-          {stage === 2 && <Say stop={stop} words={words} onDone={() => setStage(3)} />}
+          {stage === 2 && (
+            <Say
+              stop={stop}
+              words={words}
+              line={spot.line}
+              known={known}
+              onLine={(line) => onSpot({ stage: 2, line })}
+              onDone={() => onSpot({ stage: 3, line: 0 })}
+            />
+          )}
           {stage === 3 && <Play stops={stops} index={index} words={words} onDone={weave} />}
           {stage === 4 && (
             <Weave
@@ -231,15 +253,31 @@ function hiddenWords(piece: NamazPiece, go: number, goes: number): Set<number> {
  * Say it from memory. A short part is said three times with fewer words each
  * time; a long one goes line by line, twice each, and any line can be picked.
  */
-function Say({ stop, words, onDone }: { stop: NamazStop; words: string[]; onDone: () => void }) {
+function Say({
+  stop,
+  words,
+  line,
+  known,
+  onLine,
+  onDone,
+}: {
+  stop: NamazStop
+  words: string[]
+  line: number
+  known: number[]
+  onLine: (line: number) => void
+  onDone: () => void
+}) {
   const part = stop.part
   const chips = wordChips(part?.arabic_text ?? null, part?.word_tr ?? null)
   const pieces = useMemo(() => namazPieces(words), [words])
   const goes = pieces.length > 1 ? 2 : 3
-  const [at, setAt] = useState({ piece: 0, go: 0 })
+  // Only the line is remembered: coming back to it shows every word again.
+  const at = Math.min(Math.max(line, 0), pieces.length - 1)
+  const [go, setGo] = useState(0)
   const [peek, setPeek] = useState(false)
-  const piece = pieces[at.piece]
-  const hidden = hiddenWords(piece, at.go, goes)
+  const piece = pieces[at]
+  const hidden = hiddenWords(piece, go, goes)
 
   const timings = part?.word_timings?.length === words.length ? part.word_timings : null
   const audio = usePartAudio(part?.audio_url ?? null, timings, words.length, noop)
@@ -250,26 +288,30 @@ function Say({ stop, words, onDone }: { stop: NamazStop; words: string[]; onDone
     return () => window.clearTimeout(t)
   }, [peek])
 
-  const go = (next: { piece: number; go: number }) => {
+  const startGo = (next: number) => {
     audio.stop()
     setPeek(false)
-    setAt(next)
+    setGo(next)
   }
+  // A new line starts with all its words showing, whoever moved it.
+  const stopAudio = audio.stop
+  useEffect(() => {
+    stopAudio()
+    setPeek(false)
+    setGo(0)
+  }, [at, stopAudio])
   const said = () => {
-    if (at.go < goes - 1) go({ ...at, go: at.go + 1 })
-    else if (at.piece < pieces.length - 1) go({ piece: at.piece + 1, go: 0 })
-    else {
-      audio.stop()
-      onDone()
-    }
+    if (go < goes - 1) startGo(go + 1)
+    else if (at < pieces.length - 1) onLine(at + 1)
+    else onDone()
   }
 
   return (
     <>
       <Title>
-        {at.go === 0
+        {go === 0
           ? "Say it out loud"
-          : at.go === goes - 1
+          : go === goes - 1
             ? "Now all by yourself!"
             : "Some words are hiding. Say it all"}
       </Title>
@@ -280,19 +322,24 @@ function Say({ stop, words, onDone }: { stop: NamazStop; words: string[]; onDone
             <button
               key={i}
               type="button"
-              onClick={() => go({ piece: i, go: 0 })}
-              aria-label={`Line ${i + 1} of ${pieces.length}`}
-              aria-current={i === at.piece ? "step" : undefined}
+              onClick={() => (i === at ? startGo(0) : onLine(i))}
+              aria-label={`Line ${i + 1} of ${pieces.length}${known.includes(i) ? ", you know this one" : ""}`}
+              aria-current={i === at ? "step" : undefined}
               className={cn(
-                "h-11 w-11 rounded-full font-heading text-[17px] font-bold",
-                i === at.piece
+                "relative h-11 w-11 rounded-full font-heading text-[17px] font-bold",
+                i === at
                   ? "bg-primary text-primary-foreground"
-                  : i < at.piece
+                  : i < at
                     ? "bg-[hsl(var(--sage)/0.35)] text-foreground"
                     : "bg-card text-foreground",
               )}
             >
               {i + 1}
+              {known.includes(i) && (
+                <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-[hsl(var(--sage))] text-white ring-2 ring-card">
+                  <Check className="h-3 w-3" strokeWidth={3.5} aria-hidden />
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -339,7 +386,7 @@ function Say({ stop, words, onDone }: { stop: NamazStop; words: string[]; onDone
 
       {(part?.repeat_count ?? 1) > 1 && (
         <p className="text-[16px] font-bold text-foreground/80">
-          In {stop.step.title} we say it {part?.repeat_count} times. This is time {at.go + 1}.
+          In {stop.step.title} we say it {part?.repeat_count} times. This is time {go + 1}.
         </p>
       )}
 
@@ -539,7 +586,7 @@ function Weave({
   palette: MatPalette
   woven: Set<string>
   onOpen: (index: number) => void
-  onExit: () => void
+  onExit?: () => void
 }) {
   const pattern = PATTERN_NAMES.find((_, k) => partOfPattern(k, stops.length) === index)
   const finished = stops.every((s) => woven.has(stopKey(s)))
@@ -562,7 +609,7 @@ function Weave({
         <p className="text-[17px] font-bold text-foreground/80">Look for {pattern} on your mat.</p>
       )}
       <div className="flex w-full max-w-sm flex-col gap-2.5">
-        <KidButton onClick={onExit}>See my mat</KidButton>
+        {onExit && <KidButton onClick={onExit}>See my mat</KidButton>}
         {next && !finished && (
           <KidButton variant="soft" onClick={() => onOpen(index + 1)}>
             Next: {stopLabel(next)}

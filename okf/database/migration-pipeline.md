@@ -89,6 +89,7 @@ Execute the SQL files strictly in this order:
 60. `migration_namaz_mat.sql` — Adds `student_namaz_mat` (one row per child: mat colours and the namaz parts woven). A student reads and writes only their own row; teacher full access. Run **after** `migration_security_hardening.sql`. The page keeps a browser copy, so deploying the code first is safe. Idempotent.
 61. `migration_namaz_mushaf_spelling.sql` — Puts Al-Fatiha and Al-Ikhlas in the spelling of the Para PDFs students read, and gives "Allah", "lillah", "Allahumma" and "ilaha" a khari zabar (U+0670) in every namaz part. Run **after** `migration_namaz_arabic.sql`. Text only, needs no deploy. Idempotent.
 62. `migration_chart_counts.sql` — Adds `chart_counts` (taps on the free Ramadan chart per day, button and design), `add_chart_count()` for the website server only and `chart_count_totals()` for the teacher. Run **before** deploying the dashboard card. Undo: `rollback_chart_counts.sql`.
+63. `migration_namaz_place.sql` — Adds `place`, `held`, `known`, `practised_at` to `student_namaz_mat` and puts the table in `supabase_realtime`. Run **after** `migration_namaz_mat.sql` and **before** the code that reads the columns is live.
 
 > [!NOTE]
 > * `migration_qaida_live_class.sql` is listed but has never been in git; skip it. The Qaida live class was built in app code with no migration (see `domain/qaida-curriculum.md`): it only needs `para_number = 0`, which `migration_security_hardening.sql` now allows (`0..30`), and step 42 fixes databases that ran the older `1..30` version.

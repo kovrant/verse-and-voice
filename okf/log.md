@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-28] - Namaz remembers the child's place
+* **Scope:** a lesson reopens at the same slide and line; the teacher's Namaz tab shows the child's own lesson live and can move them, keep them on a line, or mark lines known. New columns on `student_namaz_mat` (`migration_namaz_place.sql`).
+* **Updated:** `okf/domain/namaz-and-learning.md`, `okf/database/schema-overview.md`, `okf/database/migration-pipeline.md`.
+
 ### [2026-12-28] - Website footer in groups
 * **Scope:** `SiteFooter` in `site-chrome.tsx`: Classes, Free for parents and Help columns, social icons, Privacy and Terms on the last line. The Ramadan chart is a gold pill (`FOOT_STAR`). Header buttons fit phones under 375px. `CONTACTS` moved there from `welcome-story.tsx`.
 * **Updated:** `okf/architecture/seo-and-public-pages.md`.

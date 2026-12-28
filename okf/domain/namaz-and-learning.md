@@ -17,6 +17,8 @@ sources:
   - "src/components/namaz-lesson.tsx"
   - "src/lib/namaz-mat.ts"
   - "supabase/migration_namaz_mat.sql"
+  - "supabase/migration_namaz_place.sql"
+  - "src/lib/namaz-place.ts"
   - "src/components/namaz-part-panel.tsx"
   - "src/lib/namaz-progress.ts"
   - "supabase/migration_namaz_remove_badge.sql"
@@ -65,9 +67,13 @@ The Namaz module teaches children prayer postures, steps (Takbeer, Qiyam, Ruku, 
 * **Surah text follows the students' own mushaf** (the Para PDFs in `media_library`), e.g. مٰلِكِ, لَّهٗ, not the common Arabic spelling. Check new surahs against the PDF page.
 * **Position pictures** are one matching set in `public/namaz/*.jpg` (same boy on the app's own mat; the first and second sujood share one). **He stands at the back end with the arch in front of him**, never mid-mat, so his forehead reaches the arch in sujood. `namaz_steps.image_url` points to them, so a teacher's upload still replaces one.
 * **Saved in `student_namaz_mat`** (`src/lib/namaz-progress.ts`): one row per child (`palette`, `woven` part ids). The browser keeps a copy plus the `unsaved` ids that haven't reached the account; loading adds **only those** to the account's list and sends them. Never join the whole local copy: it would bring back a part the teacher sent back for practice.
+* **The place in a lesson is saved too** (`src/lib/namaz-place.ts`, `migration_namaz_place.sql`): part, slide and, in Say, the line, on every move. Namaz opens there next time (the line starts with all its words showing). Each part keeps its own spot, so looking at another part loses nothing. A finished or learnt part is not reopened, unless the teacher put the child there. The words hidden so far and the games' taps are not saved.
+* **Columns:** `place` (`{key, by, at, spots}`), `held` (the teacher keeps the child here: every visit opens at it), `known` (lines per part the teacher heard), `practised_at` (the child's own last move).
+* **Live both ways:** `watchMat()` listens to `postgres_changes` on the child's row and rereads it on every reconnect; no class channel is involved. **Each screen follows only the other one's moves** (`place.by`), and the child's page follows one teacher move once (`place.at`), or an old move would pull the child back.
+
 ### Teacher: who is on which part (`src/components/namaz-teacher.tsx`)
-* **`/teacher/namaz`, Students card:** every `Reading` student with parts learnt and the part they are on, linking to `/teacher/students/<id>?tab=namaz`.
-* **Student page, Namaz tab:** the child's mat, and per part **Mark learnt** / **Practise again** (`setPartWoven`). The child sees the change the next time their Namaz page loads.
+* **`/teacher/namaz`, Students card:** every `Reading` student with parts learnt, their exact place ("Sana · Say · line 1 of 4") and when they last practised, linking to `/teacher/students/<id>?tab=namaz`.
+* **Student page, Namaz tab:** the child's own `NamazLesson` (no `onExit`, inside a `data-portal="student"` box for the kids' colours), following the child. Clicking in it only looks around until **Move … here**; the **Move screen with mine** box sends every click. **Keep … on these words** sets `held`; **knows line n** sets `known`. Per part **Mark learnt** / **Practise again** (`setPartWoven`); marking learnt also lets go of a held line in that part.
 
 ### Teacher audio and review (`/namaz/audio`)
 * Linked from the teacher Namaz page ("Audio & review"). Lists every part in prayer order with its Arabic, word chips and action text; a **Needs review** filter shows only `needs_review` parts, each with its `review_note` and an **Approve** button (clears both).
