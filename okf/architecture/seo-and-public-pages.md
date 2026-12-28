@@ -56,7 +56,7 @@ Root `metadata` in `app/layout.tsx` sets `metadataBase`, the `%s | Verse & Voice
 
 ## One header and footer for every public page
 
-`src/components/welcome/site-chrome.tsx` owns `SiteHeader`, `SiteFooter`, `Logo`, `SunrisePill` and `CHROME_CSS`. The landing page passes `home="#ch1"`, `trial="#ch10"`, its age toggle as `middle` and its scroll progress line as children; the text pages pass `home="/"` and `trial`/`contact` = `"/#ch10"`. Both need a `.vvw` ancestor and `CHROME_CSS` on the page. On phones the landing page hides the header's trial button (its hero has one); the text pages keep it.
+`src/components/welcome/site-chrome.tsx` owns `SiteHeader`, `SiteFooter`, `Logo`, `SunrisePill` and `CHROME_CSS`. The landing page passes `home="#ch1"`, `trial="#ch10"`, its age toggle as `middle` and its scroll progress line as children; the text pages pass `home="/"` and `trial`/`contact` = `"/#ch10"`. Both need a `.vvw` ancestor and `CHROME_CSS` on the page. On phones the landing page hides the header's trial button (its hero has one); the text pages keep it. The footer lists every public page in `FOOT_GROUPS` (Classes, Free for parents, Help) with Privacy and Terms on the centred last line; a new public page goes into one of those groups, not on a new row.
 
 ## Invariants
 

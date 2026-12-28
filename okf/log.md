@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-28] - Website footer in groups
+* **Scope:** `SiteFooter` in `site-chrome.tsx`: Classes, Free for parents and Help columns, social icons, Privacy and Terms on the last line. The Ramadan chart is a gold pill (`FOOT_STAR`). Header buttons fit phones under 375px. `CONTACTS` moved there from `welcome-story.tsx`.
+* **Updated:** `okf/architecture/seo-and-public-pages.md`.
+
 ### [2026-12-27] - Ramadan chart counter
 * **Scope:** `/ramadan-chart-for-kids` counts prints, saves and shares through the public route `/api/chart-count`; totals show in a "Ramadan chart" card on the teacher's Today page. Counts only on the production deployment, once per button and design per page visit. Privacy page updated.
 * **Limits:** the route needs no login, so taps can be faked; it takes only same-origin requests and a row stops at 2000 a day.
