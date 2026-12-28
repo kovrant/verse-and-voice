@@ -168,7 +168,8 @@ export default function QuranPracticeAtHomePage() {
       </p>
       <p>
         Children who have learned short surahs and duas should say them too. The best revision is
-        using them: reciting a surah in salah, or saying a dua before eating or sleeping.
+        using them: reciting a surah in salah, or saying a dua before eating or sleeping. Our{" "}
+        <Link href="/free-resources/duas-for-kids">free dua cards</Link> help here.
       </p>
       <SiteFigure
         src="/images/noorani-qaida-lesson-portal.webp"

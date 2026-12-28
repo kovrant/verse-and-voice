@@ -10,6 +10,14 @@ describe("parseChartCount", () => {
     })
   })
 
+  it("counts a dua PDF download, but no other button for it", () => {
+    expect(parseChartCount({ action: "saved", design: "Duas in color" })).toEqual({
+      action: "saved",
+      design: "Duas in color",
+    })
+    expect(parseChartCount({ action: "printed", design: "Duas in color" })).toBeNull()
+  })
+
   it("rejects anything not on the lists", () => {
     for (const bad of [
       null,
@@ -27,6 +35,17 @@ describe("parseChartCount", () => {
 })
 
 describe("summarizeChartCounts", () => {
+  it("keeps dua downloads out of the chart numbers", () => {
+    const { lines, top, duas } = summarizeChartCounts([
+      { action: "saved", design: "Lantern", today: 1, week: 2, total: 3 },
+      { action: "saved", design: "Duas in color", today: 4, week: 5, total: 60 },
+      { action: "saved", design: "Duas to color in", today: 1, week: 1, total: 1 },
+    ])
+    expect(lines.find((l) => l.action === "saved")?.total).toBe(3)
+    expect(top).toBe("Lantern")
+    expect(duas).toEqual({ today: 5, week: 6, total: 61 })
+  })
+
   it("adds up designs per button and finds the favourite design", () => {
     const { lines, top } = summarizeChartCounts([
       { action: "saved", design: "Lantern", today: 1, week: 3, total: 5 },

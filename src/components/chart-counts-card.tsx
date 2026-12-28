@@ -6,9 +6,9 @@ import { Card } from "@/components/ui/card"
 import { type ChartCountRow, summarizeChartCounts } from "@/lib/chart-counts"
 import { supabase } from "@/lib/supabase"
 
-const LABEL = { printed: "Printed", saved: "Saved", shared: "Shared" }
+const LABEL = { printed: "printed", saved: "saved", shared: "shared" }
 
-/** How often parents print, save or share the free Ramadan chart on the website. */
+/** How often parents use the free Ramadan chart and download the dua cards. */
 export function ChartCountsCard() {
   const [rows, setRows] = useState<ChartCountRow[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -25,11 +25,11 @@ export function ChartCountsCard() {
     }
   }, [])
 
-  const { lines, top } = summarizeChartCounts(rows ?? [])
+  const { lines, top, duas } = summarizeChartCounts(rows ?? [])
 
   return (
     <Card className="p-5">
-      <p className="font-semibold leading-6 tracking-[-0.2px] text-text-primary">Ramadan chart</p>
+      <p className="font-semibold leading-6 tracking-[-0.2px] text-text-primary">Free resources</p>
       <p className="text-sm text-text-tertiary">Taps by parents on the website</p>
       {failed ? (
         <p className="py-6 text-center text-sm text-text-tertiary">
@@ -48,9 +48,12 @@ export function ChartCountsCard() {
             </tr>
           </thead>
           <tbody>
-            {lines.map((l) => (
+            {[
+              ...lines.map((l) => ({ ...l, label: `Chart ${LABEL[l.action]}` })),
+              { ...duas, action: "duas", label: "Dua cards downloaded" },
+            ].map((l) => (
               <tr key={l.action} className="border-t border-border-primary text-text-primary">
-                <th className="py-2.5 text-left font-medium">{LABEL[l.action]}</th>
+                <th className="py-2.5 text-left font-medium">{l.label}</th>
                 {[l.today, l.week, l.total].map((n, i) => (
                   <td key={i} className="py-2.5 text-right last:font-semibold">
                     {rows ? n.toLocaleString() : "…"}
@@ -63,7 +66,7 @@ export function ChartCountsCard() {
       )}
       {top && (
         <p className="mt-2 border-t border-border-primary pt-3 text-sm text-text-tertiary">
-          Most used design: <span className="font-medium text-text-primary">{top}</span>
+          Most used chart design: <span className="font-medium text-text-primary">{top}</span>
         </p>
       )}
     </Card>

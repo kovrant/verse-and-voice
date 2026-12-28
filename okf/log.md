@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-28] - Free resources and dua cards
+* **Scope:** new `/free-resources` and `/free-resources/duas-for-kids` with four PDFs; linked from the footer and the header of the text pages. The teacher's chart card is now "Free resources" and also shows dua downloads.
+* **Updated:** `okf/architecture/seo-and-public-pages.md`.
+
 ### [2026-12-28] - Namaz remembers the child's place
 * **Scope:** a lesson reopens at the same slide and line; the teacher's Namaz tab shows the child's own lesson live and can move them, keep them on a line, or mark lines known. New columns on `student_namaz_mat` (`migration_namaz_place.sql`).
 * **Updated:** `okf/domain/namaz-and-learning.md`, `okf/database/schema-overview.md`, `okf/database/migration-pipeline.md`.

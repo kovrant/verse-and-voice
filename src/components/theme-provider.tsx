@@ -17,6 +17,8 @@ export const SITE_PAGES = [
   "/quran-practice-at-home",
   "/ramadan-chart-for-kids",
   "/tajweed-for-kids",
+  "/free-resources",
+  "/free-resources/duas-for-kids",
   "/online-quran-classes-usa",
   "/online-quran-classes-canada",
 ]

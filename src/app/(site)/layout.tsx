@@ -1,4 +1,5 @@
 import { Analytics } from "@vercel/analytics/next"
+import Link from "next/link"
 
 import { CHROME_CSS, SiteFooter, SiteHeader } from "@/components/welcome/site-chrome"
 import { BODY } from "@/components/welcome/welcome-styles"
@@ -16,7 +17,18 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       style={{ fontFamily: BODY }}
     >
       <style dangerouslySetInnerHTML={{ __html: CHROME_CSS }} />
-      <SiteHeader home="/" trial="/#ch10" />
+      <SiteHeader
+        home="/"
+        trial="/#ch10"
+        middle={
+          <Link
+            href="/free-resources"
+            className="hidden rounded-full px-4 py-3 text-[17px] font-bold !text-[#2E3A2F] underline-offset-4 hover:underline md:block"
+          >
+            Free resources
+          </Link>
+        }
+      />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-10">{children}</main>
       <div style={{ background: "#121612" }}>
         <div style={{ maxWidth: 1180, margin: "0 auto", padding: "0 clamp(16px,3vw,32px)" }}>

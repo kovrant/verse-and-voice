@@ -16,6 +16,7 @@ const PUBLIC_PATHS = [
   "/quran-practice-at-home",
   "/ramadan-chart-for-kids",
   "/tajweed-for-kids",
+  "/free-resources",
   "/online-quran-classes-usa",
   "/online-quran-classes-canada",
 ]
@@ -167,7 +168,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     // Run on everything except static assets, images, crawler files (robots.txt,
-    // sitemap.xml, llms.txt) and Next internals
-    "/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|opengraph-image|manifest.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)",
+    // sitemap.xml, llms.txt), the free PDFs and Next internals
+    "/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|opengraph-image|manifest.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|pdf)$).*)",
   ],
 }
