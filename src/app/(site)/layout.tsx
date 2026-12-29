@@ -23,7 +23,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         middle={
           <Link
             href="/free-resources"
-            className="hidden rounded-full px-4 py-3 text-[17px] font-bold !text-[#2E3A2F] underline-offset-4 hover:underline md:block"
+            className="lift kids -mr-3 ml-auto hidden items-center whitespace-nowrap rounded-full border-[1.5px] border-[#D9C9B2] bg-white text-[17px] font-bold leading-none !text-[#2E3A2F] shadow-[0_8px_24px_rgba(46,58,47,0.12)] [font-family:var(--font-heading)] md:inline-flex"
           >
             Free resources
           </Link>
