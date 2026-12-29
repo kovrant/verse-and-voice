@@ -408,6 +408,7 @@ const FOOT_GROUPS: { title: string; className?: string; links: [string, string][
     links: [
       [FOOT_STAR, "Ramadan chart"],
       ["/free-resources/duas-for-kids", "Dua cards"],
+      ["/free-resources/surah-al-fil", "Surah Al-Fil"],
       ["/noorani-qaida-lessons", "Qaida lessons list"],
       ["/quran-practice-at-home", "Practice at home"],
       ["/free-resources", "All free resources"],

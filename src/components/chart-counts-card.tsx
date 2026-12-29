@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase"
 
 const LABEL = { printed: "printed", saved: "saved", shared: "shared" }
 
-/** How often parents use the free Ramadan chart and download the dua cards. */
+/** How often parents use the free Ramadan chart and download the free PDFs. */
 export function ChartCountsCard() {
   const [rows, setRows] = useState<ChartCountRow[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -25,7 +25,7 @@ export function ChartCountsCard() {
     }
   }, [])
 
-  const { lines, top, duas } = summarizeChartCounts(rows ?? [])
+  const { lines, top, pdfs } = summarizeChartCounts(rows ?? [])
 
   return (
     <Card className="p-5">
@@ -48,19 +48,18 @@ export function ChartCountsCard() {
             </tr>
           </thead>
           <tbody>
-            {[
-              ...lines.map((l) => ({ ...l, label: `Chart ${LABEL[l.action]}` })),
-              { ...duas, action: "duas", label: "Dua cards downloaded" },
-            ].map((l) => (
-              <tr key={l.action} className="border-t border-border-primary text-text-primary">
-                <th className="py-2.5 text-left font-medium">{l.label}</th>
-                {[l.today, l.week, l.total].map((n, i) => (
-                  <td key={i} className="py-2.5 text-right last:font-semibold">
-                    {rows ? n.toLocaleString() : "…"}
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {[...lines.map((l) => ({ ...l, label: `Chart ${LABEL[l.action]}` })), ...pdfs].map(
+              (l) => (
+                <tr key={l.label} className="border-t border-border-primary text-text-primary">
+                  <th className="py-2.5 text-left font-medium">{l.label}</th>
+                  {[l.today, l.week, l.total].map((n, i) => (
+                    <td key={i} className="py-2.5 text-right last:font-semibold">
+                      {rows ? n.toLocaleString() : "…"}
+                    </td>
+                  ))}
+                </tr>
+              ),
+            )}
           </tbody>
         </table>
       )}

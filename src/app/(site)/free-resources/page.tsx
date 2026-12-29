@@ -8,7 +8,7 @@ import { SitePage } from "../prose"
 
 const PATH = "/free-resources"
 const DESCRIPTION =
-  "Free Islamic resources for kids, made by a Quran teacher: printable dua cards, a Ramadan chart, the Noorani Qaida lesson list and a home practice guide."
+  "Free Islamic resources for kids, made by a Quran teacher: printable dua cards, Surah Al-Fil, a Ramadan chart, the Noorani Qaida lesson list and a home practice guide."
 
 export const metadata: Metadata = pageMetadata(
   "Free Islamic Resources for Kids and Parents",
@@ -22,6 +22,13 @@ export const metadata: Metadata = pageMetadata(
 
 /** Add each new resource at the top. */
 const RESOURCES = [
+  {
+    href: "/free-resources/surah-al-fil",
+    title: "Surah Al-Fil for kids",
+    text: "Read it, know the story of the elephant, and learn it by heart in 5 days.",
+    kind: "PDF to print",
+    image: "/images/og-surah-al-fil.jpg",
+  },
   {
     href: "/free-resources/duas-for-kids",
     title: "Dua cards for kids",

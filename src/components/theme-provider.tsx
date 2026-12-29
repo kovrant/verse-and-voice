@@ -18,6 +18,7 @@ export const SITE_PAGES = [
   "/ramadan-chart-for-kids",
   "/tajweed-for-kids",
   "/free-resources",
+  "/free-resources/surah-al-fil",
   "/free-resources/duas-for-kids",
   "/online-quran-classes-usa",
   "/online-quran-classes-canada",

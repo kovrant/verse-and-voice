@@ -44,6 +44,7 @@ export const PUBLIC_PAGES = [
   { path: "/quran-practice-at-home", priority: 0.7 },
   { path: "/ramadan-chart-for-kids", priority: 0.8 },
   { path: "/free-resources", priority: 0.7 },
+  { path: "/free-resources/surah-al-fil", priority: 0.8 },
   { path: "/free-resources/duas-for-kids", priority: 0.8 },
   { path: "/tajweed-for-kids", priority: 0.8 },
   { path: "/online-quran-classes-usa", priority: 0.8 },

@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-29] - Surah Al-Fil page
+* **Scope:** new `/free-resources/surah-al-fil` with four PDFs, in the footer, sitemap and `llms.txt`. `DownloadButtons` is now shared by the resource pages; `PDF_DOWNLOADS` (was `DUA_DOWNLOADS`) names every counted PDF, and the teacher's "Free resources" card shows one line per PDF.
+* **Updated:** `okf/architecture/seo-and-public-pages.md`.
+
 ### [2026-12-28] - Free resources and dua cards
 * **Scope:** new `/free-resources` and `/free-resources/duas-for-kids` with four PDFs; linked from the footer and the header of the text pages. The teacher's chart card is now "Free resources" and also shows dua downloads.
 * **Updated:** `okf/architecture/seo-and-public-pages.md`.

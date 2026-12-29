@@ -65,8 +65,9 @@ export default function PrivacyPage() {
           used to identify you.
         </li>
         <li>
-          <strong>Ramadan chart</strong>: we count how many times charts are printed, saved or
-          shared, and which design was used. Your child&apos;s name and goals stay on your device.
+          <strong>Ramadan chart and free PDFs</strong>: we count how many times charts are printed,
+          saved or shared and which design was used, and how many times each PDF is downloaded. Your
+          child&apos;s name and goals stay on your device.
         </li>
       </ul>
 

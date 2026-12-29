@@ -1,8 +1,20 @@
 import { DESIGNS } from "@/lib/ramadan-chart"
 
 export const CHART_ACTIONS = ["printed", "saved", "shared"] as const
-/** Names the free dua PDFs are counted under, in the same table as the charts. */
-export const DUA_DOWNLOADS = ["Duas in color", "Duas to color in"] as const
+/** The free PDFs by file name, and what each is counted under in the same table as the charts. */
+export const PDF_DOWNLOADS = {
+  "duas-for-kids": {
+    label: "Dua cards downloaded",
+    color: "Duas in color",
+    coloring: "Duas to color in",
+  },
+  "surah-al-fil": {
+    label: "Surah Al-Fil downloaded",
+    color: "Al-Fil in color",
+    coloring: "Al-Fil to color in",
+  },
+} as const
+const PDFS = Object.values(PDF_DOWNLOADS)
 
 export type ChartAction = (typeof CHART_ACTIONS)[number]
 
@@ -22,29 +34,28 @@ export function parseChartCount(body: unknown): { action: ChartAction; design: s
   const a = CHART_ACTIONS.find((x) => x === action)
   const d = DESIGNS.find((x) => x === design)
   if (a === "saved") {
-    const file = DUA_DOWNLOADS.find((x) => x === design)
+    const file = PDFS.flatMap((p) => [p.color, p.coloring]).find((x) => x === design)
     if (file) return { action: a, design: file }
   }
   return a && d ? { action: a, design: d } : null
 }
 
-/** Sums per button, plus the design used most (null before the first tap). Dua PDFs are added up apart. */
+/** Sums per button, plus the design used most (null before the first tap). Each PDF is added up apart. */
 export function summarizeChartCounts(all: ChartCountRow[]) {
-  const isDua = (r: ChartCountRow) => DUA_DOWNLOADS.some((x) => x === r.design)
-  const rows = all.filter((r) => !isDua(r))
-  const lines = CHART_ACTIONS.map((action) => {
-    const mine = rows.filter((r) => r.action === action)
+  const isFile = (r: ChartCountRow, p: (typeof PDFS)[number]) =>
+    r.design === p.color || r.design === p.coloring
+  const add = (mine: ChartCountRow[]) => {
     const sum = (key: "today" | "week" | "total") => mine.reduce((n, r) => n + r[key], 0)
-    return { action, today: sum("today"), week: sum("week"), total: sum("total") }
-  })
+    return { today: sum("today"), week: sum("week"), total: sum("total") }
+  }
+  const rows = all.filter((r) => !PDFS.some((p) => isFile(r, p)))
+  const lines = CHART_ACTIONS.map((action) => ({
+    action,
+    ...add(rows.filter((r) => r.action === action)),
+  }))
   const designs = new Map<string, number>()
   for (const r of rows) designs.set(r.design, (designs.get(r.design) ?? 0) + r.total)
   const top = [...designs].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
-  const duas = { today: 0, week: 0, total: 0 }
-  for (const r of all.filter(isDua)) {
-    duas.today += r.today
-    duas.week += r.week
-    duas.total += r.total
-  }
-  return { lines, top, duas }
+  const pdfs = PDFS.map((p) => ({ label: p.label, ...add(all.filter((r) => isFile(r, p))) }))
+  return { lines, top, pdfs }
 }

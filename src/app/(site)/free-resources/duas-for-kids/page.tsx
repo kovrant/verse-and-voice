@@ -7,7 +7,7 @@ import { DUA_CARDS } from "@/lib/dua-cards"
 import { jsonLd, pageMetadata, SITE, TEACHER } from "@/lib/site"
 
 import { SitePage } from "../../prose"
-import { DownloadButtons } from "./download-buttons"
+import { DownloadButtons } from "../download-buttons"
 
 const PATH = "/free-resources/duas-for-kids"
 const DESCRIPTION =
@@ -123,7 +123,7 @@ export default function DuasForKidsPage() {
                 12 duas for the moments your child lives every day. Print them, cut them out, and
                 put each one where it is said.
               </p>
-              <DownloadButtons className="mt-7" />
+              <DownloadButtons file="duas-for-kids" className="mt-7" />
             </div>
             <div className="relative mx-auto flex w-full max-w-[520px] items-center justify-center py-4">
               <PrintedPage
@@ -200,7 +200,7 @@ export default function DuasForKidsPage() {
           className="w-[46%] max-w-[300px]"
         />
       </div>
-      <DownloadButtons className="!mt-8 justify-center" />
+      <DownloadButtons file="duas-for-kids" className="!mt-8 justify-center" />
 
       <h2 className="!pt-10">How to use the cards</h2>
       <ul>
