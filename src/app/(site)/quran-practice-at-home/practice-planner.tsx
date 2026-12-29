@@ -1,5 +1,6 @@
 "use client"
 
+import { Printer } from "lucide-react"
 import { useMemo, useRef, useState } from "react"
 
 import { PRACTICE_TAPS } from "@/lib/chart-counts"
@@ -180,11 +181,12 @@ export function PracticePlanner() {
               count(PRACTICE_TAPS.week)
               window.print()
             }}
-            className="mt-5 h-14 w-full rounded-full border-2 border-[#2E3A2F] px-7 text-lg font-bold sm:w-auto"
+            className="mt-6 flex h-16 w-full items-center justify-center gap-3 rounded-full bg-[#B4552F] px-9 text-xl font-bold text-white shadow-[0_5px_0_#7F3A1E,0_14px_24px_-8px_rgba(127,58,30,0.55)] transition hover:bg-[#A44A27] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#2E3A2F] active:translate-y-[5px] active:shadow-none motion-reduce:transition-none sm:w-auto"
           >
+            <Printer aria-hidden="true" className="h-6 w-6" />
             Print the week
           </button>
-          <p className="mt-3 text-[#55634F]">
+          <p className="mt-5 text-[#55634F]">
             Fits one A4 or US Letter page. The name stays on your device.
           </p>
         </div>
