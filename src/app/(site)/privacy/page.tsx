@@ -18,7 +18,7 @@ export default function PrivacyPage() {
     <SitePage
       title="Privacy Policy"
       intro="We teach children, so we keep as little information as we can and look after it carefully. This page explains what we collect, why, and the choices you have."
-      updated="27 December 2026"
+      updated="29 December 2026"
     >
       <h2>Who we are</h2>
       <p>
@@ -65,9 +65,10 @@ export default function PrivacyPage() {
           used to identify you.
         </li>
         <li>
-          <strong>Ramadan chart and free PDFs</strong>: we count how many times charts are printed,
-          saved or shared and which design was used, and how many times each PDF is downloaded. Your
-          child&apos;s name and goals stay on your device.
+          <strong>Ramadan chart, practice plan and free PDFs</strong>: we count how many times
+          charts are printed, saved or shared and which design was used, how many times each PDF is
+          downloaded, and how many times the practice timer is started or its weekly chart is
+          printed. Your child&apos;s name, age and choices stay on your device.
         </li>
       </ul>
 

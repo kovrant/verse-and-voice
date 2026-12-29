@@ -18,6 +18,15 @@ describe("parseChartCount", () => {
     expect(parseChartCount({ action: "printed", design: "Duas in color" })).toBeNull()
   })
 
+  it("counts the practice plan's own two buttons and nothing else for them", () => {
+    for (const tap of [
+      { action: "printed", design: "Practice week" },
+      { action: "saved", design: "Practice timer" },
+    ])
+      expect(parseChartCount({ ...tap, name: "Aisha" })).toEqual(tap)
+    expect(parseChartCount({ action: "shared", design: "Practice week" })).toBeNull()
+  })
+
   it("rejects anything not on the lists", () => {
     for (const bad of [
       null,
@@ -35,18 +44,22 @@ describe("parseChartCount", () => {
 })
 
 describe("summarizeChartCounts", () => {
-  it("keeps each PDF out of the chart numbers and on its own line", () => {
-    const { lines, top, pdfs } = summarizeChartCounts([
+  it("keeps each other resource out of the chart numbers and on its own line", () => {
+    const { lines, top, others } = summarizeChartCounts([
       { action: "saved", design: "Lantern", today: 1, week: 2, total: 3 },
       { action: "saved", design: "Duas in color", today: 4, week: 5, total: 60 },
       { action: "saved", design: "Duas to color in", today: 1, week: 1, total: 1 },
       { action: "saved", design: "Al-Fil in color", today: 0, week: 2, total: 2 },
+      { action: "printed", design: "Practice week", today: 1, week: 1, total: 7 },
     ])
+    expect(lines.find((l) => l.action === "printed")?.total).toBe(0)
     expect(lines.find((l) => l.action === "saved")?.total).toBe(3)
     expect(top).toBe("Lantern")
-    expect(pdfs).toEqual([
+    expect(others).toEqual([
       { label: "Dua cards downloaded", today: 5, week: 6, total: 61 },
       { label: "Surah Al-Fil downloaded", today: 0, week: 2, total: 2 },
+      { label: "Practice week printed", today: 1, week: 1, total: 7 },
+      { label: "Practice timer started", today: 0, week: 0, total: 0 },
     ])
   })
 

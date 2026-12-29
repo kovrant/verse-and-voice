@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase"
 
 const LABEL = { printed: "printed", saved: "saved", shared: "shared" }
 
-/** How often parents use the free Ramadan chart and download the free PDFs. */
+/** How often parents use the free Ramadan chart, PDFs and practice plan. */
 export function ChartCountsCard() {
   const [rows, setRows] = useState<ChartCountRow[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -25,7 +25,7 @@ export function ChartCountsCard() {
     }
   }, [])
 
-  const { lines, top, pdfs } = summarizeChartCounts(rows ?? [])
+  const { lines, top, others } = summarizeChartCounts(rows ?? [])
 
   return (
     <Card className="p-5">
@@ -48,7 +48,7 @@ export function ChartCountsCard() {
             </tr>
           </thead>
           <tbody>
-            {[...lines.map((l) => ({ ...l, label: `Chart ${LABEL[l.action]}` })), ...pdfs].map(
+            {[...lines.map((l) => ({ ...l, label: `Chart ${LABEL[l.action]}` })), ...others].map(
               (l) => (
                 <tr key={l.label} className="border-t border-border-primary text-text-primary">
                   <th className="py-2.5 text-left font-medium">{l.label}</th>

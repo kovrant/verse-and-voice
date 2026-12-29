@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-29] - Practice plan maker
+* **Scope:** `/quran-practice-at-home` opens with a plan maker: age, reading and minutes give four steps, a full-screen timer and a printable week. Its two buttons are counted through `/api/chart-count` and show as two lines on the teacher's "Free resources" card. No database change.
+* **Updated:** `okf/architecture/seo-and-public-pages.md`, `okf/database/schema-overview.md`.
+
 ### [2026-12-29] - Surah Al-Fil page
 * **Scope:** new `/free-resources/surah-al-fil` with four PDFs, in the footer, sitemap and `llms.txt`. `DownloadButtons` is now shared by the resource pages; `PDF_DOWNLOADS` (was `DUA_DOWNLOADS`) names every counted PDF, and the teacher's "Free resources" card shows one line per PDF.
 * **Updated:** `okf/architecture/seo-and-public-pages.md`.

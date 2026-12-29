@@ -15,6 +15,20 @@ export const PDF_DOWNLOADS = {
   },
 } as const
 const PDFS = Object.values(PDF_DOWNLOADS)
+/**
+ * The two buttons of the practice plan maker.
+ * ponytail: the table only knows printed, saved and shared, so a started timer is stored as "saved".
+ */
+export const PRACTICE_TAPS = {
+  week: { label: "Practice week printed", action: "printed", design: "Practice week" },
+  timer: { label: "Practice timer started", action: "saved", design: "Practice timer" },
+} as const
+const PRACTICE = Object.values(PRACTICE_TAPS)
+/** Everything counted besides the Ramadan chart: one dashboard line each. */
+const OTHERS: { label: string; designs: string[] }[] = [
+  ...PDFS.map((p) => ({ label: p.label, designs: [p.color, p.coloring] })),
+  ...PRACTICE.map((p) => ({ label: p.label, designs: [p.design] })),
+]
 
 export type ChartAction = (typeof CHART_ACTIONS)[number]
 
@@ -37,18 +51,18 @@ export function parseChartCount(body: unknown): { action: ChartAction; design: s
     const file = PDFS.flatMap((p) => [p.color, p.coloring]).find((x) => x === design)
     if (file) return { action: a, design: file }
   }
+  if (a && PRACTICE.some((p) => p.action === a && p.design === design))
+    return { action: a, design: design as string }
   return a && d ? { action: a, design: d } : null
 }
 
-/** Sums per button, plus the design used most (null before the first tap). Each PDF is added up apart. */
+/** Sums per button, plus the design used most (null before the first tap). Every other resource is added up apart. */
 export function summarizeChartCounts(all: ChartCountRow[]) {
-  const isFile = (r: ChartCountRow, p: (typeof PDFS)[number]) =>
-    r.design === p.color || r.design === p.coloring
   const add = (mine: ChartCountRow[]) => {
     const sum = (key: "today" | "week" | "total") => mine.reduce((n, r) => n + r[key], 0)
     return { today: sum("today"), week: sum("week"), total: sum("total") }
   }
-  const rows = all.filter((r) => !PDFS.some((p) => isFile(r, p)))
+  const rows = all.filter((r) => !OTHERS.some((o) => o.designs.includes(r.design)))
   const lines = CHART_ACTIONS.map((action) => ({
     action,
     ...add(rows.filter((r) => r.action === action)),
@@ -56,6 +70,9 @@ export function summarizeChartCounts(all: ChartCountRow[]) {
   const designs = new Map<string, number>()
   for (const r of rows) designs.set(r.design, (designs.get(r.design) ?? 0) + r.total)
   const top = [...designs].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
-  const pdfs = PDFS.map((p) => ({ label: p.label, ...add(all.filter((r) => isFile(r, p))) }))
-  return { lines, top, pdfs }
+  const others = OTHERS.map((o) => ({
+    label: o.label,
+    ...add(all.filter((r) => o.designs.includes(r.design))),
+  }))
+  return { lines, top, others }
 }

@@ -5,19 +5,20 @@ import { WhatsAppButton } from "@/components/welcome/whatsapp-button"
 import { jsonLd, pageMetadata, SITE, TEACHER } from "@/lib/site"
 
 import { SiteFigure, SitePage } from "../prose"
+import { PracticePlanner } from "./practice-planner"
 
 const PATH = "/quran-practice-at-home"
 const TITLE = "How to help your child practice the Quran at home"
 const DESCRIPTION =
-  "A Quran teacher's guide for parents: how long to practice each day, a simple routine, and how to help even if you can't read Arabic yourself."
+  "Make a free Quran practice plan for your child: 5, 10 or 15 minutes by age, with a timer and a weekly chart to print. Plus a teacher's advice for parents."
 
 export const metadata: Metadata = pageMetadata(
   "How to Help Your Child Practice the Quran at Home",
   DESCRIPTION,
   PATH,
   {
-    url: "/images/og-noorani-qaida-lesson-portal.jpg",
-    alt: "A Noorani Qaida page in the Verse & Voice kids' portal, with the teacher's line highlighted",
+    url: "/images/og-quran-practice-plan.jpg",
+    alt: "A printable week of Quran practice from Verse & Voice: one ring to color in for each day",
   },
 )
 
@@ -62,12 +63,25 @@ const FAQS = [
 const STRUCTURED_DATA = [
   {
     "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "Quran practice plan maker for kids",
+    description: DESCRIPTION,
+    url: `${SITE.url}${PATH}`,
+    applicationCategory: "EducationalApplication",
+    operatingSystem: "Any",
+    browserRequirements: "Requires JavaScript",
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+    publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
+  },
+  {
+    "@context": "https://schema.org",
     "@type": "Article",
     headline: TITLE,
     description: DESCRIPTION,
     url: `${SITE.url}${PATH}`,
-    image: `${SITE.url}/images/noorani-qaida-lesson-portal.webp`,
-    dateModified: "2026-12-27",
+    image: `${SITE.url}/images/og-quran-practice-plan.jpg`,
+    dateModified: "2026-12-29",
     author: TEACHER,
     publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
   },
@@ -82,14 +96,33 @@ const STRUCTURED_DATA = [
   },
 ]
 
+const CSS = `
+.vvw{overflow-x:clip}
+.practice-wide{position:relative;left:50%;transform:translateX(-50%);width:min(1080px,calc(100vw - 32px))}
+@page{size:auto;margin:8mm}
+@media print{
+  html,body{background:#fff!important}
+  .vvw{display:block!important;min-height:0!important;background:#fff!important}
+  .vvw>:not(main),.vvw article>:not(.practice-prose),.practice-prose>:not(.practice-wide){display:none!important}
+  .vvw main{max-width:none!important;padding:0!important;margin:0!important}
+  .practice-prose{margin:0!important}
+  .practice-wide{position:static!important;width:auto!important;margin:0!important;transform:none!important}
+  .practice-sheet{width:100%!important;height:calc(100vh - 1mm)!important;box-shadow:none!important;break-inside:avoid}
+}`
+
 export default function QuranPracticeAtHomePage() {
   return (
     <SitePage
       title={TITLE}
-      updated="December 27, 2026"
-      intro="A few minutes a day between classes makes more difference than anything else. Here is how to make it happen, even if you can't read Arabic yourself."
+      updated="December 29, 2026"
+      intro="A few minutes a day between classes makes more difference than anything else. Make a small plan below, start the timer, and help your child, even if you can't read Arabic yourself."
+      bodyClassName="practice-prose"
     >
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(STRUCTURED_DATA)} />
+      <div className="practice-wide !mb-12">
+        <PracticePlanner />
+      </div>
       <p>
         Written by Hafiz Yasir Amjad, who has taught the Quran to children since 2016. The children
         who move fastest are rarely the ones with the most classes. They are the ones who read a

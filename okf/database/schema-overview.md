@@ -50,7 +50,7 @@ erDiagram
 * **`namaz_steps` & `parts`:** Prayer postures and Arabic text.
 * **`student_namaz_mat`:** One row per child: the prayer mat's colours and which parts they have woven, their place inside a lesson, the line the teacher keeps them on and the lines they know. Written by the child and the teacher; in Realtime.
 * **`achievements` & `student_achievements`:** Gamification badges and milestone awards.
-* **`chart_counts`:** How often the free Ramadan chart was printed, saved or shared: one number per (Pakistan day, button, design), nothing about the visitor. Written only by `/api/chart-count` through `add_chart_count()`; read by the teacher through `chart_count_totals()`.
+* **`chart_counts`:** How often the free Ramadan chart was printed, saved or shared, a free PDF downloaded, or the practice plan used (its timer start is stored as `saved`): one number per (Pakistan day, button, design), nothing about the visitor. Written only by `/api/chart-count` through `add_chart_count()`; read by the teacher through `chart_count_totals()`.
 * **`activity_logs`:** High-resolution student portal audit stream. Kept for 15 days (daily pg_cron job `purge-old-activity-logs`), so never build reports or progress on it.
 
 ### Indexes

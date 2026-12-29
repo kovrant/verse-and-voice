@@ -23,6 +23,13 @@ export const metadata: Metadata = pageMetadata(
 /** Add each new resource at the top. */
 const RESOURCES = [
   {
+    href: "/quran-practice-at-home",
+    title: "Quran practice plan maker",
+    text: "Choose 5, 10 or 15 minutes for your child's age, start the timer, and print a week to color in.",
+    kind: "Make your own",
+    image: "/images/og-quran-practice-plan.jpg",
+  },
+  {
     href: "/free-resources/surah-al-fil",
     title: "Surah Al-Fil for kids",
     text: "Read it, know the story of the elephant, and learn it by heart in 5 days.",
@@ -49,13 +56,6 @@ const RESOURCES = [
     text: "What every lesson teaches, so you know where your child is and what comes next.",
     kind: "Guide",
     image: "/images/og-qaida-letter-card-baa.jpg",
-  },
-  {
-    href: "/quran-practice-at-home",
-    title: "Practice at home",
-    text: "A few minutes a day, by age, even if you can't read Arabic yourself.",
-    kind: "Guide",
-    image: "/images/og-noorani-qaida-lesson-portal.jpg",
   },
 ]
 
