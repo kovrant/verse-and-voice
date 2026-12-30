@@ -5,73 +5,25 @@ import { WhatsAppButton } from "@/components/welcome/whatsapp-button"
 import { jsonLd, pageMetadata, SITE, TEACHER } from "@/lib/site"
 
 import { SiteFigure, SitePage } from "../prose"
+import { LessonPath } from "./lesson-path"
+import { Letters } from "./letters"
 
 const PATH = "/noorani-qaida-lessons"
 const TITLE = "Noorani Qaida lessons explained, one by one"
 const DESCRIPTION =
-  "What each Noorani Qaida lesson teaches, from the single letters to tashdeed, with an example of each and the mistakes children make. For parents."
+  "Tap all 29 Arabic letters to see how each one is said, play a look-alike letters game, and see what every Noorani Qaida lesson teaches. Free, by a Quran teacher."
 
 export const metadata: Metadata = pageMetadata(
   "Noorani Qaida Lessons Explained: A Guide for Parents",
   DESCRIPTION,
   PATH,
   {
-    url: "/images/og-qaida-letter-card-baa.jpg",
-    alt: "A Verse & Voice Noorani Qaida letter card for Baa, front and back",
+    url: "/images/og-qaida-letters.jpg",
+    alt: "All 29 Arabic letters as colored blocks, with look-alike letters in the same color",
   },
 )
 
-/**
- * Lessons in the order of the common Indo-Pak printed Noorani Qaida. Editions number
- * the later lessons slightly differently; the intro says so.
- * [title, what it teaches, Arabic example]
- */
-const LESSONS: [string, string, string][] = [
-  [
-    "Single letters\nHuroof Mufradat",
-    "The 29 letters, their names and their correct sounds",
-    "ا ب ت ث",
-  ],
-  [
-    "Joined letters\nHuroof Murakkabat",
-    "How letters change shape when they join, and spotting each letter inside a group",
-    "لا بب تت",
-  ],
-  [
-    "Disjointed letters\nHuroof Muqatta'at",
-    "The letters at the start of some surahs, read by their names",
-    "الٓمٓ",
-  ],
-  ["Short vowels\nHarakat", "Fatha, kasra and damma: a, i and u on every letter", "بَ بِ بُ"],
-  ["Tanween", "The double vowel marks, read as an, in and un", "بًا بٍ بٌ"],
-  ["Practice\nHarakat and tanween", "Reading short and doubled vowels together in words", "كَتَبَ"],
-  [
-    "Standing vowels\nKhari harakat",
-    "The standing fatha, standing kasra and reversed damma, held for two counts",
-    "هٰذَا",
-  ],
-  [
-    "Stretch letters\nHuroof Maddah",
-    "Alif, waw and yaa that stretch the sound before them",
-    "بَا بِي بُو",
-  ],
-  [
-    "Soft letters\nHuroof Leen",
-    "Waw and yaa with sukoon after a fatha, read softly",
-    "خَوْف بَيْت",
-  ],
-  [
-    "Sukoon\nJazm",
-    "A letter with no vowel that closes the sound, and the bounce of qalqala",
-    "الْفَلَقْ",
-  ],
-  ["Shaddah\nTashdeed", "A doubled letter, pressed and then read again", "رَبِّ"],
-  [
-    "Shaddah with sukoon and shaddah",
-    "Words with several doubled and stopped letters, as in the Quran",
-    "اِنَّ اللّٰهَ",
-  ],
-]
+const WIDE = "relative left-1/2 w-[min(1080px,calc(100vw-24px))] -translate-x-1/2"
 
 const FAQS = [
   {
@@ -99,8 +51,8 @@ const STRUCTURED_DATA = [
     headline: TITLE,
     description: DESCRIPTION,
     url: `${SITE.url}${PATH}`,
-    image: `${SITE.url}/images/qaida-letter-card-baa.webp`,
-    dateModified: "2026-12-27",
+    image: `${SITE.url}/images/og-qaida-letters.jpg`,
+    dateModified: "2026-12-30",
     author: TEACHER,
     publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
   },
@@ -119,57 +71,28 @@ export default function NooraniQaidaLessonsPage() {
   return (
     <SitePage
       title={TITLE}
-      updated="December 27, 2026"
-      intro="A guide for parents: what your child learns in each lesson of the Noorani Qaida, what it looks like on the page, and where children usually get stuck."
+      updated="December 30, 2026"
+      intro="Tap the letters with your child, play a short game, then find the lesson they are on and see how to help at home."
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(STRUCTURED_DATA)} />
+      <style>{`.vvw{overflow-x:clip}`}</style>
+      <div className={WIDE}>
+        <Letters />
+      </div>
+
+      <h2 className="!mt-10 !text-3xl">Where is your child now?</h2>
       <p>
-        Written by Hafiz Yasir Amjad, who has taught the Quran since 2016. The lessons below follow
-        the order of the usual printed Noorani Qaida. Some editions split and number the lessons a
+        Tap a lesson to see what it teaches, where children get stuck, and one small thing to do at
+        home.
+      </p>
+      <div className={`${WIDE} !my-6`}>
+        <LessonPath />
+      </div>
+      <p>
+        Written by Hafiz Yasir Amjad, who has taught the Quran since 2016. The lessons follow the
+        order of the usual printed Noorani Qaida. Some editions split and number the lessons a
         little differently, but every edition teaches them in this order.
       </p>
-
-      <h2>The lessons at a glance</h2>
-      <div className="!my-6 overflow-x-auto rounded-2xl border border-[#E8DCC4] bg-white/70">
-        <table className="w-full text-left text-[15px]">
-          <caption className="px-4 pt-3 text-left text-sm text-[#6B7F5B]">
-            Noorani Qaida lessons in book order
-          </caption>
-          <thead>
-            <tr className="border-b border-[#E8DCC4]">
-              <th scope="col" className="px-4 py-2 font-bold text-[#2E3A2F]">
-                Lesson
-              </th>
-              <th scope="col" className="px-4 py-2 font-bold text-[#2E3A2F]">
-                What your child learns
-              </th>
-              <th scope="col" className="px-4 py-2 font-bold text-[#2E3A2F]">
-                Example
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {LESSONS.map(([name, what, ex]) => (
-              <tr key={name} className="border-b border-[#F0E8D6] align-top last:border-0">
-                <th scope="row" className="px-4 py-2 font-semibold text-[#2E3A2F]">
-                  {name.split("\n")[0]}
-                  <span className="block text-sm font-normal text-[#6B7F5B]">
-                    {name.split("\n")[1]}
-                  </span>
-                </th>
-                <td className="px-4 py-2 text-[#3C4A3D]">{what}</td>
-                <td
-                  lang="ar"
-                  dir="rtl"
-                  className="whitespace-nowrap px-4 py-2 text-xl text-[#2E3A2F]"
-                >
-                  {ex}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
 
       <h2>The single letters</h2>
       <p>
@@ -223,7 +146,7 @@ export default function NooraniQaidaLessonsPage() {
         Every child is different, so treat this as a rough guide rather than a timetable. The single
         and joined letters take the longest, because they are the foundation. Vowels and tanween
         usually go quickly once the letters are solid. Sukoon and shaddah take a little longer
-        again, as words grow. Children with more classes a week, and those who practise for a few
+        again, as words grow. Children with more classes a week, and those who practice for a few
         minutes between classes, move faster.
       </p>
 

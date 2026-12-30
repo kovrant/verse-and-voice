@@ -23,11 +23,17 @@ export const PRACTICE_TAPS = {
   week: { label: "Practice week printed", action: "printed", design: "Practice week" },
   timer: { label: "Practice timer started", action: "saved", design: "Practice timer" },
 } as const
-const PRACTICE = Object.values(PRACTICE_TAPS)
+/** Play on the look-alike letters game, stored as "saved" for the same reason. */
+export const LETTERS_GAME = {
+  label: "Letters game played",
+  action: "saved",
+  design: "Letters game",
+} as const
+const TAPS = [...Object.values(PRACTICE_TAPS), LETTERS_GAME]
 /** Everything counted besides the Ramadan chart: one dashboard line each. */
 const OTHERS: { label: string; designs: string[] }[] = [
   ...PDFS.map((p) => ({ label: p.label, designs: [p.color, p.coloring] })),
-  ...PRACTICE.map((p) => ({ label: p.label, designs: [p.design] })),
+  ...TAPS.map((p) => ({ label: p.label, designs: [p.design] })),
 ]
 
 export type ChartAction = (typeof CHART_ACTIONS)[number]
@@ -51,7 +57,7 @@ export function parseChartCount(body: unknown): { action: ChartAction; design: s
     const file = PDFS.flatMap((p) => [p.color, p.coloring]).find((x) => x === design)
     if (file) return { action: a, design: file }
   }
-  if (a && PRACTICE.some((p) => p.action === a && p.design === design))
+  if (a && TAPS.some((p) => p.action === a && p.design === design))
     return { action: a, design: design as string }
   return a && d ? { action: a, design: d } : null
 }

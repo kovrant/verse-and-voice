@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-30] - Qaida letters page
+* **Scope:** `/noorani-qaida-lessons` opens with the 29 letters to tap, a look-alike game and the lessons as four paths; the parent guide stays below. The game's Play button is counted through `/api/chart-count` as "Letters game". No sound until the teacher records the letters. No database change.
+* **Updated:** `okf/architecture/seo-and-public-pages.md`, `okf/database/schema-overview.md`.
+
 ### [2026-12-29] - Practice plan maker
 * **Scope:** `/quran-practice-at-home` opens with a plan maker: age, reading and minutes give four steps, a full-screen timer and a printable week. Its two buttons are counted through `/api/chart-count` and show as two lines on the teacher's "Free resources" card. No database change.
 * **Updated:** `okf/architecture/seo-and-public-pages.md`, `okf/database/schema-overview.md`.

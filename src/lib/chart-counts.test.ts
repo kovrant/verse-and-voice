@@ -18,10 +18,11 @@ describe("parseChartCount", () => {
     expect(parseChartCount({ action: "printed", design: "Duas in color" })).toBeNull()
   })
 
-  it("counts the practice plan's own two buttons and nothing else for them", () => {
+  it("counts the practice plan and letters game buttons and nothing else for them", () => {
     for (const tap of [
       { action: "printed", design: "Practice week" },
       { action: "saved", design: "Practice timer" },
+      { action: "saved", design: "Letters game" },
     ])
       expect(parseChartCount({ ...tap, name: "Aisha" })).toEqual(tap)
     expect(parseChartCount({ action: "shared", design: "Practice week" })).toBeNull()
@@ -60,6 +61,7 @@ describe("summarizeChartCounts", () => {
       { label: "Surah Al-Fil downloaded", today: 0, week: 2, total: 2 },
       { label: "Practice week printed", today: 1, week: 1, total: 7 },
       { label: "Practice timer started", today: 0, week: 0, total: 0 },
+      { label: "Letters game played", today: 0, week: 0, total: 0 },
     ])
   })
 

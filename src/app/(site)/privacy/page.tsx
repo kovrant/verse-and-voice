@@ -65,10 +65,11 @@ export default function PrivacyPage() {
           used to identify you.
         </li>
         <li>
-          <strong>Ramadan chart, practice plan and free PDFs</strong>: we count how many times
-          charts are printed, saved or shared and which design was used, how many times each PDF is
-          downloaded, and how many times the practice timer is started or its weekly chart is
-          printed. Your child&apos;s name, age and choices stay on your device.
+          <strong>Ramadan chart, practice plan, letters game and free PDFs</strong>: we count how
+          many times charts are printed, saved or shared and which design was used, how many times
+          each PDF is downloaded, how many times the practice timer is started or its weekly chart
+          is printed, and how many times the letters game is played. Your child&apos;s name, age and
+          choices stay on your device.
         </li>
       </ul>
 

@@ -8,7 +8,7 @@ import { SitePage } from "../prose"
 
 const PATH = "/free-resources"
 const DESCRIPTION =
-  "Free Islamic resources for kids, made by a Quran teacher: printable dua cards, Surah Al-Fil, a Ramadan chart, the Noorani Qaida lesson list and a home practice guide."
+  "Free Islamic resources for kids, made by a Quran teacher: printable dua cards, Surah Al-Fil, a Ramadan chart, the Arabic letters and Qaida lessons, and a home practice guide."
 
 export const metadata: Metadata = pageMetadata(
   "Free Islamic Resources for Kids and Parents",
@@ -52,10 +52,10 @@ const RESOURCES = [
   },
   {
     href: "/noorani-qaida-lessons",
-    title: "Noorani Qaida lessons list",
-    text: "What every lesson teaches, so you know where your child is and what comes next.",
-    kind: "Guide",
-    image: "/images/og-qaida-letter-card-baa.jpg",
+    title: "Arabic letters and Qaida lessons",
+    text: "Tap all 29 letters, play the look-alike game, and see what every Noorani Qaida lesson teaches.",
+    kind: "Letters and a game",
+    image: "/images/og-qaida-letters.jpg",
   },
 ]
 
