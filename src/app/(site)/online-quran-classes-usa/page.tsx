@@ -1,8 +1,11 @@
 import type { Metadata } from "next"
 
+import { FEES } from "@/lib/fees"
 import { pageMetadata } from "@/lib/site"
 
 import { type Course, CoursePage } from "../course-page"
+
+const FEE = FEES[0]
 
 export const metadata: Metadata = pageMetadata(
   "Online Quran Classes for Kids in the USA: One-to-One",
@@ -24,6 +27,10 @@ const COURSE: Course = {
   whatsappText:
     "Assalamu Alaikum! We live in the USA and I'd like to book a free trial Quran class with Verse & Voice for my child.",
   region: { country: "US", currency: "USD" },
+  feeLine: [
+    `From $${FEE.three} a month per child, for 3 one-to-one classes a week. No registration fee.`,
+    "/online-quran-classes-fees#usa",
+  ],
   description:
     "One-to-one online Quran classes for children in the USA: Noorani Qaida, Quran reading with tajweed, short surahs, duas and namaz, at after-school times in US time zones.",
   image: {
@@ -131,8 +138,8 @@ const COURSE: Course = {
       a: "It can be either. One-to-one classes on weekday evenings can replace weekend school, or run alongside it so your child reads to a teacher between weekends.",
     },
     {
-      q: "How do I pay from the USA?",
-      a: "Fees are paid monthly in US dollars and depend on how many classes a week your child takes. Message us for the current fees; the first class is a free trial.",
+      q: "How much do online Quran classes cost in the USA?",
+      a: `$${FEE.three} a month per child for 3 one-to-one classes a week, or $${FEE.five} for 5 classes, 30 minutes each. There is no registration fee. Fees are paid monthly in US dollars, and the free trial comes first.`,
     },
     {
       q: "What age can my child start?",

@@ -401,6 +401,7 @@ const FOOT_GROUPS: { title: string; className?: string; links: [string, string][
       ["/tajweed-for-kids", "Tajweed for kids"],
       ["/online-quran-classes-usa", "Classes in the USA"],
       ["/online-quran-classes-canada", "Classes in Canada"],
+      ["/online-quran-classes-fees", "Fees"],
     ],
   },
   {

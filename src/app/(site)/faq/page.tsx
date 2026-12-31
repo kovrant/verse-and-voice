@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { CONTACT } from "@/components/welcome/welcome-data"
+import { FEES } from "@/lib/fees"
 import { jsonLd, pageMetadata } from "@/lib/site"
 
 import { SiteFigure, SitePage } from "../prose"
@@ -16,7 +17,7 @@ export const metadata: Metadata = pageMetadata(
  * Parent questions, written the way parents ask them in search and AI chat.
  * Every answer must stay true: it is quoted verbatim in FAQPage structured data.
  */
-const FAQS: { q: string; a: string }[] = [
+const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] = [
   {
     q: "What does Verse & Voice teach?",
     a: "Live one-to-one online Quran classes for children and teenagers: Noorani Qaida for beginners, Quran reading with tajweed, short surahs and duas to memorise, how to pray (namaz), and stories of the Prophets with short quizzes.",
@@ -51,7 +52,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Is there a free trial class?",
-    a: "Yes. The free trial lasts 1 or 2 days. There is no obligation and no card is needed, so your child can meet the teacher and you can see how the lesson works before deciding.",
+    a: "Yes. The free trial lasts 1 or 2 days. There is no obligation, so your child can meet the teacher and you can see how the lesson works before deciding.",
   },
   {
     q: "My child is a complete beginner. Where do they start?",
@@ -79,7 +80,8 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "How much do the classes cost?",
-    a: "Fees depend on how many classes a week your child takes, and can be paid monthly in your local currency, such as US or Canadian dollars, dinars, riyals, dirhams or pounds. Message us for the current fees; the trial class is free.",
+    a: `Classes start from $${FEES[0].three} a month per child in the USA, CA$${FEES[1].three} in Canada and £${FEES[2].three} in the UK. That is for 3 one-to-one classes a week, 30 minutes each. There is no registration fee, and the free trial comes first.`,
+    link: { href: "/online-quran-classes-fees", label: "See the fees for your country" },
   },
   {
     q: "How do I book a free trial?",
@@ -105,7 +107,7 @@ export default function FaqPage() {
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(STRUCTURED_DATA)} />
       <div className="space-y-3">
-        {FAQS.map(({ q, a }, i) => (
+        {FAQS.map(({ q, a, link }, i) => (
           <details
             key={q}
             open={i < 3}
@@ -120,7 +122,15 @@ export default function FaqPage() {
                 +
               </span>
             </summary>
-            <p className="mt-3 text-[#3C4A3D]">{a}</p>
+            <p className="mt-3 text-[#3C4A3D]">
+              {a}
+              {link && (
+                <>
+                  {" "}
+                  <Link href={link.href}>{link.label}</Link>.
+                </>
+              )}
+            </p>
           </details>
         ))}
       </div>

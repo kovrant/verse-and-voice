@@ -31,6 +31,8 @@ export interface Course {
   /** Country pages: their own WhatsApp greeting, and the Offer's region and currency. */
   whatsappText?: string
   region?: { country: string; currency: string }
+  /** Country pages: the starting fee under the trial button. [text, /fees link] */
+  feeLine?: [string, string]
 }
 
 /** WhatsApp chat with a greeting that names the course, so the teacher knows the page. */
@@ -86,6 +88,11 @@ export function CoursePage({ course }: { course: Course }) {
     <SitePage title={course.title} intro={course.intro}>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(data)} />
       <WhatsAppButton href={wa} />
+      {course.feeLine && (
+        <p>
+          {course.feeLine[0]} <Link href={course.feeLine[1]}>See the fees</Link>.
+        </p>
+      )}
 
       {course.sections.map((s, i) => (
         <section key={s.heading}>

@@ -16,6 +16,7 @@ export const SITE_PAGES = [
   "/noorani-qaida-lessons",
   "/quran-practice-at-home",
   "/how-long-to-finish-quran",
+  "/online-quran-classes-fees",
   "/ramadan-chart-for-kids",
   "/tajweed-for-kids",
   "/free-resources",

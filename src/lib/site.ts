@@ -43,6 +43,7 @@ export const PUBLIC_PAGES = [
   { path: "/noorani-qaida-lessons", priority: 0.7 },
   { path: "/quran-practice-at-home", priority: 0.7 },
   { path: "/how-long-to-finish-quran", priority: 0.7 },
+  { path: "/online-quran-classes-fees", priority: 0.8 },
   { path: "/ramadan-chart-for-kids", priority: 0.8 },
   { path: "/free-resources", priority: 0.7 },
   { path: "/free-resources/surah-al-fil", priority: 0.8 },

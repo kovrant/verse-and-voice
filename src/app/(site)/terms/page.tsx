@@ -18,7 +18,7 @@ export default function TermsPage() {
     <SitePage
       title="Terms of Service"
       intro="Plain-English terms for families who study with Verse & Voice. By booking a class you agree to them."
-      updated="27 December 2026"
+      updated="31 December 2026"
     >
       <h2>The classes</h2>
       <p>
@@ -29,8 +29,8 @@ export default function TermsPage() {
 
       <h2>Free trial class</h2>
       <p>
-        The free trial lasts 1 or 2 days, with no obligation and no card needed. Afterwards you
-        decide whether to continue and agree the class days, times and monthly fee with us.
+        The free trial lasts 1 or 2 days, with no obligation. Afterwards you decide whether to
+        continue and agree the class days, times and monthly fee with us.
       </p>
 
       <h2>Parents and guardians</h2>

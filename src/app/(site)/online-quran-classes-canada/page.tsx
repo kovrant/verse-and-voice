@@ -1,8 +1,11 @@
 import type { Metadata } from "next"
 
+import { FEES } from "@/lib/fees"
 import { pageMetadata } from "@/lib/site"
 
 import { type Course, CoursePage } from "../course-page"
+
+const FEE = FEES[1]
 
 export const metadata: Metadata = pageMetadata(
   "Online Quran Classes for Kids in Canada: One-to-One",
@@ -27,6 +30,10 @@ const COURSE: Course = {
   whatsappText:
     "Assalamu Alaikum! We live in Canada and I'd like to book a free trial Quran class with Verse & Voice for my child.",
   region: { country: "CA", currency: "CAD" },
+  feeLine: [
+    `From CA$${FEE.three} a month per child, for 3 one-to-one classes a week. No registration fee.`,
+    "/online-quran-classes-fees#canada",
+  ],
   description:
     "One-to-one online Quran classes for children in Canada: Noorani Qaida, Quran reading with tajweed, short surahs, duas and namaz, at after-school times in every Canadian time zone.",
   image: {
@@ -134,8 +141,8 @@ const COURSE: Course = {
       a: "It can be. The 5:00 am Pakistan class in our table is only an example. Tell us your child's bedtime on WhatsApp and we will look for an earlier time that works for you both.",
     },
     {
-      q: "Can I pay in Canadian dollars?",
-      a: "Yes. Fees are monthly, in Canadian dollars, and depend on how many classes a week your child takes. Message us for the current fees. The first class is a free trial.",
+      q: "How much do online Quran classes cost in Canada?",
+      a: `CA$${FEE.three} a month per child for 3 one-to-one classes a week, or CA$${FEE.five} for 5 classes, 30 minutes each. There is no registration fee. Fees are paid monthly in Canadian dollars, and the free trial comes first.`,
     },
     {
       q: "Can my child keep going to weekend Islamic school?",

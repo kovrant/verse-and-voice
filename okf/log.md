@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-31] - Fees page with a country picker
+* **Scope:** new `/online-quran-classes-fees` (USA, Canada, UK; the Gulf asks on WhatsApp), with prices in `src/lib/fees.ts`. The USA and Canada pages show a starting fee under the trial button, and the FAQ answer links to `/online-quran-classes-fees`. "No card needed" is gone from the FAQ, Terms and `llms.txt`: families send the money online. `/fees` itself still sends old bookmarks to the teacher's fees page. No database change.
+* **Updated:** `okf/architecture/seo-and-public-pages.md`.
+
 ### [2026-12-31] - How long to finish the Quran guide, and the true student count
 * **Scope:** new `/how-long-to-finish-quran` guide with the teacher's own timeline; linked from the Qaida pages and the footer, added to the sitemap, middleware, theme, first-paint script and `llms.txt`. The "nearly 25 students, each at least twice" claim was wrong: the owner counted 15 finishers, corrected in all five places. No database change.
 * **Updated:** `okf/architecture/seo-and-public-pages.md`.
