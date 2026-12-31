@@ -8,7 +8,7 @@ import { SITE } from "@/lib/site"
 
 const COUNTRIES = [
   ...FEES.map(({ id, name }) => ({ id: id as string, name: name as string })),
-  { id: OTHER_ID, name: "Gulf and others" },
+  { id: OTHER_ID, name: "Other country" },
 ]
 
 const whatsapp = (text: string) =>
@@ -83,7 +83,7 @@ export function FeePicker() {
           </div>
         ))}
         <div hidden={country !== OTHER_ID}>
-          <h2 className="!pt-0">Fees in the Gulf and other countries</h2>
+          <h2 className="!pt-0">Fees in other countries</h2>
           <p className="mt-3">
             Tell us your country and how many classes a week you would like, and we will send you
             the monthly fee in your own currency.

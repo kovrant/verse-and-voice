@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-31] - Gulf prices on the fees page
+* **Scope:** UAE, Qatar, Kuwait and Bahrain added to `src/lib/fees.ts`, so they show in the picker, the fee answers, the structured data and `llms.txt`. No database change.
+* **Updated:** `okf/architecture/seo-and-public-pages.md`.
+
 ### [2026-12-31] - Fees page with a country picker
 * **Scope:** new `/online-quran-classes-fees` (USA, Canada, UK; the Gulf asks on WhatsApp), with prices in `src/lib/fees.ts`. The USA and Canada pages show a starting fee under the trial button, and the FAQ answer links to `/online-quran-classes-fees`. "No card needed" is gone from the FAQ, Terms and `llms.txt`: families send the money online. `/fees` itself still sends old bookmarks to the teacher's fees page. No database change.
 * **Updated:** `okf/architecture/seo-and-public-pages.md`.

@@ -9,7 +9,7 @@ import { FeePicker } from "./fee-picker"
 
 const PATH = "/online-quran-classes-fees"
 const DESCRIPTION =
-  "Monthly fees for one-to-one online Quran classes for kids in the USA, Canada and the UK, for 3 or 5 classes a week. No registration fee. Free trial first."
+  "Monthly fees for one-to-one online Quran classes for kids in the USA, Canada, UK and Gulf, for 3 or 5 classes a week. No registration fee. Free trial first."
 
 export const metadata: Metadata = pageMetadata(
   "Online Quran Classes for Kids: Fees and Prices",
@@ -25,7 +25,7 @@ const list = (key: "three" | "five") =>
 const FAQS = [
   {
     q: "How much do online Quran classes for kids cost per month?",
-    a: `At Verse & Voice, 3 classes a week cost ${list("three")}. 5 classes a week cost ${list("five")}. This is the monthly fee per child for one-to-one classes of 30 minutes. Families in the Gulf and other countries can ask for the fee in their own currency.`,
+    a: `At Verse & Voice, 3 classes a week cost ${list("three")}. 5 classes a week cost ${list("five")}. This is the monthly fee per child for one-to-one classes of 30 minutes. Families in other countries can ask for the fee in their own currency.`,
   },
   {
     q: "Should my child take 3 or 5 classes a week?",

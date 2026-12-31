@@ -15,7 +15,43 @@ export const FEES = [
     five: 200,
   },
   { id: "uk", name: "UK", place: "the UK", currency: "GBP", symbol: "£", three: 50, five: 80 },
+  {
+    id: "uae",
+    name: "UAE",
+    place: "the UAE",
+    currency: "AED",
+    symbol: "AED ",
+    three: 300,
+    five: 480,
+  },
+  {
+    id: "qatar",
+    name: "Qatar",
+    place: "Qatar",
+    currency: "QAR",
+    symbol: "QAR ",
+    three: 300,
+    five: 480,
+  },
+  {
+    id: "kuwait",
+    name: "Kuwait",
+    place: "Kuwait",
+    currency: "KWD",
+    symbol: "KWD ",
+    three: 25,
+    five: 40,
+  },
+  {
+    id: "bahrain",
+    name: "Bahrain",
+    place: "Bahrain",
+    currency: "BHD",
+    symbol: "BHD ",
+    three: 40,
+    five: 60,
+  },
 ] as const
 
-/** Gulf families and everyone else: no published price, they ask on WhatsApp. */
-export const OTHER_ID = "gulf"
+/** Every other country: no published price, they ask on WhatsApp. */
+export const OTHER_ID = "other"
