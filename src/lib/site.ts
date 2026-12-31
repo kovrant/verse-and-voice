@@ -24,7 +24,7 @@ export const SITE = {
   ],
   // Priority markets: North America (teacher's morning = their evening) and the Gulf (strong currencies).
   areaServed: ["US", "CA", "BH", "KW", "QA", "AE", "OM", "SA", "GB"],
-  updated: "2026-12-28",
+  updated: "2026-12-31",
 } as const
 
 /** The teacher, as structured data. The shared @id tells search engines it is one person on every page. */
@@ -42,6 +42,7 @@ export const PUBLIC_PAGES = [
   { path: "/noorani-qaida", priority: 0.8 },
   { path: "/noorani-qaida-lessons", priority: 0.7 },
   { path: "/quran-practice-at-home", priority: 0.7 },
+  { path: "/how-long-to-finish-quran", priority: 0.7 },
   { path: "/ramadan-chart-for-kids", priority: 0.8 },
   { path: "/free-resources", priority: 0.7 },
   { path: "/free-resources/surah-al-fil", priority: 0.8 },

@@ -84,7 +84,7 @@ const COURSE: Course = {
     },
     {
       heading: "Taught by a teacher of the Quran",
-      body: "Every class is taught by Hafiz Yasir Amjad, who has taught the Quran since 2016. Nearly 25 students have finished the whole Quran in these classes, each at least twice.",
+      body: "Every class is taught by Hafiz Yasir Amjad, who has taught the Quran since 2016. 15 students have finished the whole Quran in these classes, and others are still reading.",
     },
   ],
   faqs: [

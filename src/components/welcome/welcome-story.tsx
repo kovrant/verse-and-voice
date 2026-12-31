@@ -1729,7 +1729,7 @@ export function WelcomeStory({ defaultAge = "little" }: { defaultAge?: AgeBand }
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
               {[
                 ["🕰", "Teaching since 2016"],
-                ["📖", "Nearly 25 students have finished the Quran with me, each at least twice"],
+                ["📖", "15 students have finished the Quran with me, and others are still reading"],
               ].map(([icon, label]) => (
                 <span
                   key={label}

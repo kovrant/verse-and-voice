@@ -114,6 +114,11 @@ const COURSE: Course = {
       text: "what each lesson teaches, with examples and common mistakes",
     },
     {
+      href: "/how-long-to-finish-quran",
+      label: "How long it takes to finish the Quran",
+      text: "a teacher's timeline, from the first letter to the last para",
+    },
+    {
       href: "/tajweed-for-kids",
       label: "Tajweed classes for kids",
       text: "for children who already read the Quran and want to recite it correctly",

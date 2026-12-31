@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-31] - How long to finish the Quran guide, and the true student count
+* **Scope:** new `/how-long-to-finish-quran` guide with the teacher's own timeline; linked from the Qaida pages and the footer, added to the sitemap, middleware, theme, first-paint script and `llms.txt`. The "nearly 25 students, each at least twice" claim was wrong: the owner counted 15 finishers, corrected in all five places. No database change.
+* **Updated:** `okf/architecture/seo-and-public-pages.md`.
+
 ### [2026-12-30] - Qaida letters page
 * **Scope:** `/noorani-qaida-lessons` opens with the 29 letters to tap, a look-alike game and the lessons as four paths; the parent guide stays below. The game's Play button is counted through `/api/chart-count` as "Letters game". No sound until the teacher records the letters. No database change.
 * **Updated:** `okf/architecture/seo-and-public-pages.md`, `okf/database/schema-overview.md`.

@@ -147,7 +147,8 @@ export default function NooraniQaidaLessonsPage() {
         and joined letters take the longest, because they are the foundation. Vowels and tanween
         usually go quickly once the letters are solid. Sukoon and shaddah take a little longer
         again, as words grow. Children with more classes a week, and those who practice for a few
-        minutes between classes, move faster.
+        minutes between classes, move faster. For the years after the Qaida, see{" "}
+        <Link href="/how-long-to-finish-quran">how long it takes a child to finish the Quran</Link>.
       </p>
 
       <h2>How you can help at home</h2>

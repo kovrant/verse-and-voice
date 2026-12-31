@@ -411,6 +411,7 @@ const FOOT_GROUPS: { title: string; className?: string; links: [string, string][
       ["/free-resources/surah-al-fil", "Surah Al-Fil"],
       ["/noorani-qaida-lessons", "Qaida lessons list"],
       ["/quran-practice-at-home", "Practice at home"],
+      ["/how-long-to-finish-quran", "How long it takes"],
       ["/free-resources", "All free resources"],
     ],
   },
