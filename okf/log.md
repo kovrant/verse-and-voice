@@ -13,6 +13,9 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2026-12-31] - Five search questions on the FAQ page
+* **Scope:** `/faq` answers whether the Quran can be learnt online, how to choose a class, free classes, classes from Pakistan, and adults or women (children only; girls up to 12). All visible in the accordion: hidden FAQ text breaks Google's spam policy. No route or database change.
+
 ### [2026-12-31] - Gulf prices on the fees page
 * **Scope:** UAE, Qatar, Kuwait and Bahrain added to `src/lib/fees.ts`, so they show in the picker, the fee answers, the structured data and `llms.txt`. No database change.
 * **Updated:** `okf/architecture/seo-and-public-pages.md`.

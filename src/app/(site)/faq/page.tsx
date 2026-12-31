@@ -31,6 +31,19 @@ const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] =
     a: "Children can join from about 4 years old, and we teach up to the teenage years. Most start the Noorani Qaida at about 5. Little Readers (4 to 8) start with the Arabic letters, Young Reciters (9 to 13) read and memorise surahs, and Teens (14+) work at their own pace on reading and tajweed.",
   },
   {
+    q: "Do you teach adults or women?",
+    a: "Our classes are for children, and girls can join up to age 12. If an older brother or sister of one of our students would like to read too, message us and we will see if we can help.",
+  },
+  {
+    q: "Is it possible to learn the Quran online?",
+    a: "Yes. A child can learn to read the Quran online with a live teacher who listens to every line and corrects mistakes straight away. Many families living abroad learn this way. It works best with one teacher and one child, regular classes each week and a few minutes of practice at home.",
+    link: { href: "/how-long-to-finish-quran", label: "See how long it usually takes" },
+  },
+  {
+    q: "How do I choose a good online Quran class for my child?",
+    a: "Look for a qualified teacher who understands children, corrects tajweed in every class, lets your child read instead of only repeating, and sends you a progress report each month. Take a trial class first, and listen to how much of the time your child is the one reading.",
+  },
+  {
     q: "How do online Quran classes work?",
     a: "Each class is one teacher and one child, by voice. The child opens the kids' portal and sees the same Qaida or Quran page as the teacher. When the teacher turns the page or points to a line, the child's screen follows, so the child always knows where to read.",
   },
@@ -47,8 +60,17 @@ const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] =
     a: "No. Every class at Verse & Voice is voice only, so your child is never on camera. They need a phone, tablet or computer with a speaker and a microphone, a steady internet connection and a quiet place to read. The child and the teacher see the same Qaida or Quran page on their screens. Your child reads aloud, and the teacher listens and corrects each sound straight away.",
   },
   {
+    q: "Do you teach online Quran classes from Pakistan?",
+    a: "Yes. Our teacher, Hafiz Yasir Amjad, is in Pakistan and teaches families abroad, including in the UK, the USA and the Gulf. Class times are agreed in your own time zone, and lessons are explained in English or Urdu.",
+  },
+  {
     q: "Can you teach in US, Canadian or Gulf time zones?",
     a: "Yes. We teach families in the USA and Canada, in the Gulf (Bahrain, Kuwait, Qatar, the UAE, Oman and Saudi Arabia), in the UK and around the world, and agree class times in your own time zone. Evening classes after school work well for families in North America, and afternoon or evening classes for families in the Gulf. The portal shows the class time in your local time.",
+  },
+  {
+    q: "Are your online Quran classes free?",
+    a: "The trial is free, for 1 or 2 days. After that the classes are paid monthly, because each child has the teacher to themselves for the full 30 minutes. We also have free resources that any family can use at home.",
+    link: { href: "/free-resources", label: "See the free resources" },
   },
   {
     q: "Is there a free trial class?",
