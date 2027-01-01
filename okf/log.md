@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2027-01-01] - Homepage FAQ in the night style
+* **Scope:** the `questions` section is now one centred night card matching chapter 10. Its answers start closed. One answer is open at a time (`<details name>`), here and on `/faq`, where only the first now starts open. No route or database change.
+* **Updated:** `okf/architecture/public-welcome-page.md`.
+
 ### [2027-01-01] - Short FAQ on the homepage
 * **Scope:** five visible questions (`HOME_FAQS` in `welcome-data.ts`) between chapters 9 and 10, each linking to its fuller page. Prices come from `src/lib/fees.ts`. The FAQPage data stays on `/faq` only. No route or database change.
 * **Updated:** `okf/architecture/public-welcome-page.md`.

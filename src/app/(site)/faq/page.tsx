@@ -131,8 +131,9 @@ export default function FaqPage() {
       <div className="space-y-3">
         {FAQS.map(({ q, a, link }, i) => (
           <details
+            name="faq"
             key={q}
-            open={i < 3}
+            open={i === 0}
             className="group rounded-2xl border border-[#E8DCC4] bg-white/70 px-5 py-4 open:bg-white"
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [font-family:var(--font-heading)] text-lg font-bold [&::-webkit-details-marker]:hidden">
