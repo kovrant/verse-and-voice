@@ -1,3 +1,5 @@
+import { FEES } from "@/lib/fees"
+
 /**
  * Content for the /welcome landing page, ported 1:1 from the approved Claude
  * Design mock ("Verse and Voice.dc.html"). Keep copy changes here, layout in
@@ -224,6 +226,40 @@ export const IKHLAS = [
 ]
 
 export const HADITH_AR = "تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ"
+
+/** The homepage's short FAQ: always visible questions, each linking to the fuller page. Keep in step with /faq. */
+export const HOME_FAQS = [
+  {
+    q: "Is it possible to learn the Quran online?",
+    a: "Yes. A live teacher listens to your child read and corrects each mistake straight away. It works best with one teacher and one child.",
+    href: "/faq",
+    link: "More questions parents ask",
+  },
+  {
+    q: "What age can my child start?",
+    a: "From about 4 years old. Most children start the Noorani Qaida, the beginner book, at about 5.",
+    href: "/noorani-qaida",
+    link: "How the Noorani Qaida works",
+  },
+  {
+    q: "How long does it take to finish the Quran?",
+    a: "The first full reading usually takes 2 to 3 years with 5 classes a week, after the Noorani Qaida. It depends on how fast your child learns.",
+    href: "/how-long-to-finish-quran",
+    link: "See the full timeline",
+  },
+  {
+    q: "How much do the classes cost?",
+    a: `From $${FEES[0].three} a month per child in the USA, CA$${FEES[1].three} in Canada and £${FEES[2].three} in the UK, for 3 one-to-one classes a week. There is no registration fee.`,
+    href: "/online-quran-classes-fees",
+    link: "See the fees for your country",
+  },
+  {
+    q: "Is there a free trial?",
+    a: "Yes. The free trial lasts 1 or 2 days, with no obligation, so your child can meet the teacher first.",
+    href: "#ch10",
+    link: "Book the free trial",
+  },
+]
 
 /* What parents see, in place of testimonials until real parent quotes are collected. */
 export const PARENT_POINTS = [

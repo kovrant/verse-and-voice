@@ -58,6 +58,7 @@ Chapters are `<section id="chN" data-chapter>`, all `max-width:1180px` rounded c
 | 7 | `ch7` | saffron 22% | Medal drop, streak counts to 30, badges scale in, certificate, confetti spray |
 | 8 | `ch8` | teal 22% | Book covers swing open; three scenes of Prophet Yunus with a moral compass |
 | 9 | `ch9` | sand 55% | Three parent quotes and a parent-app phone mock |
+| – | `questions` | white | Five short parent questions (`HOME_FAQS`) in a visible accordion, linking to `/faq` and the fuller pages. No `data-chapter`, so the dots stay 1–10. Never hide FAQ text from visitors: it breaks Google's spam policy |
 | 10 | `ch10` | night | Trial-request form, thank-you state, footer |
 
 ---

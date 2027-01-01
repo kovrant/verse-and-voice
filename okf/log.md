@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2027-01-01] - Short FAQ on the homepage
+* **Scope:** five visible questions (`HOME_FAQS` in `welcome-data.ts`) between chapters 9 and 10, each linking to its fuller page. Prices come from `src/lib/fees.ts`. The FAQPage data stays on `/faq` only. No route or database change.
+* **Updated:** `okf/architecture/public-welcome-page.md`.
+
 ### [2027-01-01] - The prayer mat on the website
 * **Scope:** chapter 6, Pray with me, swaps the Learn / Repeat / Pray cards (`PrayMoves`) for `PrayMat`: a visitor taps through the nine steps and weaves the same mat as the kids' Namaz page. No database change.
 * **Updated:** `okf/architecture/public-welcome-page.md`.

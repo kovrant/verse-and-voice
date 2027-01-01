@@ -35,6 +35,7 @@ import {
   DOODLES,
   HADITH_AR,
   HEADLINES,
+  HOME_FAQS,
   IKHLAS,
   JUZ_NAMES,
   MUSHAF_PAGES,
@@ -100,6 +101,8 @@ body{background:transparent!important;color:#2E3A2F}
 .vvw .pray-mat{grid-area:mat;place-self:center;display:block;width:100%;max-width:350px;height:auto;filter:drop-shadow(0 14px 22px rgba(91,69,32,.18))}.vvw .pray-mat .namaz-todo{opacity:.4}
 .vvw .pray-pic{grid-area:pic;display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#f8f3df;border-radius:18px}.vvw .pray-text{grid-area:text;display:flex;flex-direction:column;gap:6px}.vvw .pray-next{grid-area:next}
 @media (max-width:760px){.vvw .pray-card{grid-template:"pic pic" auto "mat text" auto "next next" auto/116px minmax(0,1fr);gap:16px}.vvw .pray-text{align-self:center}}
+.vvw .faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:10px 20px;cursor:pointer;list-style:none;border-radius:20px}.vvw .faq summary::-webkit-details-marker{display:none}.vvw .faq summary:focus-visible{outline:3px solid #A9552B;outline-offset:2px}
+.vvw .faq .plus{flex:none;font-size:28px;line-height:1;color:#6B7F5B;transition:transform .2s}.vvw .faq[open] .plus{transform:rotate(45deg)}
 @media (prefers-reduced-motion: reduce){.vvw *,.vvw *::before,.vvw *::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 `
 
@@ -2937,6 +2940,50 @@ export function WelcomeStory({ defaultAge = "little" }: { defaultAge?: AgeBand }
                 <span style={f(700, "15px", "1.2", HEAD)}>4:30 PM London · 8:30 PM Karachi</span>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* ── Questions parents ask (between chapters; no data-chapter so the dots stay 1–10) ── */}
+        <section
+          id="questions"
+          aria-labelledby="h-questions"
+          style={section({
+            background: "#FFFFFF",
+            border: "1.5px solid #D9C9B2",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,320px),1fr))",
+            gap: "clamp(24px,5vw,56px)",
+            alignItems: "start",
+          })}
+        >
+          <div data-reveal="" style={col()}>
+            <span style={eyebrow("#6B7F5B")}>Before you start</span>
+            <h2 id="h-questions" style={h2()}>
+              Questions parents ask
+            </h2>
+            <p style={para()}>
+              Short answers here. The <a href="/faq">parent FAQ</a> has the rest.
+            </p>
+          </div>
+          <div data-reveal="" data-delay="150" style={col(12)}>
+            {HOME_FAQS.map((x, i) => (
+              <details
+                key={x.q}
+                className="faq"
+                open={i === 0}
+                style={{ borderRadius: 22, background: "#F8F6EE", border: "1.5px solid #D9C9B2" }}
+              >
+                <summary>
+                  <h3 style={{ margin: 0, ...f(700, "18px", "1.3", HEAD) }}>{x.q}</h3>
+                  <span aria-hidden="true" className="plus">
+                    +
+                  </span>
+                </summary>
+                <p style={{ ...para(), margin: 0, padding: "0 20px 18px" }}>
+                  {x.a} <a href={x.href}>{x.link}</a>.
+                </p>
+              </details>
+            ))}
           </div>
         </section>
 
