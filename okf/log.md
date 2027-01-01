@@ -13,6 +13,10 @@ tags:
 
 # Knowledge Catalog Curation Log
 
+### [2027-01-01] - The prayer mat on the website
+* **Scope:** chapter 6, Pray with me, swaps the Learn / Repeat / Pray cards (`PrayMoves`) for `PrayMat`: a visitor taps through the nine steps and weaves the same mat as the kids' Namaz page. No database change.
+* **Updated:** `okf/architecture/public-welcome-page.md`.
+
 ### [2026-12-31] - Five search questions on the FAQ page
 * **Scope:** `/faq` answers whether the Quran can be learnt online, how to choose a class, free classes, classes from Pakistan, and adults or women (children only; girls up to 12). All visible in the accordion: hidden FAQ text breaks Google's spam policy. No route or database change.
 

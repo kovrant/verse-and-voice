@@ -44,7 +44,7 @@ import {
   SKY,
   STARS,
 } from "@/components/welcome/welcome-data"
-import { PrayMoves } from "@/components/welcome/welcome-pray"
+import { PrayMat } from "@/components/welcome/welcome-pray"
 import {
   ar,
   BODY,
@@ -96,7 +96,10 @@ body{background:transparent!important;color:#2E3A2F}
 .vvw .juz .star{opacity:0;transform:scale(0);transition:opacity .4s .3s,transform .5s cubic-bezier(.34,1.56,.64,1) .3s}.vvw .juz.lit .star{opacity:1;transform:scale(1)}
 @keyframes vvFlame{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.12) rotate(3deg)}}
 @keyframes vvBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@media (max-width:760px){.vvw .pray-arrow{display:none!important}}
+.vvw .pray-card{display:grid;grid-template:"mat pic" auto "mat text" auto "mat next" auto/minmax(0,5fr) minmax(0,7fr);gap:18px clamp(20px,4vw,48px);border-radius:28px;padding:clamp(16px,3vw,32px)}
+.vvw .pray-mat{grid-area:mat;place-self:center;display:block;width:100%;max-width:350px;height:auto;filter:drop-shadow(0 14px 22px rgba(91,69,32,.18))}.vvw .pray-mat .namaz-todo{opacity:.4}
+.vvw .pray-pic{grid-area:pic;display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#f8f3df;border-radius:18px}.vvw .pray-text{grid-area:text;display:flex;flex-direction:column;gap:6px}.vvw .pray-next{grid-area:next}
+@media (max-width:760px){.vvw .pray-card{grid-template:"pic pic" auto "mat text" auto "next next" auto/116px minmax(0,1fr);gap:16px}.vvw .pray-text{align-self:center}}
 @media (prefers-reduced-motion: reduce){.vvw *,.vvw *::before,.vvw *::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 `
 
@@ -2226,7 +2229,7 @@ export function WelcomeStory({ defaultAge = "little" }: { defaultAge?: AgeBand }
           </div>
         </section>
 
-        {/* ── 6. Pray with me: one step at a time, with the teacher's Arabic ── */}
+        {/* ── 6. Pray with me: the child's prayer mat, woven one step at a time ── */}
         <section
           id="ch6"
           data-chapter=""
@@ -2245,12 +2248,13 @@ export function WelcomeStory({ defaultAge = "little" }: { defaultAge?: AgeBand }
               Pray with me
             </h2>
             <p style={para()}>
-              Every part of salah, in three moves. The same picture, words and voice your child
-              meets in class, until they can pray on their own.
+              Your child learns salah one step at a time, and every step weaves a new pattern into
+              their own prayer mat. The teacher says it, your child says it back, until they can
+              pray on their own.
             </p>
           </div>
           <div data-reveal="" data-delay="150">
-            <PrayMoves />
+            <PrayMat />
           </div>
         </section>
 
